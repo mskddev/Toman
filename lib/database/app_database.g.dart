@@ -296,6 +296,427 @@ class AccountsCompanion extends UpdateCompanion<Account> {
   }
 }
 
+class $BankConnectionsTable extends BankConnections
+    with TableInfo<$BankConnectionsTable, BankConnection> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $BankConnectionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _bankTypeMeta = const VerificationMeta(
+    'bankType',
+  );
+  @override
+  late final GeneratedColumn<String> bankType = GeneratedColumn<String>(
+    'bank_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  @override
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _syncEnabledMeta = const VerificationMeta(
+    'syncEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> syncEnabled = GeneratedColumn<bool>(
+    'sync_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("sync_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _lastSyncedAtMeta = const VerificationMeta(
+    'lastSyncedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastSyncedAt = GeneratedColumn<DateTime>(
+    'last_synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    bankType,
+    displayName,
+    syncEnabled,
+    lastSyncedAt,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'bank_connections';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<BankConnection> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('bank_type')) {
+      context.handle(
+        _bankTypeMeta,
+        bankType.isAcceptableOrUnknown(data['bank_type']!, _bankTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bankTypeMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_displayNameMeta);
+    }
+    if (data.containsKey('sync_enabled')) {
+      context.handle(
+        _syncEnabledMeta,
+        syncEnabled.isAcceptableOrUnknown(
+          data['sync_enabled']!,
+          _syncEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_synced_at')) {
+      context.handle(
+        _lastSyncedAtMeta,
+        lastSyncedAt.isAcceptableOrUnknown(
+          data['last_synced_at']!,
+          _lastSyncedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  BankConnection map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return BankConnection(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      bankType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}bank_type'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      syncEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}sync_enabled'],
+      )!,
+      lastSyncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_synced_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $BankConnectionsTable createAlias(String alias) {
+    return $BankConnectionsTable(attachedDatabase, alias);
+  }
+}
+
+class BankConnection extends DataClass implements Insertable<BankConnection> {
+  final int id;
+  final String bankType;
+  final String displayName;
+  final bool syncEnabled;
+  final DateTime? lastSyncedAt;
+  final DateTime createdAt;
+  const BankConnection({
+    required this.id,
+    required this.bankType,
+    required this.displayName,
+    required this.syncEnabled,
+    this.lastSyncedAt,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['bank_type'] = Variable<String>(bankType);
+    map['display_name'] = Variable<String>(displayName);
+    map['sync_enabled'] = Variable<bool>(syncEnabled);
+    if (!nullToAbsent || lastSyncedAt != null) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  BankConnectionsCompanion toCompanion(bool nullToAbsent) {
+    return BankConnectionsCompanion(
+      id: Value(id),
+      bankType: Value(bankType),
+      displayName: Value(displayName),
+      syncEnabled: Value(syncEnabled),
+      lastSyncedAt: lastSyncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastSyncedAt),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory BankConnection.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return BankConnection(
+      id: serializer.fromJson<int>(json['id']),
+      bankType: serializer.fromJson<String>(json['bankType']),
+      displayName: serializer.fromJson<String>(json['displayName']),
+      syncEnabled: serializer.fromJson<bool>(json['syncEnabled']),
+      lastSyncedAt: serializer.fromJson<DateTime?>(json['lastSyncedAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'bankType': serializer.toJson<String>(bankType),
+      'displayName': serializer.toJson<String>(displayName),
+      'syncEnabled': serializer.toJson<bool>(syncEnabled),
+      'lastSyncedAt': serializer.toJson<DateTime?>(lastSyncedAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  BankConnection copyWith({
+    int? id,
+    String? bankType,
+    String? displayName,
+    bool? syncEnabled,
+    Value<DateTime?> lastSyncedAt = const Value.absent(),
+    DateTime? createdAt,
+  }) => BankConnection(
+    id: id ?? this.id,
+    bankType: bankType ?? this.bankType,
+    displayName: displayName ?? this.displayName,
+    syncEnabled: syncEnabled ?? this.syncEnabled,
+    lastSyncedAt: lastSyncedAt.present ? lastSyncedAt.value : this.lastSyncedAt,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  BankConnection copyWithCompanion(BankConnectionsCompanion data) {
+    return BankConnection(
+      id: data.id.present ? data.id.value : this.id,
+      bankType: data.bankType.present ? data.bankType.value : this.bankType,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      syncEnabled: data.syncEnabled.present
+          ? data.syncEnabled.value
+          : this.syncEnabled,
+      lastSyncedAt: data.lastSyncedAt.present
+          ? data.lastSyncedAt.value
+          : this.lastSyncedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BankConnection(')
+          ..write('id: $id, ')
+          ..write('bankType: $bankType, ')
+          ..write('displayName: $displayName, ')
+          ..write('syncEnabled: $syncEnabled, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    bankType,
+    displayName,
+    syncEnabled,
+    lastSyncedAt,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is BankConnection &&
+          other.id == this.id &&
+          other.bankType == this.bankType &&
+          other.displayName == this.displayName &&
+          other.syncEnabled == this.syncEnabled &&
+          other.lastSyncedAt == this.lastSyncedAt &&
+          other.createdAt == this.createdAt);
+}
+
+class BankConnectionsCompanion extends UpdateCompanion<BankConnection> {
+  final Value<int> id;
+  final Value<String> bankType;
+  final Value<String> displayName;
+  final Value<bool> syncEnabled;
+  final Value<DateTime?> lastSyncedAt;
+  final Value<DateTime> createdAt;
+  const BankConnectionsCompanion({
+    this.id = const Value.absent(),
+    this.bankType = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.syncEnabled = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  BankConnectionsCompanion.insert({
+    this.id = const Value.absent(),
+    required String bankType,
+    required String displayName,
+    this.syncEnabled = const Value.absent(),
+    this.lastSyncedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  }) : bankType = Value(bankType),
+       displayName = Value(displayName);
+  static Insertable<BankConnection> custom({
+    Expression<int>? id,
+    Expression<String>? bankType,
+    Expression<String>? displayName,
+    Expression<bool>? syncEnabled,
+    Expression<DateTime>? lastSyncedAt,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (bankType != null) 'bank_type': bankType,
+      if (displayName != null) 'display_name': displayName,
+      if (syncEnabled != null) 'sync_enabled': syncEnabled,
+      if (lastSyncedAt != null) 'last_synced_at': lastSyncedAt,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  BankConnectionsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? bankType,
+    Value<String>? displayName,
+    Value<bool>? syncEnabled,
+    Value<DateTime?>? lastSyncedAt,
+    Value<DateTime>? createdAt,
+  }) {
+    return BankConnectionsCompanion(
+      id: id ?? this.id,
+      bankType: bankType ?? this.bankType,
+      displayName: displayName ?? this.displayName,
+      syncEnabled: syncEnabled ?? this.syncEnabled,
+      lastSyncedAt: lastSyncedAt ?? this.lastSyncedAt,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (bankType.present) {
+      map['bank_type'] = Variable<String>(bankType.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (syncEnabled.present) {
+      map['sync_enabled'] = Variable<bool>(syncEnabled.value);
+    }
+    if (lastSyncedAt.present) {
+      map['last_synced_at'] = Variable<DateTime>(lastSyncedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('BankConnectionsCompanion(')
+          ..write('id: $id, ')
+          ..write('bankType: $bankType, ')
+          ..write('displayName: $displayName, ')
+          ..write('syncEnabled: $syncEnabled, ')
+          ..write('lastSyncedAt: $lastSyncedAt, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $TransactionsTable extends Transactions
     with TableInfo<$TransactionsTable, Transaction> {
   @override
@@ -327,6 +748,20 @@ class $TransactionsTable extends Transactions
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'REFERENCES accounts (id)',
+    ),
+  );
+  static const VerificationMeta _bankConnectionIdMeta = const VerificationMeta(
+    'bankConnectionId',
+  );
+  @override
+  late final GeneratedColumn<int> bankConnectionId = GeneratedColumn<int>(
+    'bank_connection_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES bank_connections (id)',
     ),
   );
   static const VerificationMeta _amountMeta = const VerificationMeta('amount');
@@ -392,6 +827,7 @@ class $TransactionsTable extends Transactions
   List<GeneratedColumn> get $columns => [
     id,
     accountId,
+    bankConnectionId,
     amount,
     type,
     title,
@@ -421,6 +857,15 @@ class $TransactionsTable extends Transactions
       );
     } else if (isInserting) {
       context.missing(_accountIdMeta);
+    }
+    if (data.containsKey('bank_connection_id')) {
+      context.handle(
+        _bankConnectionIdMeta,
+        bankConnectionId.isAcceptableOrUnknown(
+          data['bank_connection_id']!,
+          _bankConnectionIdMeta,
+        ),
+      );
     }
     if (data.containsKey('amount')) {
       context.handle(
@@ -482,6 +927,10 @@ class $TransactionsTable extends Transactions
         DriftSqlType.int,
         data['${effectivePrefix}account_id'],
       )!,
+      bankConnectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bank_connection_id'],
+      ),
       amount: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}amount'],
@@ -518,6 +967,7 @@ class $TransactionsTable extends Transactions
 class Transaction extends DataClass implements Insertable<Transaction> {
   final int id;
   final int accountId;
+  final int? bankConnectionId;
   final int amount;
   final String type;
   final String? title;
@@ -527,6 +977,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   const Transaction({
     required this.id,
     required this.accountId,
+    this.bankConnectionId,
     required this.amount,
     required this.type,
     this.title,
@@ -539,6 +990,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['account_id'] = Variable<int>(accountId);
+    if (!nullToAbsent || bankConnectionId != null) {
+      map['bank_connection_id'] = Variable<int>(bankConnectionId);
+    }
     map['amount'] = Variable<int>(amount);
     map['type'] = Variable<String>(type);
     if (!nullToAbsent || title != null) {
@@ -558,6 +1012,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     return TransactionsCompanion(
       id: Value(id),
       accountId: Value(accountId),
+      bankConnectionId: bankConnectionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankConnectionId),
       amount: Value(amount),
       type: Value(type),
       title: title == null && nullToAbsent
@@ -581,6 +1038,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     return Transaction(
       id: serializer.fromJson<int>(json['id']),
       accountId: serializer.fromJson<int>(json['accountId']),
+      bankConnectionId: serializer.fromJson<int?>(json['bankConnectionId']),
       amount: serializer.fromJson<int>(json['amount']),
       type: serializer.fromJson<String>(json['type']),
       title: serializer.fromJson<String?>(json['title']),
@@ -595,6 +1053,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'accountId': serializer.toJson<int>(accountId),
+      'bankConnectionId': serializer.toJson<int?>(bankConnectionId),
       'amount': serializer.toJson<int>(amount),
       'type': serializer.toJson<String>(type),
       'title': serializer.toJson<String?>(title),
@@ -607,6 +1066,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   Transaction copyWith({
     int? id,
     int? accountId,
+    Value<int?> bankConnectionId = const Value.absent(),
     int? amount,
     String? type,
     Value<String?> title = const Value.absent(),
@@ -616,6 +1076,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   }) => Transaction(
     id: id ?? this.id,
     accountId: accountId ?? this.accountId,
+    bankConnectionId: bankConnectionId.present
+        ? bankConnectionId.value
+        : this.bankConnectionId,
     amount: amount ?? this.amount,
     type: type ?? this.type,
     title: title.present ? title.value : this.title,
@@ -627,6 +1090,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     return Transaction(
       id: data.id.present ? data.id.value : this.id,
       accountId: data.accountId.present ? data.accountId.value : this.accountId,
+      bankConnectionId: data.bankConnectionId.present
+          ? data.bankConnectionId.value
+          : this.bankConnectionId,
       amount: data.amount.present ? data.amount.value : this.amount,
       type: data.type.present ? data.type.value : this.type,
       title: data.title.present ? data.title.value : this.title,
@@ -643,6 +1109,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     return (StringBuffer('Transaction(')
           ..write('id: $id, ')
           ..write('accountId: $accountId, ')
+          ..write('bankConnectionId: $bankConnectionId, ')
           ..write('amount: $amount, ')
           ..write('type: $type, ')
           ..write('title: $title, ')
@@ -657,6 +1124,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   int get hashCode => Object.hash(
     id,
     accountId,
+    bankConnectionId,
     amount,
     type,
     title,
@@ -670,6 +1138,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       (other is Transaction &&
           other.id == this.id &&
           other.accountId == this.accountId &&
+          other.bankConnectionId == this.bankConnectionId &&
           other.amount == this.amount &&
           other.type == this.type &&
           other.title == this.title &&
@@ -681,6 +1150,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
 class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<int> id;
   final Value<int> accountId;
+  final Value<int?> bankConnectionId;
   final Value<int> amount;
   final Value<String> type;
   final Value<String?> title;
@@ -690,6 +1160,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   const TransactionsCompanion({
     this.id = const Value.absent(),
     this.accountId = const Value.absent(),
+    this.bankConnectionId = const Value.absent(),
     this.amount = const Value.absent(),
     this.type = const Value.absent(),
     this.title = const Value.absent(),
@@ -700,6 +1171,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   TransactionsCompanion.insert({
     this.id = const Value.absent(),
     required int accountId,
+    this.bankConnectionId = const Value.absent(),
     required int amount,
     required String type,
     this.title = const Value.absent(),
@@ -712,6 +1184,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   static Insertable<Transaction> custom({
     Expression<int>? id,
     Expression<int>? accountId,
+    Expression<int>? bankConnectionId,
     Expression<int>? amount,
     Expression<String>? type,
     Expression<String>? title,
@@ -722,6 +1195,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (accountId != null) 'account_id': accountId,
+      if (bankConnectionId != null) 'bank_connection_id': bankConnectionId,
       if (amount != null) 'amount': amount,
       if (type != null) 'type': type,
       if (title != null) 'title': title,
@@ -734,6 +1208,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   TransactionsCompanion copyWith({
     Value<int>? id,
     Value<int>? accountId,
+    Value<int?>? bankConnectionId,
     Value<int>? amount,
     Value<String>? type,
     Value<String?>? title,
@@ -744,6 +1219,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     return TransactionsCompanion(
       id: id ?? this.id,
       accountId: accountId ?? this.accountId,
+      bankConnectionId: bankConnectionId ?? this.bankConnectionId,
       amount: amount ?? this.amount,
       type: type ?? this.type,
       title: title ?? this.title,
@@ -761,6 +1237,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     }
     if (accountId.present) {
       map['account_id'] = Variable<int>(accountId.value);
+    }
+    if (bankConnectionId.present) {
+      map['bank_connection_id'] = Variable<int>(bankConnectionId.value);
     }
     if (amount.present) {
       map['amount'] = Variable<int>(amount.value);
@@ -788,6 +1267,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     return (StringBuffer('TransactionsCompanion(')
           ..write('id: $id, ')
           ..write('accountId: $accountId, ')
+          ..write('bankConnectionId: $bankConnectionId, ')
           ..write('amount: $amount, ')
           ..write('type: $type, ')
           ..write('title: $title, ')
@@ -1154,6 +1634,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $AccountsTable accounts = $AccountsTable(this);
+  late final $BankConnectionsTable bankConnections = $BankConnectionsTable(
+    this,
+  );
   late final $TransactionsTable transactions = $TransactionsTable(this);
   late final $SmsMessagesTable smsMessages = $SmsMessagesTable(this);
   @override
@@ -1162,6 +1645,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   @override
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     accounts,
+    bankConnections,
     transactions,
     smsMessages,
   ];
@@ -1442,10 +1926,340 @@ typedef $$AccountsTableProcessedTableManager =
       Account,
       PrefetchHooks Function({bool transactionsRefs})
     >;
+typedef $$BankConnectionsTableCreateCompanionBuilder =
+    BankConnectionsCompanion Function({
+      Value<int> id,
+      required String bankType,
+      required String displayName,
+      Value<bool> syncEnabled,
+      Value<DateTime?> lastSyncedAt,
+      Value<DateTime> createdAt,
+    });
+typedef $$BankConnectionsTableUpdateCompanionBuilder =
+    BankConnectionsCompanion Function({
+      Value<int> id,
+      Value<String> bankType,
+      Value<String> displayName,
+      Value<bool> syncEnabled,
+      Value<DateTime?> lastSyncedAt,
+      Value<DateTime> createdAt,
+    });
+
+final class $$BankConnectionsTableReferences
+    extends
+        BaseReferences<_$AppDatabase, $BankConnectionsTable, BankConnection> {
+  $$BankConnectionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<$TransactionsTable, List<Transaction>>
+  _transactionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.transactions,
+    aliasName: 'bank_connections__id__transactions__bank_connection_id',
+  );
+
+  $$TransactionsTableProcessedTableManager get transactionsRefs {
+    final manager = $$TransactionsTableTableManager(
+      $_db,
+      $_db.transactions,
+    ).filter((f) => f.bankConnectionId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_transactionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$BankConnectionsTableFilterComposer
+    extends Composer<_$AppDatabase, $BankConnectionsTable> {
+  $$BankConnectionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get bankType => $composableBuilder(
+    column: $table.bankType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get syncEnabled => $composableBuilder(
+    column: $table.syncEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> transactionsRefs(
+    Expression<bool> Function($$TransactionsTableFilterComposer f) f,
+  ) {
+    final $$TransactionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.bankConnectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableFilterComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$BankConnectionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $BankConnectionsTable> {
+  $$BankConnectionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get bankType => $composableBuilder(
+    column: $table.bankType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get syncEnabled => $composableBuilder(
+    column: $table.syncEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$BankConnectionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $BankConnectionsTable> {
+  $$BankConnectionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get bankType =>
+      $composableBuilder(column: $table.bankType, builder: (column) => column);
+
+  GeneratedColumn<String> get displayName => $composableBuilder(
+    column: $table.displayName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get syncEnabled => $composableBuilder(
+    column: $table.syncEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastSyncedAt => $composableBuilder(
+    column: $table.lastSyncedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  Expression<T> transactionsRefs<T extends Object>(
+    Expression<T> Function($$TransactionsTableAnnotationComposer a) f,
+  ) {
+    final $$TransactionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.bankConnectionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$BankConnectionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $BankConnectionsTable,
+          BankConnection,
+          $$BankConnectionsTableFilterComposer,
+          $$BankConnectionsTableOrderingComposer,
+          $$BankConnectionsTableAnnotationComposer,
+          $$BankConnectionsTableCreateCompanionBuilder,
+          $$BankConnectionsTableUpdateCompanionBuilder,
+          (BankConnection, $$BankConnectionsTableReferences),
+          BankConnection,
+          PrefetchHooks Function({bool transactionsRefs})
+        > {
+  $$BankConnectionsTableTableManager(
+    _$AppDatabase db,
+    $BankConnectionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$BankConnectionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$BankConnectionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$BankConnectionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> bankType = const Value.absent(),
+                Value<String> displayName = const Value.absent(),
+                Value<bool> syncEnabled = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => BankConnectionsCompanion(
+                id: id,
+                bankType: bankType,
+                displayName: displayName,
+                syncEnabled: syncEnabled,
+                lastSyncedAt: lastSyncedAt,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String bankType,
+                required String displayName,
+                Value<bool> syncEnabled = const Value.absent(),
+                Value<DateTime?> lastSyncedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => BankConnectionsCompanion.insert(
+                id: id,
+                bankType: bankType,
+                displayName: displayName,
+                syncEnabled: syncEnabled,
+                lastSyncedAt: lastSyncedAt,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$BankConnectionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({transactionsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (transactionsRefs) db.transactions],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (transactionsRefs)
+                    await $_getPrefetchedData<
+                      BankConnection,
+                      $BankConnectionsTable,
+                      Transaction
+                    >(
+                      currentTable: table,
+                      referencedTable: $$BankConnectionsTableReferences
+                          ._transactionsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$BankConnectionsTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).transactionsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where(
+                            (e) => e.bankConnectionId == item.id,
+                          ),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$BankConnectionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $BankConnectionsTable,
+      BankConnection,
+      $$BankConnectionsTableFilterComposer,
+      $$BankConnectionsTableOrderingComposer,
+      $$BankConnectionsTableAnnotationComposer,
+      $$BankConnectionsTableCreateCompanionBuilder,
+      $$BankConnectionsTableUpdateCompanionBuilder,
+      (BankConnection, $$BankConnectionsTableReferences),
+      BankConnection,
+      PrefetchHooks Function({bool transactionsRefs})
+    >;
 typedef $$TransactionsTableCreateCompanionBuilder =
     TransactionsCompanion Function({
       Value<int> id,
       required int accountId,
+      Value<int?> bankConnectionId,
       required int amount,
       required String type,
       Value<String?> title,
@@ -1457,6 +2271,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
     TransactionsCompanion Function({
       Value<int> id,
       Value<int> accountId,
+      Value<int?> bankConnectionId,
       Value<int> amount,
       Value<String> type,
       Value<String?> title,
@@ -1480,6 +2295,24 @@ final class $$TransactionsTableReferences
       $_db.accounts,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_accountIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $BankConnectionsTable _bankConnectionIdTable(_$AppDatabase db) => db
+      .bankConnections
+      .createAlias('transactions__bank_connection_id__bank_connections__id');
+
+  $$BankConnectionsTableProcessedTableManager? get bankConnectionId {
+    final $_column = $_itemColumn<int>('bank_connection_id');
+    if ($_column == null) return null;
+    final manager = $$BankConnectionsTableTableManager(
+      $_db,
+      $_db.bankConnections,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_bankConnectionIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -1545,6 +2378,29 @@ class $$TransactionsTableFilterComposer
           }) => $$AccountsTableFilterComposer(
             $db: $db,
             $table: $db.accounts,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$BankConnectionsTableFilterComposer get bankConnectionId {
+    final $$BankConnectionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.bankConnectionId,
+      referencedTable: $db.bankConnections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BankConnectionsTableFilterComposer(
+            $db: $db,
+            $table: $db.bankConnections,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -1621,6 +2477,29 @@ class $$TransactionsTableOrderingComposer
     );
     return composer;
   }
+
+  $$BankConnectionsTableOrderingComposer get bankConnectionId {
+    final $$BankConnectionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.bankConnectionId,
+      referencedTable: $db.bankConnections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BankConnectionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.bankConnections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$TransactionsTableAnnotationComposer
@@ -1677,6 +2556,29 @@ class $$TransactionsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$BankConnectionsTableAnnotationComposer get bankConnectionId {
+    final $$BankConnectionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.bankConnectionId,
+      referencedTable: $db.bankConnections,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BankConnectionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.bankConnections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$TransactionsTableTableManager
@@ -1692,7 +2594,7 @@ class $$TransactionsTableTableManager
           $$TransactionsTableUpdateCompanionBuilder,
           (Transaction, $$TransactionsTableReferences),
           Transaction,
-          PrefetchHooks Function({bool accountId})
+          PrefetchHooks Function({bool accountId, bool bankConnectionId})
         > {
   $$TransactionsTableTableManager(_$AppDatabase db, $TransactionsTable table)
     : super(
@@ -1709,6 +2611,7 @@ class $$TransactionsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<int> accountId = const Value.absent(),
+                Value<int?> bankConnectionId = const Value.absent(),
                 Value<int> amount = const Value.absent(),
                 Value<String> type = const Value.absent(),
                 Value<String?> title = const Value.absent(),
@@ -1718,6 +2621,7 @@ class $$TransactionsTableTableManager
               }) => TransactionsCompanion(
                 id: id,
                 accountId: accountId,
+                bankConnectionId: bankConnectionId,
                 amount: amount,
                 type: type,
                 title: title,
@@ -1729,6 +2633,7 @@ class $$TransactionsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required int accountId,
+                Value<int?> bankConnectionId = const Value.absent(),
                 required int amount,
                 required String type,
                 Value<String?> title = const Value.absent(),
@@ -1738,6 +2643,7 @@ class $$TransactionsTableTableManager
               }) => TransactionsCompanion.insert(
                 id: id,
                 accountId: accountId,
+                bankConnectionId: bankConnectionId,
                 amount: amount,
                 type: type,
                 title: title,
@@ -1753,47 +2659,65 @@ class $$TransactionsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({accountId = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (accountId) {
-                      state =
-                          state.withJoin(
-                                currentTable: table,
-                                currentColumn: table.accountId,
-                                referencedTable: $$TransactionsTableReferences
-                                    ._accountIdTable(db),
-                                referencedColumn: $$TransactionsTableReferences
-                                    ._accountIdTable(db)
-                                    .id,
-                              )
-                              as T;
-                    }
+          prefetchHooksCallback:
+              ({accountId = false, bankConnectionId = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (accountId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.accountId,
+                                    referencedTable:
+                                        $$TransactionsTableReferences
+                                            ._accountIdTable(db),
+                                    referencedColumn:
+                                        $$TransactionsTableReferences
+                                            ._accountIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
+                        if (bankConnectionId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.bankConnectionId,
+                                    referencedTable:
+                                        $$TransactionsTableReferences
+                                            ._bankConnectionIdTable(db),
+                                    referencedColumn:
+                                        $$TransactionsTableReferences
+                                            ._bankConnectionIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -1810,7 +2734,7 @@ typedef $$TransactionsTableProcessedTableManager =
       $$TransactionsTableUpdateCompanionBuilder,
       (Transaction, $$TransactionsTableReferences),
       Transaction,
-      PrefetchHooks Function({bool accountId})
+      PrefetchHooks Function({bool accountId, bool bankConnectionId})
     >;
 typedef $$SmsMessagesTableCreateCompanionBuilder =
     SmsMessagesCompanion Function({
@@ -2014,6 +2938,8 @@ class $AppDatabaseManager {
   $AppDatabaseManager(this._db);
   $$AccountsTableTableManager get accounts =>
       $$AccountsTableTableManager(_db, _db.accounts);
+  $$BankConnectionsTableTableManager get bankConnections =>
+      $$BankConnectionsTableTableManager(_db, _db.bankConnections);
   $$TransactionsTableTableManager get transactions =>
       $$TransactionsTableTableManager(_db, _db.transactions);
   $$SmsMessagesTableTableManager get smsMessages =>

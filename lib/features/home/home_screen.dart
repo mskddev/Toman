@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:flow/database/app_database.dart';
 import 'package:flow/database/repositories/transaction_repository.dart';
+import 'package:flow/features/banks/services/bank_connection_repository.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -15,11 +16,38 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   bool _isBalanceVisible = true;
   TransactionRepository? _transactionRepository;
+  BankConnectionRepository? _bankConnectionRepository;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _transactionRepository ??= TransactionRepository(context.read<AppDatabase>());
+    final db = context.read<AppDatabase>();
+    _transactionRepository ??= TransactionRepository(db);
+    _bankConnectionRepository ??= BankConnectionRepository(db);
+  }
+
+  void _showConnectBankBottomSheet() {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Connect Bank', style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 16),
+            ListTile(
+              leading: const Icon(Icons.account_balance),
+              title: const Text('Blu Bank'),
+              onTap: () {
+                // Implement Blu specific setup
+                Navigator.pop(context);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -115,6 +143,26 @@ class _HomeScreenState extends State<HomeScreen> {
                       ],
                     );
                   },
+                ),
+                const SizedBox(height: 24),
+                // Ghost card
+                InkWell(
+                  onTap: _showConnectBankBottomSheet,
+                  child: Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: colorScheme.outlineVariant, style: BorderStyle.dash),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.add),
+                        SizedBox(width: 8),
+                        Text('Connect Bank'),
+                      ],
+                    ),
+                  ),
                 ),
               ],
             ),

@@ -3,15 +3,26 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'tables/accounts.dart';
 import 'tables/transactions.dart';
 import 'tables/sms_messages.dart';
+import 'tables/bank_connections.dart';
 
 part 'app_database.g.dart';
 
-@DriftDatabase(tables: [Accounts, Transactions, SmsMessages])
+@DriftDatabase(tables: [Accounts, Transactions, SmsMessages, BankConnections])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(connect());
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onUpgrade: (m, from, to) async {
+          if (from < 2) {
+            await m.createTable(bankConnections);
+            await m.addColumn(transactions, transactions.bankConnectionId);
+          }
+        },
+      );
 
   static QueryExecutor connect() {
     return driftDatabase(name: 'flow_db');
