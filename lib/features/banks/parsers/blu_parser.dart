@@ -1,5 +1,5 @@
 import 'package:intl/intl.dart';
-import '../../models/parsed_transaction.dart';
+import '../models/parsed_transaction.dart';
 import 'bank_parser.dart';
 
 class BluParser implements BankParser {

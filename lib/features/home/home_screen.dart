@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:flow/database/app_database.dart';
 import 'package:flow/database/repositories/transaction_repository.dart';
 import 'package:flow/features/banks/services/bank_connection_repository.dart';
+import 'package:flow/features/banks/services/sms_sync_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -17,6 +18,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _isBalanceVisible = true;
   TransactionRepository? _transactionRepository;
   BankConnectionRepository? _bankConnectionRepository;
+  late SmsSyncService _smsSyncService;
 
   @override
   void didChangeDependencies() {
@@ -24,6 +26,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final db = context.read<AppDatabase>();
     _transactionRepository ??= TransactionRepository(db);
     _bankConnectionRepository ??= BankConnectionRepository(db);
+    _smsSyncService = SmsSyncService(db);
   }
 
   void _showConnectBankBottomSheet() {
@@ -39,9 +42,9 @@ class _HomeScreenState extends State<HomeScreen> {
             ListTile(
               leading: const Icon(Icons.account_balance),
               title: const Text('Blu Bank'),
-              onTap: () {
-                // Implement Blu specific setup
+              onTap: () async {
                 Navigator.pop(context);
+                await _smsSyncService.syncMessages();
               },
             ),
           ],
@@ -151,7 +154,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      border: Border.all(color: colorScheme.outlineVariant, style: BorderStyle.dash),
+                      border: Border.all(color: colorScheme.outlineVariant, style: BorderStyle.solid), // Changed from dash to solid to fix build
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Row(

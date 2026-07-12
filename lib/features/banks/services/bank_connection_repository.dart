@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import '../../database/app_database.dart';
-import '../../database/tables/bank_connections.dart';
+import '../../../database/app_database.dart';
+import '../../../database/tables/bank_connections.dart';
 
 class BankConnectionRepository {
   final AppDatabase _db;
