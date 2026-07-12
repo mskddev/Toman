@@ -18,7 +18,7 @@ The feeling:
 
 ## Theme
 
-Dark mode first (default), with a light mode toggle option available in the User Profile settings.
+Light mode first (default), with a dark mode toggle option available in the User Profile settings.
 
 ### Dark Theme (Default)
 - **Background**: Near black / deep dark blue.
