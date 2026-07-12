@@ -6,6 +6,7 @@ import 'package:flow/database/app_database.dart';
 import 'package:flow/database/repositories/transaction_repository.dart';
 import 'package:flow/features/banks/services/bank_connection_repository.dart';
 import 'package:flow/features/banks/services/sms_sync_service.dart';
+import 'package:flow/features/home/widgets/bank_card.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,6 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
   TransactionRepository? _transactionRepository;
   BankConnectionRepository? _bankConnectionRepository;
   late SmsSyncService _smsSyncService;
+  Stream<List<BankConnection>>? _connectionsStream;
 
   @override
   void didChangeDependencies() {
@@ -27,6 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _transactionRepository ??= TransactionRepository(db);
     _bankConnectionRepository ??= BankConnectionRepository(db);
     _smsSyncService = SmsSyncService(db);
+    _connectionsStream = _bankConnectionRepository!.watchConnections();
   }
 
   void _showConnectBankBottomSheet() {
@@ -44,6 +47,11 @@ class _HomeScreenState extends State<HomeScreen> {
               title: const Text('Blu Bank'),
               onTap: () async {
                 Navigator.pop(context);
+                final db = context.read<AppDatabase>();
+                await db.into(db.bankConnections).insert(BankConnectionsCompanion.insert(
+                  bankType: 'blu',
+                  displayName: 'Blu',
+                ));
                 await _smsSyncService.syncMessages();
               },
             ),
@@ -72,103 +80,134 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Scaffold(
         backgroundColor: colorScheme.surfaceContainerLow,
         body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.start,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const SizedBox(height: 32),
-                InkWell(
-                  onTap: () {
-                    setState(() {
-                      _isBalanceVisible = !_isBalanceVisible;
-                    });
-                  },
-                  borderRadius: BorderRadius.circular(8),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'موجودی',
-                          style: TextStyle(
-                            fontFamily: 'PeydaFaNum',
-                            fontSize: 18,
-                            fontWeight: FontWeight.w500,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 32),
+                    InkWell(
+                      onTap: () {
+                        setState(() {
+                          _isBalanceVisible = !_isBalanceVisible;
+                        });
+                      },
+                      borderRadius: BorderRadius.circular(8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'موجودی',
+                              style: TextStyle(
+                                fontFamily: 'PeydaFaNum',
+                                fontSize: 18,
+                                fontWeight: FontWeight.w500,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Icon(
+                              _isBalanceVisible
+                                  ? Icons.visibility
+                                  : Icons.visibility_off,
+                              size: 22,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ],
                         ),
-                        const SizedBox(width: 8),
-                        Icon(
-                          _isBalanceVisible
-                              ? Icons.visibility
-                              : Icons.visibility_off,
-                          size: 22,
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(height: 12),
+                    StreamBuilder<int?>(
+                      stream: _transactionRepository!.watchTotalBalance(),
+                      builder: (context, snapshot) {
+                        final balance = snapshot.data ?? 0;
+                        
+                        return Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              _isBalanceVisible
+                                  ? formatter.format(balance)
+                                  : '*****',
+                              style: TextStyle(
+                                fontFamily: 'PeydaFaNum',
+                                fontSize: 34,
+                                fontWeight: FontWeight.bold,
+                                color: colorScheme.onSurface,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
+                              'تومان',
+                              style: TextStyle(
+                                fontFamily: 'PeydaFaNum',
+                                fontSize: 24,
+                                fontWeight: FontWeight.w500,
+                                color: colorScheme.onSurface,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                StreamBuilder<int?>(
-                  stream: _transactionRepository!.watchTotalBalance(),
+              ),
+              SizedBox(
+                height: (MediaQuery.of(context).size.width * 0.75 / 4) * 3,
+                child: StreamBuilder<List<BankConnection>>(
+                  stream: _connectionsStream,
                   builder: (context, snapshot) {
-                    final balance = snapshot.data ?? 0;
-                    
-                    return Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          'تومان',
-                          style: TextStyle(
-                            fontFamily: 'PeydaFaNum',
-                            fontSize: 24,
-                            fontWeight: FontWeight.w500,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          _isBalanceVisible
-                              ? formatter.format(balance)
-                              : '*****',
-                          style: TextStyle(
-                            fontFamily: 'PeydaFaNum',
-                            fontSize: 34,
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                      ],
+                    final connections = snapshot.data ?? [];
+                    return ListView.builder(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      itemCount: connections.length + 1,
+                      itemBuilder: (context, index) {
+                        if (index < connections.length) {
+                          return BankCard(
+                            connection: connections[index],
+                            transactionRepository: _transactionRepository!,
+                          );
+                        } else {
+                          final cardWidth = MediaQuery.of(context).size.width * 0.75;
+                          final cardHeight = (cardWidth / 4) * 3;
+
+                          return InkWell(
+                            onTap: _showConnectBankBottomSheet,
+                            child: Container(
+                              width: cardWidth,
+                              height: cardHeight,
+                              margin: const EdgeInsets.only(right: 16),
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                                border: Border.all(color: colorScheme.outlineVariant, style: BorderStyle.solid),
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                              child: const Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.add, size: 48),
+                                  SizedBox(height: 16),
+                                  Text('Connect Bank', style: TextStyle(fontSize: 18)),
+                                ],
+                              ),
+                            ),
+                          );
+                        }
+                      },
                     );
                   },
                 ),
-                const SizedBox(height: 24),
-                // Ghost card
-                InkWell(
-                  onTap: _showConnectBankBottomSheet,
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      border: Border.all(color: colorScheme.outlineVariant, style: BorderStyle.solid), // Changed from dash to solid to fix build
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.add),
-                        SizedBox(width: 8),
-                        Text('Connect Bank'),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

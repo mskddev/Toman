@@ -15,6 +15,15 @@ class TransactionRepository {
     return query.map((row) => row.read(sum)).watchSingle();
   }
 
+  Stream<int?> watchBalanceByConnectionId(int connectionId) {
+    final query = _db.selectOnly(_db.transactions);
+    final sum = _db.transactions.amount.sum();
+    query.addColumns([sum]);
+    query.where(_db.transactions.bankConnectionId.equals(connectionId));
+    
+    return query.map((row) => row.read(sum)).watchSingle();
+  }
+
   Future<int> insertTransaction(TransactionsCompanion transaction) {
     return _db.into(_db.transactions).insert(transaction);
   }
