@@ -32,7 +32,11 @@ class BankCard extends StatelessWidget {
             InkWell(
               onTap: () {
                 Navigator.pop(context);
-                showGlassySnackBar(context, 'فعالیت‌های اخیر به‌زودی اضافه می‌شود!');
+                showGlassySnackBar(
+                  context,
+                  'فعالیت‌های اخیر به‌زودی اضافه می‌شود!',
+                  type: NotificationType.info,
+                );
               },
               borderRadius: BorderRadius.circular(12),
               child: Padding(
@@ -64,7 +68,11 @@ class BankCard extends StatelessWidget {
                 await (db.delete(db.bankConnections)..where((t) => t.id.equals(connection.id))).go();
                 
                 if (context.mounted) {
-                  showGlassySnackBar(context, 'کارت بانکی حذف شد');
+                  showGlassySnackBar(
+                    context,
+                    'کارت بانکی حذف شد',
+                    type: NotificationType.success,
+                  );
                 }
               },
               borderRadius: BorderRadius.circular(12),

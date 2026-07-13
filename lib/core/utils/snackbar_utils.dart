@@ -1,69 +1,230 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
-void showGlassySnackBar(BuildContext context, String message) {
-  final scaffoldMessenger = ScaffoldMessenger.of(context);
-  scaffoldMessenger.hideCurrentSnackBar();
+enum NotificationType { success, error, warning, info }
 
-  final mediaQuery = MediaQuery.of(context);
-  final screenHeight = mediaQuery.size.height;
-  final statusBarHeight = mediaQuery.padding.top;
-  final isDark = Theme.of(context).brightness == Brightness.dark;
+OverlayEntry? _currentOverlayEntry;
+_GlassyNotificationWidgetState? _currentState;
 
-  final glassBgColor = isDark
-      ? Colors.black.withValues(alpha: 0.55)
-      : Colors.white.withValues(alpha: 0.75);
-  final textColor = isDark ? Colors.white : Colors.black87;
-  final borderColor = isDark
-      ? Colors.white.withValues(alpha: 0.12)
-      : Colors.black.withValues(alpha: 0.08);
+void showGlassySnackBar(
+  BuildContext context,
+  String message, {
+  NotificationType type = NotificationType.info,
+}) {
+  final overlayState = Overlay.of(context);
 
-  scaffoldMessenger.showSnackBar(
-    SnackBar(
-      behavior: SnackBarBehavior.floating,
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      margin: EdgeInsets.only(
-        bottom: screenHeight - statusBarHeight - 110,
-        left: 20,
-        right: 20,
-      ),
-      duration: const Duration(seconds: 3),
-      content: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-            decoration: BoxDecoration(
-              color: glassBgColor,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: borderColor,
-                width: 1.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 12,
-                  offset: const Offset(0, 6),
+  // If there's an active notification, dismiss it immediately to prevent overlapping
+  if (_currentOverlayEntry != null) {
+    _currentState?.dismissImmediately();
+  }
+
+  late OverlayEntry overlayEntry;
+  overlayEntry = OverlayEntry(
+    builder: (context) => _GlassyNotificationWidget(
+      key: UniqueKey(),
+      message: message,
+      type: type,
+      onDismissed: () {
+        if (_currentOverlayEntry == overlayEntry) {
+          _currentOverlayEntry = null;
+          _currentState = null;
+        }
+        overlayEntry.remove();
+      },
+      onCreated: (state) {
+        _currentState = state;
+      },
+    ),
+  );
+
+  _currentOverlayEntry = overlayEntry;
+  overlayState.insert(overlayEntry);
+}
+
+class _GlassyNotificationWidget extends StatefulWidget {
+  final String message;
+  final NotificationType type;
+  final VoidCallback onDismissed;
+  final Function(_GlassyNotificationWidgetState) onCreated;
+
+  const _GlassyNotificationWidget({
+    super.key,
+    required this.message,
+    required this.type,
+    required this.onDismissed,
+    required this.onCreated,
+  });
+
+  @override
+  State<_GlassyNotificationWidget> createState() => _GlassyNotificationWidgetState();
+}
+
+class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<Offset> _offsetAnimation;
+  late Animation<double> _fadeAnimation;
+  bool _isDismissing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.onCreated(this);
+
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 350),
+      vsync: this,
+    );
+
+    _offsetAnimation = Tween<Offset>(
+      begin: const Offset(0.0, -1.2),
+      end: Offset.zero,
+    ).animate(CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeOutBack, // Premium bouncy slide-down
+    ));
+
+    _fadeAnimation = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(CurvedAnimation(
+      parent: _controller,
+      curve: Curves.easeIn,
+    ));
+
+    _controller.forward();
+
+    // Auto dismiss after 3.2 seconds
+    Future.delayed(const Duration(milliseconds: 3200), () {
+      if (mounted && !_isDismissing) {
+        _dismiss();
+      }
+    });
+  }
+
+  void _dismiss() {
+    if (_isDismissing) return;
+    setState(() {
+      _isDismissing = true;
+    });
+    _controller.reverse().then((_) {
+      widget.onDismissed();
+    });
+  }
+
+  void dismissImmediately() {
+    if (_isDismissing) return;
+    _isDismissing = true;
+    widget.onDismissed();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mediaQuery = MediaQuery.of(context);
+    final statusBarHeight = mediaQuery.padding.top;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // Determine colors and icons based on notification type
+    Color statusColor;
+    IconData statusIcon;
+    switch (widget.type) {
+      case NotificationType.success:
+        statusColor = const Color(0xFF4CAF50); // Beautiful Green
+        statusIcon = Icons.check_circle_outline;
+        break;
+      case NotificationType.error:
+        statusColor = const Color(0xFFE53935); // Premium Red
+        statusIcon = Icons.error_outline;
+        break;
+      case NotificationType.warning:
+        statusColor = const Color(0xFFFF9800); // Amber/Orange
+        statusIcon = Icons.warning_amber_outlined;
+        break;
+      case NotificationType.info:
+        statusColor = Theme.of(context).colorScheme.primary;
+        statusIcon = Icons.info_outline;
+        break;
+    }
+
+    final glassBgColor = isDark
+        ? Colors.black.withValues(alpha: 0.6)
+        : Colors.white.withValues(alpha: 0.82);
+    final textColor = isDark ? Colors.white : Colors.black87;
+    final borderColor = statusColor.withValues(alpha: 0.25);
+
+    return Positioned(
+      top: statusBarHeight + 12,
+      left: 20,
+      right: 20,
+      child: SlideTransition(
+        position: _offsetAnimation,
+        child: FadeTransition(
+          opacity: _fadeAnimation,
+          child: Material(
+            color: Colors.transparent,
+            child: GestureDetector(
+              onTap: _dismiss, // Dismiss instantly on tap
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: glassBgColor,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: borderColor,
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: statusColor.withValues(alpha: 0.08),
+                          blurRadius: 16,
+                          spreadRadius: 2,
+                          offset: const Offset(0, 8),
+                        ),
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.06),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(statusIcon, color: statusColor, size: 22),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            widget.message,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontFamily: 'PeydaFaNum',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: textColor,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ],
-            ),
-            child: Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'PeydaFaNum',
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: textColor,
-                height: 1.4,
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

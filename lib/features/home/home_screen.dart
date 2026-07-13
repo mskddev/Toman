@@ -57,7 +57,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   
                   if (existing.isNotEmpty) {
                     if (context.mounted) {
-                      showGlassySnackBar(context, 'بلوبانک از قبل متصل شده است!');
+                      showGlassySnackBar(
+                        context,
+                        'بلوبانک از قبل متصل شده است!',
+                        type: NotificationType.warning,
+                      );
                     }
                     return;
                   }
@@ -84,11 +88,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   final resultMessage = await _smsSyncService.syncMessages();
                   if (context.mounted) {
-                    showGlassySnackBar(context, resultMessage);
+                    final isSuccess = resultMessage.startsWith('همگام‌سازی کامل شد');
+                    showGlassySnackBar(
+                      context,
+                      resultMessage,
+                      type: isSuccess ? NotificationType.success : NotificationType.warning,
+                    );
                   }
                 } catch (e) {
                   if (context.mounted) {
-                    showGlassySnackBar(context, 'همگام‌سازی ناموفق بود: $e');
+                    showGlassySnackBar(
+                      context,
+                      'همگام‌سازی ناموفق بود: $e',
+                      type: NotificationType.error,
+                    );
                   }
                 }
               },
@@ -125,7 +138,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   
                   if (existing.isNotEmpty) {
                     if (context.mounted) {
-                      showGlassySnackBar(context, 'بانک صادرات از قبل متصل شده است!');
+                      showGlassySnackBar(
+                        context,
+                        'بانک صادرات از قبل متصل شده است!',
+                        type: NotificationType.warning,
+                      );
                     }
                     return;
                   }
@@ -152,11 +169,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   final resultMessage = await _smsSyncService.syncMessages();
                   if (context.mounted) {
-                    showGlassySnackBar(context, resultMessage);
+                    final isSuccess = resultMessage.startsWith('همگام‌سازی کامل شد');
+                    showGlassySnackBar(
+                      context,
+                      resultMessage,
+                      type: isSuccess ? NotificationType.success : NotificationType.warning,
+                    );
                   }
                 } catch (e) {
                   if (context.mounted) {
-                    showGlassySnackBar(context, 'همگام‌سازی ناموفق بود: $e');
+                    showGlassySnackBar(
+                      context,
+                      'همگام‌سازی ناموفق بود: $e',
+                      type: NotificationType.error,
+                    );
                   }
                 }
               },
@@ -210,11 +236,20 @@ class _HomeScreenState extends State<HomeScreen> {
               try {
                 final resultMessage = await _smsSyncService.syncMessages();
                 if (context.mounted) {
-                  showGlassySnackBar(context, resultMessage);
+                  final isSuccess = resultMessage.startsWith('همگام‌سازی کامل شد');
+                  showGlassySnackBar(
+                    context,
+                    resultMessage,
+                    type: isSuccess ? NotificationType.success : NotificationType.warning,
+                  );
                 }
               } catch (e) {
                 if (context.mounted) {
-                  showGlassySnackBar(context, 'همگام‌سازی ناموفق بود: $e');
+                  showGlassySnackBar(
+                    context,
+                    'همگام‌سازی ناموفق بود: $e',
+                    type: NotificationType.error,
+                  );
                 }
               }
             },
@@ -260,7 +295,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             await db.delete(db.accounts).go();
                             
                             if (context.mounted) {
-                              showGlassySnackBar(context, 'پایگاه داده با موفقیت بازنشانی شد');
+                              showGlassySnackBar(
+                                context,
+                                'پایگاه داده با موفقیت بازنشانی شد',
+                                type: NotificationType.success,
+                              );
                               // Trigger a rebuild to clear UI
                               setState(() {});
                             }
