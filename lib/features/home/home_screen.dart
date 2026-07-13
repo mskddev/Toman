@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
-import 'package:drift/drift.dart' hide Column;
+import 'package:drift/drift.dart' hide Column, TextDirection;
 import 'package:flow/database/app_database.dart';
 import 'package:flow/database/repositories/transaction_repository.dart';
 import 'package:flow/features/banks/services/bank_connection_repository.dart';
@@ -20,6 +20,7 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  int _currentIndex = 1; // Starts on Home (index 1)
   bool _isBalanceVisible = true;
   TransactionRepository? _transactionRepository;
   BankConnectionRepository? _bankConnectionRepository;
@@ -237,6 +238,22 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final formatter = NumberFormat.decimalPattern('fa');
     final colorScheme = Theme.of(context).colorScheme;
+    final isDark = colorScheme.brightness == Brightness.dark;
+
+    Widget tabContent;
+    switch (_currentIndex) {
+      case 0:
+        tabContent = _buildProfileTab(context);
+        break;
+      case 1:
+        tabContent = _buildHomeTab(context, colorScheme, formatter);
+        break;
+      case 2:
+        tabContent = _buildMoneyTab(context);
+        break;
+      default:
+        tabContent = _buildHomeTab(context, colorScheme, formatter);
+    }
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
@@ -251,173 +268,249 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Scaffold(
         backgroundColor: colorScheme.surfaceContainerLow,
-        body: SafeArea(
-          child: RefreshIndicator(
-            onRefresh: () async {
-              try {
-                final resultMessage = await _smsSyncService.syncMessages();
-                if (context.mounted) {
-                  final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
-                  showGlassyToast(
-                    context,
-                    resultMessage,
-                    type: isSuccess ? NotificationType.success : NotificationType.warning,
-                  );
-                }
-              } catch (e) {
-                if (context.mounted) {
-                  showGlassyToast(
-                    context,
-                    'همگام‌سازی ناموفق بود: $e',
-                    type: NotificationType.error,
-                  );
-                }
-              }
-            },
-            child: SingleChildScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start, // Top
-                children: [
-              Stack(
-                children: [
-
-                  /*
-                  Align(
-                    alignment: Alignment.topRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(right: 16.0, top: 16.0),
-                      child: IconButton(
-                        icon: const Icon(Icons.delete_forever, color: Colors.red),
-                        tooltip: 'بازنشانی پایگاه داده (پاک کردن تمام داده‌ها)',
-                        onPressed: () async {
-                          final confirm = await showDialog<bool>(
-                            context: context,
-                            builder: (context) => AlertDialog(
-                              title: const Text('بازنشانی پایگاه داده؟', style: TextStyle(fontFamily: 'PeydaFaNum')),
-                              content: const Text('با این کار تمامی حساب‌ها، تراکنش‌ها و تاریخچه پیامک‌ها حذف خواهد شد. آیا مطمئن هستید؟', style: TextStyle(fontFamily: 'PeydaFaNum')),
-                              actions: [
-                                TextButton(
-                                  onPressed: () => Navigator.pop(context, false),
-                                  child: const Text('لغو', style: TextStyle(fontFamily: 'PeydaFaNum')),
-                                ),
-                                TextButton(
-                                  onPressed: () => Navigator.pop(context, true),
-                                  child: const Text('بازنشانی', style: TextStyle(color: Colors.red, fontFamily: 'PeydaFaNum')),
-                                ),
-                              ],
-                            ),
-                          );
-                          
-                          if (confirm == true && context.mounted) {
-                            final db = context.read<AppDatabase>();
-                            await db.delete(db.transactions).go();
-                            await db.delete(db.smsMessages).go();
-                            await db.delete(db.bankConnections).go();
-                            await db.delete(db.accounts).go();
-                            
-                            if (context.mounted) {
-                              showGlassyToast(
-                                context,
-                                'پایگاه داده با موفقیت بازنشانی شد',
-                                type: NotificationType.success,
-                              );
-                              // Trigger a rebuild to clear UI
-                              setState(() {});
-                            }
-                          }
-                        },
+        body: Stack(
+          children: [
+            // Tab contents
+            Positioned.fill(
+              child: tabContent,
+            ),
+            
+            // Apple-style Glassy Floating Navigation Bar
+            Positioned(
+              left: 24,
+              right: 24,
+              bottom: 24,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(24),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  child: Container(
+                    height: 72,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? const Color(0xFF0F172A).withValues(alpha: 0.85) // Slate 900
+                          : Colors.white.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.1)
+                            : Colors.black.withValues(alpha: 0.08),
+                        width: 1.5,
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.08),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        _buildNavItem(0, Icons.person_outline, Icons.person, 'Profile'),
+                        _buildNavItem(1, Icons.home_outlined, Icons.home, 'Home'),
+                        _buildNavItem(2, Icons.account_balance_wallet_outlined, Icons.account_balance_wallet, 'Money'),
+                      ],
                     ),
                   ),
-                  */
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem(int index, IconData outlineIcon, IconData solidIcon, String label) {
+    final isSelected = _currentIndex == index;
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = colorScheme.brightness == Brightness.dark;
+    
+    final activeColor = colorScheme.primary;
+    final inactiveColor = isDark ? Colors.white60 : Colors.black45;
+    
+    String faLabel;
+    switch (index) {
+      case 0:
+        faLabel = 'پروفایل';
+        break;
+      case 1:
+        faLabel = 'خانه';
+        break;
+      case 2:
+        faLabel = 'گردش حساب';
+        break;
+      default:
+        faLabel = '';
+    }
+
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          setState(() {
+            _currentIndex = index;
+          });
+        },
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedScale(
+              scale: isSelected ? 1.15 : 1.0,
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOutBack,
+              child: Icon(
+                isSelected ? solidIcon : outlineIcon,
+                color: isSelected ? activeColor : inactiveColor,
+                size: 24,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              faLabel,
+              style: TextStyle(
+                fontFamily: 'PeydaFaNum',
+                fontSize: 11,
+                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                color: isSelected ? activeColor : inactiveColor,
+              ),
+            ),
+            const SizedBox(height: 2),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOutCubic,
+              width: isSelected ? 16 : 0,
+              height: 3,
+              decoration: BoxDecoration(
+                color: activeColor,
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHomeTab(BuildContext context, ColorScheme colorScheme, NumberFormat formatter) {
+    return SafeArea(
+      child: RefreshIndicator(
+        onRefresh: () async {
+          try {
+            final resultMessage = await _smsSyncService.syncMessages();
+            if (context.mounted) {
+              final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
+              showGlassyToast(
+                context,
+                resultMessage,
+                type: isSuccess ? NotificationType.success : NotificationType.warning,
+              );
+            }
+          } catch (e) {
+            if (context.mounted) {
+              showGlassyToast(
+                context,
+                'همگام‌سازی ناموفق بود: $e',
+                type: NotificationType.error,
+              );
+            }
+          }
+        },
+        child: SingleChildScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            children: [
+              Stack(
+                children: [
                   Padding(
                     padding: const EdgeInsets.all(24),
                     child: Column(
                       children: [
                         const SizedBox(height: 32),
-                    InkWell(
-                      onTap: () {
-                        setState(() {
-                          _isBalanceVisible = !_isBalanceVisible;
-                        });
-                      },
-                      borderRadius: BorderRadius.circular(8),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              'موجودی',
-                              style: TextStyle(
-                                fontFamily: 'PeydaFaNum',
-                                fontSize: 18,
-                                fontWeight: FontWeight.w500,
-                                color: colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Icon(
-                              _isBalanceVisible
-                                  ? Icons.visibility
-                                  : Icons.visibility_off,
-                              size: 22,
-                              color: colorScheme.onSurfaceVariant,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    StreamBuilder<int?>(
-                      stream: _transactionRepository!.watchTotalBalance(),
-                      builder: (context, snapshot) {
-                        final balance = snapshot.data ?? 0;
-                        
-                        return Center(
-                          child: InkWell(
-                            onTap: () {
-                              setState(() {
-                                _isBalanceVisible = !_isBalanceVisible;
-                              });
-                            },
-                            borderRadius: BorderRadius.circular(12),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Image.asset(
-                                    'assets/icons/toman_logo_black.png',
-                                    height: 36,
+                        InkWell(
+                          onTap: () {
+                            setState(() {
+                              _isBalanceVisible = !_isBalanceVisible;
+                            });
+                          },
+                          borderRadius: BorderRadius.circular(8),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  'موجودی',
+                                  style: TextStyle(
+                                    fontFamily: 'PeydaFaNum',
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w500,
+                                    color: colorScheme.onSurfaceVariant,
                                   ),
-                                  const SizedBox(width: 8),
-                                  Text(
-                                    _isBalanceVisible
-                                        ? formatter.format(balance)
-                                        : '*****',
-                                    style: TextStyle(
-                                      fontFamily: 'PeydaFaNum',
-                                      fontSize: 34,
-                                      fontWeight: FontWeight.bold,
-                                      color: colorScheme.onSurface,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                                const SizedBox(width: 8),
+                                Icon(
+                                  _isBalanceVisible
+                                      ? Icons.visibility
+                                      : Icons.visibility_off,
+                                  size: 22,
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
+                              ],
                             ),
                           ),
-                        );
-                      },
+                        ),
+                        const SizedBox(height: 12),
+                        StreamBuilder<int?>(
+                          stream: _transactionRepository!.watchTotalBalance(),
+                          builder: (context, snapshot) {
+                            final balance = snapshot.data ?? 0;
+                            return Center(
+                              child: InkWell(
+                                onTap: () {
+                                  setState(() {
+                                    _isBalanceVisible = !_isBalanceVisible;
+                                  });
+                                },
+                                borderRadius: BorderRadius.circular(12),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Image.asset(
+                                        'assets/icons/toman_logo_black.png',
+                                        height: 36,
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        _isBalanceVisible
+                                            ? formatter.format(balance)
+                                            : '*****',
+                                        style: TextStyle(
+                                          fontFamily: 'PeydaFaNum',
+                                          fontSize: 34,
+                                          fontWeight: FontWeight.bold,
+                                          color: colorScheme.onSurface,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-            ],
-          ),
               SizedBox(
                 height: ((MediaQuery.of(context).size.width * 0.75 / 5) * 3) + 32,
                 child: StreamBuilder<List<BankConnection>>(
@@ -429,7 +522,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     final cardHeight = (cardWidth / 5) * 3;
 
                     if (connections.isEmpty) {
-                      // Ghost card at start
                       return Padding(
                         padding: const EdgeInsets.only(left: 24, right: 24, top: 8, bottom: 24),
                         child: InkWell(
@@ -512,13 +604,425 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                 ),
               ),
+              const SizedBox(height: 120), // Spacing for floating bottom bar
             ],
           ),
         ),
       ),
-    ),
-  ),
-);
+    );
+  }
+
+  Widget _buildProfileTab(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = colorScheme.brightness == Brightness.dark;
+
+    return SafeArea(
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 16),
+              Text(
+                'حساب کاربری',
+                style: TextStyle(
+                  fontFamily: 'PeydaFaNum',
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.onSurface,
+                ),
+              ),
+              const SizedBox(height: 24),
+              // User Card (Apple Style)
+              Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+                    width: 1.5,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 30,
+                      backgroundColor: colorScheme.primaryContainer,
+                      child: Icon(Icons.person, size: 36, color: colorScheme.onPrimaryContainer),
+                    ),
+                    const SizedBox(width: 16),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'مسعود عزیز',
+                          style: TextStyle(
+                            fontFamily: 'PeydaFaNum',
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'مدیریت هوشمند مالی',
+                          style: TextStyle(
+                            fontFamily: 'PeydaFaNum',
+                            fontSize: 13,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 32),
+              
+              // Settings Group Label
+              Text(
+                'تنظیمات سیستم',
+                style: TextStyle(
+                  fontFamily: 'PeydaFaNum',
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: colorScheme.primary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              
+              // Settings Group (Apple Style)
+              Container(
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+                    width: 1.5,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    // Theme Switch info
+                    _buildSettingsRow(
+                      icon: Icons.dark_mode_outlined,
+                      title: 'پوسته برنامه',
+                      subtitle: isDark ? 'حالت تاریک' : 'حالت روشن',
+                      trailing: Icon(Icons.chevron_left, color: colorScheme.onSurfaceVariant),
+                    ),
+                    Divider(height: 1, color: colorScheme.outlineVariant.withValues(alpha: 0.3)),
+                    // Privacy settings
+                    _buildSettingsRow(
+                      icon: Icons.lock_outline,
+                      title: 'حریم خصوصی موجودی',
+                      subtitle: 'مخفی‌سازی مقادیر با ضربه زدن',
+                      trailing: Switch(
+                        value: _isBalanceVisible,
+                        onChanged: (val) {
+                          setState(() {
+                            _isBalanceVisible = val;
+                          });
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 24),
+
+              // Danger Zone
+              Text(
+                'منطقه حساس',
+                style: TextStyle(
+                  fontFamily: 'PeydaFaNum',
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.red,
+                ),
+              ),
+              const SizedBox(height: 12),
+              
+              Container(
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: Colors.red.withValues(alpha: 0.2),
+                    width: 1.5,
+                  ),
+                ),
+                child: Column(
+                  children: [
+                    InkWell(
+                      onTap: _showResetConfirmDialog,
+                      borderRadius: BorderRadius.circular(20),
+                      child: _buildSettingsRow(
+                        icon: Icons.delete_forever,
+                        iconColor: Colors.red,
+                        title: 'بازنشانی کامل داده‌ها',
+                        titleColor: Colors.red,
+                        subtitle: 'پاک کردن تمام حساب‌ها و تراکنش‌ها',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              
+              const SizedBox(height: 120), // Obscuration spacing
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSettingsRow({
+    required IconData icon,
+    Color? iconColor,
+    required String title,
+    Color? titleColor,
+    required String subtitle,
+    Widget? trailing,
+  }) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      child: Row(
+        children: [
+          Icon(icon, color: iconColor ?? colorScheme.onSurfaceVariant, size: 24),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontFamily: 'PeydaFaNum',
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: titleColor ?? colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontFamily: 'PeydaFaNum',
+                    fontSize: 12,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (trailing != null) trailing,
+        ],
+      ),
+    );
+  }
+
+  void _showResetConfirmDialog() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('بازنشانی پایگاه داده؟', style: TextStyle(fontFamily: 'PeydaFaNum')),
+        content: const Text('با این کار تمامی حساب‌ها، تراکنش‌ها و تاریخچه پیامک‌ها حذف خواهد شد. آیا مطمئن هستید؟', style: TextStyle(fontFamily: 'PeydaFaNum')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('لغو', style: TextStyle(fontFamily: 'PeydaFaNum')),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('بازنشانی', style: TextStyle(color: Colors.red, fontFamily: 'PeydaFaNum')),
+          ),
+        ],
+      ),
+    );
+    
+    if (confirm == true && mounted) {
+      final db = context.read<AppDatabase>();
+      await db.delete(db.transactions).go();
+      await db.delete(db.smsMessages).go();
+      await db.delete(db.bankConnections).go();
+      await db.delete(db.accounts).go();
+      
+      if (mounted) {
+        showGlassyToast(
+          context,
+          'پایگاه داده با موفقیت بازنشانی شد',
+          type: NotificationType.success,
+        );
+        setState(() {});
+      }
+    }
+  }
+
+  Widget _buildMoneyTab(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final formatter = NumberFormat.decimalPattern('fa');
+
+    return SafeArea(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(left: 24, right: 24, top: 16, bottom: 8),
+            child: Text(
+              'گردش حساب',
+              style: TextStyle(
+                fontFamily: 'PeydaFaNum',
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+                color: colorScheme.onSurface,
+              ),
+            ),
+          ),
+          Expanded(
+            child: StreamBuilder<List<Transaction>>(
+              stream: _transactionRepository!.watchAllTransactions(),
+              builder: (context, snapshot) {
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                
+                final transactions = snapshot.data ?? [];
+                
+                if (transactions.isEmpty) {
+                  return Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.history_toggle_off, size: 64, color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5)),
+                        const SizedBox(height: 16),
+                        Text(
+                          'هیچ تراکنشی یافت نشد',
+                          style: TextStyle(
+                            fontFamily: 'PeydaFaNum',
+                            fontSize: 16,
+                            color: colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                
+                return ListView.builder(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                  itemCount: transactions.length + 1,
+                  itemBuilder: (context, index) {
+                    if (index == transactions.length) {
+                      return const SizedBox(height: 120);
+                    }
+                    
+                    final t = transactions[index];
+                    final isExpense = t.amount < 0;
+                    
+                    String bankLabel = '';
+                    IconData bankIcon = Icons.account_balance;
+                    Color brandColor = colorScheme.primary;
+                    
+                    if (t.bankConnectionId != null) {
+                      if (t.type.contains('blu') || t.title?.contains('بلو') == true || t.description?.contains('بلو') == true) {
+                        bankLabel = 'بلوبانک';
+                        brandColor = const Color(0xFF0284C7);
+                      } else {
+                        bankLabel = 'بانک صادرات';
+                        brandColor = const Color(0xFF0D9488);
+                      }
+                    } else {
+                      bankLabel = 'حساب پیش‌فرض';
+                    }
+                    
+                    final titleText = t.title ?? bankLabel;
+                    final dateFormatted = DateFormat('yyyy/MM/dd HH:mm').format(t.createdAt);
+
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: colorScheme.outlineVariant.withValues(alpha: 0.2),
+                          width: 1.0,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 20,
+                            backgroundColor: brandColor.withValues(alpha: 0.1),
+                            child: Icon(bankIcon, color: brandColor, size: 20),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  titleText,
+                                  style: TextStyle(
+                                    fontFamily: 'PeydaFaNum',
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: colorScheme.onSurface,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  dateFormatted,
+                                  style: TextStyle(
+                                    fontFamily: 'PeydaFaNum',
+                                    fontSize: 11,
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Text(
+                                '${isExpense ? "" : "+"}${formatter.format(t.amount)}',
+                                style: TextStyle(
+                                  fontFamily: 'PeydaFaNum',
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: isExpense ? Colors.red : Colors.green,
+                                ),
+                              ),
+                              if (t.balanceAfter != null) ...[
+                                const SizedBox(height: 4),
+                                Text(
+                                  'موجودی: ${formatter.format(t.balanceAfter)}',
+                                  style: TextStyle(
+                                    fontFamily: 'PeydaFaNum',
+                                    fontSize: 10,
+                                    color: colorScheme.onSurfaceVariant,
+                                  ),
+                                ),
+                              ]
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }
 

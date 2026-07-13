@@ -74,4 +74,13 @@ class TransactionRepository {
   Future<int> insertTransaction(TransactionsCompanion transaction) {
     return _db.into(_db.transactions).insert(transaction);
   }
+
+  Stream<List<Transaction>> watchAllTransactions() {
+    return (_db.select(_db.transactions)
+          ..orderBy([
+            (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
+            (t) => OrderingTerm(expression: t.id, mode: OrderingMode.desc)
+          ]))
+        .watch();
+  }
 }
