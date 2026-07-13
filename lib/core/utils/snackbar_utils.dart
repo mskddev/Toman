@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
@@ -15,6 +16,16 @@ void showGlassyToast(
   NotificationType type = NotificationType.info,
 }) {
   final overlayState = Overlay.of(context);
+
+  // De-duplicate: If a Toast with the exact same message and type is already active,
+  // simply refresh its timer and trigger a visual pulse instead of creating a new one.
+  for (final state in _activeToasts) {
+    if (state.widget.message == message && state.widget.type == type) {
+      state.refreshTimer();
+      return;
+    }
+  }
+
   final stableKey = UniqueKey(); // Create stable key outside the builder callback
 
   late OverlayEntry overlayEntry;
@@ -57,6 +68,7 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
 
   late Key _horizontalDismissKey;
   late Key _upDismissKey;
+  Timer? _dismissTimer;
 
   void rebuild() {
     if (mounted) {
@@ -104,13 +116,27 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
     ));
 
     _controller.forward();
+    _startDismissTimer();
+  }
 
-    // Auto dismiss after 3.2 seconds
-    Future.delayed(const Duration(milliseconds: 3200), () {
+  void _startDismissTimer() {
+    _dismissTimer?.cancel();
+    _dismissTimer = Timer(const Duration(milliseconds: 3200), () {
       if (mounted && !_isDismissing) {
         _dismiss();
       }
     });
+  }
+
+  void refreshTimer() {
+    if (_isDismissing) return;
+    _startDismissTimer();
+    
+    // Premium visual feedback: trigger a subtle pulse/nudge when refreshed
+    if (_controller.isCompleted) {
+      _controller.animateTo(0.85, duration: const Duration(milliseconds: 80))
+          .then((_) => _controller.forward());
+    }
   }
 
   void _notifyAll() {
@@ -148,6 +174,7 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
   @override
   void dispose() {
     _activeToasts.remove(this);
+    _dismissTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
