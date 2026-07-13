@@ -93,7 +93,12 @@ class SmsSyncService {
         newTransactions++;
       }
     }
-    final resultMessage = 'همگام‌سازی کامل شد: $newTransactions تراکنش جدید از ${messages.length} پیامک بررسی شده اضافه شد.';
+    final String resultMessage;
+    if (newTransactions == 0) {
+      resultMessage = 'همگام‌سازی کامل شد';
+    } else {
+      resultMessage = 'همگام‌سازی کامل شد\n$newTransactions تراکنش جدید اضافه شد';
+    }
     debugPrint(resultMessage);
     return resultMessage;
   }
