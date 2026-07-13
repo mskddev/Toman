@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 
 enum NotificationType { success, error, warning, info }
 
-OverlayEntry? _currentOverlayEntry;
-_GlassyNotificationWidgetState? _currentState;
+// Global list of currently active Toast states to calculate vertical stacking offsets
+final List<_GlassyNotificationWidgetState> _activeToasts = [];
 
 /// Displays a premium top-floating animated glassy toast notification.
 /// This uses the Flutter [Overlay] system to achieve custom positioning
@@ -15,12 +15,6 @@ void showGlassyToast(
   NotificationType type = NotificationType.info,
 }) {
   final overlayState = Overlay.of(context);
-
-  // If there's an active notification, dismiss it immediately to prevent overlapping
-  if (_currentOverlayEntry != null) {
-    _currentState?.dismissImmediately();
-  }
-
   final stableKey = UniqueKey(); // Create stable key outside the builder callback
 
   late OverlayEntry overlayEntry;
@@ -30,19 +24,11 @@ void showGlassyToast(
       message: message,
       type: type,
       onDismissed: () {
-        if (_currentOverlayEntry == overlayEntry) {
-          _currentOverlayEntry = null;
-          _currentState = null;
-        }
         overlayEntry.remove();
-      },
-      onCreated: (state) {
-        _currentState = state;
       },
     ),
   );
 
-  _currentOverlayEntry = overlayEntry;
   overlayState.insert(overlayEntry);
 }
 
@@ -50,14 +36,12 @@ class _GlassyNotificationWidget extends StatefulWidget {
   final String message;
   final NotificationType type;
   final VoidCallback onDismissed;
-  final Function(_GlassyNotificationWidgetState) onCreated;
 
   const _GlassyNotificationWidget({
     super.key,
     required this.message,
     required this.type,
     required this.onDismissed,
-    required this.onCreated,
   });
 
   @override
@@ -71,13 +55,25 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
   late Animation<double> _fadeAnimation;
   bool _isDismissing = false;
 
+  late Key _horizontalDismissKey;
+  late Key _upDismissKey;
+
+  void rebuild() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
   @override
   void initState() {
     super.initState();
-    widget.onCreated(this);
+    _activeToasts.add(this);
+    _horizontalDismissKey = UniqueKey();
+    _upDismissKey = UniqueKey();
+    _notifyAll();
 
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 350),
+      duration: const Duration(milliseconds: 400),
       reverseDuration: const Duration(milliseconds: 250),
       vsync: this,
     );
@@ -87,7 +83,7 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
       end: Offset.zero,
     ).animate(CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOut, // Smooth ease-out slide-in without bouncing
+      curve: Curves.easeOutBack, // Bouncy entry animation
       reverseCurve: const Threshold(0.0), // Keeps in place during reverse so it only fades out
     ));
 
@@ -110,11 +106,23 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
     });
   }
 
+  void _notifyAll() {
+    for (final state in _activeToasts) {
+      if (state != this) {
+        state.rebuild();
+      }
+    }
+  }
+
   void _dismiss() {
     if (_isDismissing) return;
     setState(() {
       _isDismissing = true;
     });
+    
+    _activeToasts.remove(this);
+    _notifyAll();
+
     _controller.reverse().then((_) {
       widget.onDismissed();
     });
@@ -123,11 +131,16 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
   void dismissImmediately() {
     if (_isDismissing) return;
     _isDismissing = true;
+    
+    _activeToasts.remove(this);
+    _notifyAll();
+    
     widget.onDismissed();
   }
 
   @override
   void dispose() {
+    _activeToasts.remove(this);
     _controller.dispose();
     super.dispose();
   }
@@ -167,7 +180,7 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
         glassBgColor = isDark
             ? const Color(0xFF78350F).withValues(alpha: 0.85) // Rich Dark Amber
             : const Color(0xFFFFFBEB).withValues(alpha: 0.96); // Frosted Light Amber-50
-        textColor = isDark ? Colors.white : const Color(0xFFB45309); // Dark Orange Text
+        textColor = isDark ? Colors.white : const Color(0xFFB45309); // Dark Amber Text
         break;
       case NotificationType.info:
         statusColor = Theme.of(context).colorScheme.primary;
@@ -181,8 +194,18 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
 
     final borderColor = statusColor.withValues(alpha: 0.35);
 
-    return Positioned(
-      top: statusBarHeight + 12,
+    // Calculate vertical offset in the stack list
+    final index = _activeToasts.indexOf(this);
+    final displayIndex = index != -1 ? index : 0;
+    
+    // Each toast is around 68px tall, add 12px margin = 80px total height step
+    final double toastStep = 80.0;
+    final double topOffset = statusBarHeight + 12 + (displayIndex * toastStep);
+
+    return AnimatedPositioned(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic, // Smooth slide in the list when items are removed
+      top: topOffset,
       left: 20,
       right: 20,
       child: SlideTransition(
@@ -191,56 +214,70 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
           opacity: _fadeAnimation,
           child: Material(
             color: Colors.transparent,
-            child: GestureDetector(
-              onTap: _dismiss, // Dismiss instantly on tap
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                    decoration: BoxDecoration(
-                      color: glassBgColor,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: borderColor,
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: statusColor.withValues(alpha: 0.08),
-                          blurRadius: 16,
-                          spreadRadius: 2,
-                          offset: const Offset(0, 8),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.06),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(statusIcon, color: statusColor, size: 22),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            widget.message,
-                            textAlign: TextAlign.center,
-                            textDirection: TextDirection.rtl, // Correct RTL layout for Persian punctuation
-                            style: TextStyle(
-                              fontFamily: 'PeydaFaNum',
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: textColor,
-                              height: 1.4,
-                            ),
+            child: Dismissible(
+              key: _horizontalDismissKey,
+              direction: DismissDirection.horizontal,
+              onDismissed: (_) {
+                dismissImmediately();
+              },
+              child: Dismissible(
+                key: _upDismissKey,
+                direction: DismissDirection.up,
+                onDismissed: (_) {
+                  dismissImmediately();
+                },
+                child: GestureDetector(
+                  onTap: _dismiss, // Dismiss on tap
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(16),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                        decoration: BoxDecoration(
+                          color: glassBgColor,
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: borderColor,
+                            width: 1.5,
                           ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: statusColor.withValues(alpha: 0.08),
+                              blurRadius: 16,
+                              spreadRadius: 2,
+                              offset: const Offset(0, 8),
+                            ),
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.06),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
-                      ],
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(statusIcon, color: statusColor, size: 22),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                widget.message,
+                                textAlign: TextAlign.center,
+                                textDirection: TextDirection.rtl, // Correct RTL layout for Persian punctuation
+                                style: TextStyle(
+                                  fontFamily: 'PeydaFaNum',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: textColor,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
