@@ -51,6 +51,7 @@ class BankCard extends StatelessWidget {
                 Text(
                   connection.displayName,
                   style: TextStyle(
+                    fontFamily: 'PeydaFaNum',
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: colorScheme.onSurface,
@@ -71,6 +72,7 @@ class BankCard extends StatelessWidget {
                         Text(
                           isBalanceVisible ? formatter.format(balance) : '*****',
                           style: TextStyle(
+                            fontFamily: 'PeydaFaNum',
                             fontSize: 22,
                             fontWeight: FontWeight.w600,
                             color: colorScheme.onSurface,

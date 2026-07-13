@@ -242,7 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             Image.asset(
                               'assets/icons/toman_logo_black.png',
-                              height: 24,
+                              height: 36,
                             ),
                             const SizedBox(width: 8),
                             Text(
