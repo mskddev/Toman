@@ -306,7 +306,7 @@ class _HomeScreenState extends State<HomeScreen> {
               right: 24,
               bottom: 24,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(36),
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                   child: Container(
@@ -315,7 +315,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       color: isDark
                           ? const Color(0xFF0F172A).withValues(alpha: 0.85) // Slate 900
                           : Colors.white.withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(24),
+                      borderRadius: BorderRadius.circular(36),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.1)
