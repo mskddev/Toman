@@ -80,5 +80,39 @@ void main() {
       expect(parsed!.amount, -45000);
       expect(parsed.balanceAfter, 85500);
     });
+
+    test('should parse real-world Blu Bank expense SMS from logs', () {
+      const sms = 'بلو\n'
+          'برداشت پول\n'
+          'مسعود عزیز، 360,000 ریال از حساب شما پرید.\n'
+          'موجودی: 43,636,827 ریال\n'
+          '۱۲:۱۲\n'
+          '۱۴۰۵.۰۴.۰۸';
+
+      expect(parser.canParse('+989999987641', sms), isTrue);
+
+      final parsed = parser.parse(sms);
+      expect(parsed, isNotNull);
+      expect(parsed!.amount, -36000); // 360,000 Rials / 10 = 36,000 Tomans
+      expect(parsed.type, TransactionType.expense);
+      expect(parsed.balanceAfter, 4363682); // 43,636,827 Rials / 10 = 4,363,682 Tomans
+    });
+
+    test('should parse real-world Blu Bank income SMS from logs', () {
+      const sms = 'بلو\n'
+          'واریز پول\n'
+          'مسعود عزیز، 30,000,000 ریال به حساب شما نشست.\n'
+          'موجودی: 46,688,027 ریال\n'
+          '۱۸:۵۴\n'
+          '۱۴۰۵.۰۴.۰۵';
+
+      expect(parser.canParse('+989999987641', sms), isTrue);
+
+      final parsed = parser.parse(sms);
+      expect(parsed, isNotNull);
+      expect(parsed!.amount, 3000000); // 30,000,000 Rials / 10 = 3,000,000 Tomans
+      expect(parsed.type, TransactionType.income);
+      expect(parsed.balanceAfter, 4668802); // 46,688,027 Rials / 10 = 4,668,802 Tomans
+    });
   });
 }
