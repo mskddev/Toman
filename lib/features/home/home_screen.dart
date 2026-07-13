@@ -725,6 +725,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               const SizedBox(height: 12),
               
               Container(
+                width: double.infinity,
                 decoration: BoxDecoration(
                   color: Colors.red.withValues(alpha: isDark ? 0.05 : 0.02),
                   borderRadius: BorderRadius.circular(20),
@@ -733,20 +734,44 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     width: 1.5,
                   ),
                 ),
-                child: Column(
-                  children: [
-                    InkWell(
-                      onTap: _showResetConfirmDialog,
-                      borderRadius: BorderRadius.circular(20),
-                      child: _buildSettingsRow(
-                        icon: Icons.delete_forever,
-                        iconColor: Colors.red,
-                        title: 'بازنشانی کامل داده‌ها',
-                        titleColor: Colors.red,
-                        subtitle: 'پاک کردن تمام حساب‌ها و تراکنش‌ها',
-                      ),
+                child: InkWell(
+                  onTap: _showResetConfirmDialog,
+                  borderRadius: BorderRadius.circular(20),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.delete_forever,
+                          color: Colors.red.withValues(alpha: 0.8),
+                          size: 28,
+                        ),
+                        const SizedBox(height: 12),
+                        const Text(
+                          'بازنشانی کامل داده‌ها',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'PeydaFaNum',
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.red,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'پاک کردن تمام حساب‌ها و تراکنش‌ها',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: 'PeydaFaNum',
+                            fontSize: 12,
+                            color: Colors.red.withValues(alpha: 0.7),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
               
@@ -822,6 +847,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Container(
+        width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: isOn ? activeBg : inactiveBg,
@@ -832,7 +858,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.center,
           children: [
             FaIcon(
               icon,
@@ -842,6 +869,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(height: 16),
             Text(
               title,
+              textAlign: TextAlign.center,
               style: const TextStyle(
                 fontFamily: 'PeydaFaNum',
                 fontSize: 15,
@@ -851,6 +879,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const SizedBox(height: 4),
             Text(
               subtitle,
+              textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'PeydaFaNum',
                 fontSize: 12,
