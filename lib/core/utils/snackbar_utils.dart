@@ -205,8 +205,8 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
     final index = _activeToasts.indexOf(this);
     final displayIndex = index != -1 ? index : 0;
     
-    // Each toast is around 68px tall, add 12px margin = 80px total height step
-    final double toastStep = 80.0;
+    // Each toast is around 54px tall, add 8px margin = 62px total height step
+    final double toastStep = 62.0;
     final double topOffset = statusBarHeight + 12 + (displayIndex * toastStep);
 
     return AnimatedPositioned(
