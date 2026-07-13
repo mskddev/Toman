@@ -294,7 +294,7 @@ class _HomeScreenState extends State<HomeScreen> {
           : Brightness.light,
       ),
       child: Scaffold(
-        backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
+        backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xFFF8FAFC),
         body: Stack(
           children: [
             // Tab contents
@@ -315,7 +315,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     height: 56,
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF0F172A).withValues(alpha: 0.85) // Slate 900
+                          ? const Color(0xFF1E1E1E).withValues(alpha: 0.85) // Apple system background / dark grey
                           : Colors.white.withValues(alpha: 0.85),
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(
