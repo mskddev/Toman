@@ -375,7 +375,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final isDark = colorScheme.brightness == Brightness.dark;
     
     // Actively selected tab is blue
-    final activeColor = const Color(0xFF0284C7); // Premium Sky Blue
+    final activeColor = const Color(0xFF0084D1); // Brand Blue (OKLCH equivalent)
     final inactiveColor = isDark ? Colors.white60 : Colors.black45;
 
     return Expanded(
@@ -958,7 +958,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     if (t.bankConnectionId != null) {
                       if (t.type.contains('blu') || t.title?.contains('بلو') == true || t.description?.contains('بلو') == true) {
                         bankLabel = 'بلوبانک';
-                        brandColor = const Color(0xFF0284C7);
+                        brandColor = const Color(0xFF0084D1);
                       } else {
                         bankLabel = 'بانک صادرات';
                         brandColor = const Color(0xFF0D9488);

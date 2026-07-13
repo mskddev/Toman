@@ -31,7 +31,7 @@ Connected cards render in a horizontal list inside the Dashboard view:
 A pill-shaped floating bar sits at the bottom of the screen:
 * **Stadium Profile**: Narrow layout (`56px` height, `28px` border radius) sitting floating above the content.
 * **Icon-Only Layout**: Removed text labels and active underline indicator pills; active selection is informed solely by filled icon styles and dynamic scaling.
-* **Selection Highlighting**: Selected icon lights up in a solid blue accent color (`#0284C7`), contrasted against semi-translucent inactive icons.
+* **Selection Highlighting**: Selected icon lights up in a solid blue accent color (`#0084D1`), contrasted against semi-translucent inactive icons.
 
 ### 4. Grid-Based Connection Sheet
 The "Connect Bank" bottom sheet layout presents options inside a 2-column grid of rounded cards (`BorderRadius.circular(16)`), aligning bank icons and labels vertically to create an organized card dashboard.
@@ -63,4 +63,4 @@ Notifications stack vertically from the top of the screen inside a blur overlay 
 | **Success** | `#4CAF50` (Green) | `#047857` (Dark Emerald) | Frosted Emerald-50 | `Icons.check_circle_outline` |
 | **Error** | `#E53935` (Red) | `#B91C1C` (Dark Crimson) | Frosted Red-50 | `Icons.error_outline` |
 | **Warning** | `#FF9800` (Orange) | `#B45309` (Dark Amber) | Frosted Amber-50 | `Icons.warning_amber_outlined` |
-| **Info** | `#0284C7` (Sky Blue) | `#0369A1` (Dark Blue) | Frosted Blue-50 | `Icons.info_outline` |
+| **Info** | `#0084D1` (Brand Blue) | `#0369A1` (Dark Blue) | Frosted Blue-50 | `Icons.info_outline` |
