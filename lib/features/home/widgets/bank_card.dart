@@ -90,26 +90,14 @@ class BankCard extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      connection.displayName,
-                      style: TextStyle(
-                        fontFamily: 'PeydaFaNum',
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                    IconButton(
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                      icon: Icon(Icons.more_horiz, color: colorScheme.onSurfaceVariant),
-                      onPressed: () => _showCardOptions(context),
-                    ),
-                  ],
+                Text(
+                  connection.displayName,
+                  style: TextStyle(
+                    fontFamily: 'PeydaFaNum',
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
+                  ),
                 ),
                 const Spacer(),
                 StreamBuilder<int?>(
@@ -137,6 +125,14 @@ class BankCard extends StatelessWidget {
                   },
                 ),
               ],
+            ),
+            Positioned(
+              top: -12,
+              right: -12,
+              child: IconButton(
+                icon: Icon(Icons.more_horiz, color: colorScheme.onSurfaceVariant),
+                onPressed: () => _showCardOptions(context),
+              ),
             ),
           ],
         ),
