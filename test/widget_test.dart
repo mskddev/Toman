@@ -1,30 +1,30 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:flow/main.dart';
+import 'package:drift/native.dart';
+import 'package:provider/provider.dart';
+import 'package:flow/database/app_database.dart';
+import 'package:flow/features/home/home_screen.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('App main screen pumps successfully with in-memory database', (WidgetTester tester) async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      Provider<AppDatabase>(
+        create: (_) => db,
+        dispose: (_, db) => db.close(),
+        child: const MaterialApp(
+          home: HomeScreen(),
+        ),
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    // Verify that the title "موجودی" (Balance in Persian) is rendered on the HomeScreen
+    expect(find.text('موجودی'), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    // Verify that the default state has no active bank connections (displays ghost "Connect Bank" card)
+    expect(find.text('Connect Bank'), findsOneWidget);
+
+    await db.close();
   });
 }

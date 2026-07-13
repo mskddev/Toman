@@ -10,6 +10,7 @@ part 'app_database.g.dart';
 @DriftDatabase(tables: [Accounts, Transactions, SmsMessages, BankConnections])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(connect());
+  AppDatabase.forTesting(QueryExecutor executor) : super(executor);
 
   @override
   int get schemaVersion => 5;
