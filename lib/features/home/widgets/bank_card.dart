@@ -121,6 +121,7 @@ class BankCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final formatter = NumberFormat.decimalPattern('fa');
+    final isDark = colorScheme.brightness == Brightness.dark;
     
     final cardWidth = MediaQuery.of(context).size.width * 0.75;
     final cardHeight = (cardWidth / 5) * 3;
@@ -157,10 +158,12 @@ class BankCard extends StatelessWidget {
                     final balance = snapshot.data ?? 0;
                     return Row(
                       children: [
-                        Image.asset(
-                          'assets/icons/toman_logo_black.png',
-                          height: 20,
-                        ),
+                         Image.asset(
+                           isDark
+                               ? 'assets/icons/toman_logo_white.png'
+                               : 'assets/icons/toman_logo_black.png',
+                           height: 20,
+                         ),
                         const SizedBox(width: 8),
                         Text(
                           isBalanceVisible ? formatter.format(balance) : '*****',

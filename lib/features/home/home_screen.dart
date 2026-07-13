@@ -474,7 +474,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Image.asset(
-                                        'assets/icons/toman_logo_black.png',
+                                        isDark
+                                            ? 'assets/icons/toman_logo_white.png'
+                                            : 'assets/icons/toman_logo_black.png',
                                         height: 36,
                                       ),
                                       const SizedBox(width: 8),
