@@ -14,13 +14,13 @@ class SmsSyncService {
 
   SmsSyncService(this._db) : _transactionRepository = TransactionRepository(_db);
 
-  Future<int> syncMessages() async {
+  Future<String> syncMessages() async {
     final permission = await Permission.sms.request();
-    if (!permission.isGranted) return 0;
+    if (!permission.isGranted) return 'Permission denied';
 
     // Get active bank connections
     final connections = await _db.select(_db.bankConnections).get();
-    if (connections.isEmpty) return 0;
+    if (connections.isEmpty) return 'No active connections';
 
     // For now, sync using the first active connection found
     final connection = connections.first;
@@ -29,20 +29,28 @@ class SmsSyncService {
     final query = SmsQuery();
     final messages = await query.querySms(
       kinds: [SmsQueryKind.inbox],
-      count: 100,
+      count: 500, // Increased to 500
     );
 
     int newTransactions = 0;
+    int skippedMessages = 0;
+    int processedMessages = 0;
 
     for (final message in messages) {
       final alreadyProcessed = await (_db.select(_db.smsMessages)
             ..where((t) => t.smsId.equals(message.id.toString())))
           .get();
-      if (alreadyProcessed.isNotEmpty) continue;
+      if (alreadyProcessed.isNotEmpty) {
+        skippedMessages++;
+        continue;
+      }
 
+      bool matched = false;
       for (final parser in _parsers) {
         if (parser.bankType == connection.bankType &&
             parser.canParse(message.sender ?? '', message.body ?? '')) {
+          matched = true;
+          processedMessages++;
           debugPrint('Parsing SMS from ${message.sender}: ${message.body}');
           final parsed = parser.parse(message.body ?? '');
           if (parsed != null) {
@@ -68,8 +76,12 @@ class SmsSyncService {
           }
         }
       }
+      if (!matched) {
+        skippedMessages++;
+      }
     }
-    debugPrint('Sync complete. Added $newTransactions new transactions.');
-    return newTransactions;
+    final resultMessage = 'Sync complete: $newTransactions new transactions added from ${messages.length} messages checked.';
+    debugPrint(resultMessage);
+    return resultMessage;
   }
 }

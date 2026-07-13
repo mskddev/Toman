@@ -9,8 +9,16 @@ class BluParser implements BankParser {
 
   @override
   bool canParse(String sender, String body) {
-    // Blu SMS usually sent from 'BLU'
-    return sender.contains('BLU') && (body.contains('واریز پول') || body.contains('برداشت پول'));
+    final lowerSender = sender.toLowerCase();
+    final lowerBody = body.toLowerCase();
+    // Blu SMS usually sent from 'BLU' or 'بلو'
+    final isBlu = lowerSender.contains('blu') || lowerSender.contains('بلو') || lowerBody.contains('بلو');
+    final isFinancial = lowerBody.contains('واریز') || lowerBody.contains('برداشت');
+    
+    if (!isBlu || !isFinancial) {
+      debugPrint('BluParser: canParse failed. Sender: $sender, Body: $body');
+    }
+    return isBlu && isFinancial;
   }
 
   @override
@@ -18,21 +26,27 @@ class BluParser implements BankParser {
     try {
       final cleanBody = _convertPersianNumbers(body);
       
-      final isDeposit = cleanBody.contains('واریز پول') || cleanBody.contains('به حساب شما نشست');
-      final isWithdrawal = cleanBody.contains('برداشت پول') || cleanBody.contains('از حساب شما پرید');
+      final isDeposit = cleanBody.contains('واریز');
+      final isWithdrawal = cleanBody.contains('برداشت');
 
-      if (!isDeposit && !isWithdrawal) return null;
+      if (!isDeposit && !isWithdrawal) {
+        debugPrint('BluParser: parse failed. No keyword found in: $cleanBody');
+        return null;
+      }
 
-      // Amount regex - make it more flexible with spaces
-      final amountRegex = RegExp(r'(\d[\d,]*)\s*ریال');
+      // Amount regex - make it more flexible with spaces and currency
+      final amountRegex = RegExp(r'(\d[\d,]*)\s*(ریال|تومان)');
       final amountMatch = amountRegex.firstMatch(cleanBody);
-      if (amountMatch == null) return null;
+      if (amountMatch == null) {
+        debugPrint('BluParser: parse failed. Amount regex no match in: $cleanBody');
+        return null;
+      }
       
       int amount = int.parse(amountMatch.group(1)!.replaceAll(',', ''));
       if (isWithdrawal) amount = -amount;
 
       // Balance regex
-      final balanceRegex = RegExp(r'موجودی:\s*([\d,]+)\s*ریال');
+      final balanceRegex = RegExp(r'موجودی:\s*([\d,]+)\s*(ریال|تومان)');
       final balanceMatch = balanceRegex.firstMatch(cleanBody);
       int? balanceAfter;
       if (balanceMatch != null) {
@@ -46,7 +60,7 @@ class BluParser implements BankParser {
         occurredAt: DateTime.now(),
       );
     } catch (e) {
-      debugPrint('Parser error: $e');
+      debugPrint('BluParser: parse error: $e. Body: $body');
       return null;
     }
   }

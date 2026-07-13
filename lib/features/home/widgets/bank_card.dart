@@ -73,24 +73,24 @@ class BankCard extends StatelessWidget {
                   right: -12,
                   child: IconButton(
                     icon: const Icon(Icons.refresh),
-                    onPressed: () async {
-                      // Trigger sync
-                      final syncService = SmsSyncService(Provider.of<AppDatabase>(context, listen: false));
-                      try {
-                        final newCount = await syncService.syncMessages();
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Sync complete: $newCount new transactions added.')),
-                          );
+                      onPressed: () async {
+                        // Trigger sync
+                        final syncService = SmsSyncService(Provider.of<AppDatabase>(context, listen: false));
+                        try {
+                          final resultMessage = await syncService.syncMessages();
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text(resultMessage)),
+                            );
+                          }
+                        } catch (e) {
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Sync failed: $e')),
+                            );
+                          }
                         }
-                      } catch (e) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Sync failed: $e')),
-                          );
-                        }
-                      }
-                    },
+                      },
                   ),
                 ),
               ],
