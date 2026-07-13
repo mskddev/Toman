@@ -33,13 +33,14 @@ Flutter is responsible for:
 
 ---
 
-## State Management (Provider)
+## State Management (Riverpod)
 
-Flow uses `package:provider` as its dependency injection and reactive state notification framework.
+Flow uses `package:flutter_riverpod` as its dependency injection and reactive state notification framework:
 
-- **AppDatabase Provider**: The local Drift database instance (`AppDatabase`) is provided at the root of the widget tree. UI components use `context.read<AppDatabase>()` to interact with tables and repositories.
-- **ThemeProvider**: A `ChangeNotifierProvider` managing a root `ThemeProvider` is used to toggle between `ThemeMode.light` and `ThemeMode.dark` reactively. Switches in the settings UI trigger `.toggleTheme()`, instantly rebuilding the MaterialApp.
+- **databaseProvider**: Exposes the local Drift database instance (`AppDatabase`) at the root of the widget tree, automatically closing it (`ref.onDispose`) when the provider scope is destroyed. UI components consume it via `ref.watch(databaseProvider)` or `ref.read(databaseProvider)`.
+- **themeProvider**: A `NotifierProvider` managing a dynamic `ThemeMode` state. Toggling the theme from settings triggers `ref.read(themeProvider.notifier).toggleTheme()`, instantly switching the MaterialApp.
 - **Drift Streams**: Stream builders in the UI listen to reactive Drift query streams (e.g. `watchTotalBalance()`), ensuring that database updates immediately redraw dashboard aggregates.
+- **IndexedStack Tab Management**: Replaced the dynamic view switcher with an `IndexedStack`. This keeps all screen tab widget trees alive in memory, preserving their scroll offsets and keeping stream subscriptions active to prevent redundant database recalculations when tabs change.
 
 ---
 
