@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:drift/drift.dart';
 import 'package:flow/database/app_database.dart';
 import 'package:flow/database/repositories/transaction_repository.dart';
 import 'package:flow/features/banks/services/bank_connection_repository.dart';
@@ -48,10 +49,38 @@ class _HomeScreenState extends State<HomeScreen> {
               onTap: () async {
                 Navigator.pop(context);
                 try {
-                  final newCount = await _smsSyncService.syncMessages();
+                  final db = context.read<AppDatabase>();
+                  final connectionRepo = _bankConnectionRepository!;
+                  
+                  // Check if blu connection exists
+                  final existing = await (db.select(db.bankConnections)..where((t) => t.bankType.equals('blu'))).get();
+                  
+                  if (existing.isEmpty) {
+                    await connectionRepo.createConnection(
+                      BankConnectionsCompanion.insert(
+                        bankType: 'blu',
+                        displayName: 'Blu Bank',
+                        syncEnabled: const Value(true),
+                      ),
+                    );
+                  }
+                  
+                  // Ensure account 1 exists
+                  final accountExists = await (db.select(db.accounts)..where((t) => t.id.equals(1))).getSingleOrNull();
+                  if (accountExists == null) {
+                    await db.into(db.accounts).insert(
+                      AccountsCompanion.insert(
+                        id: const Value(1),
+                        name: 'Default Account',
+                        type: 'bank',
+                      ),
+                    );
+                  }
+
+                  final resultMessage = await _smsSyncService.syncMessages();
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Sync complete: $newCount new transactions added.')),
+                      SnackBar(content: Text(resultMessage)),
                     );
                   }
                 } catch (e) {
