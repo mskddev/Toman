@@ -8,11 +8,13 @@ import '../../banks/services/sms_sync_service.dart';
 class BankCard extends StatelessWidget {
   final BankConnection connection;
   final TransactionRepository transactionRepository;
+  final bool isBalanceVisible;
 
   const BankCard({
     super.key,
     required this.connection,
     required this.transactionRepository,
+    required this.isBalanceVisible,
   });
 
   @override
@@ -60,7 +62,7 @@ class BankCard extends StatelessWidget {
                   builder: (context, snapshot) {
                     final balance = snapshot.data ?? 0;
                     return Text(
-                      'تومان ${formatter.format(balance)}',
+                      isBalanceVisible ? 'تومان ${formatter.format(balance)}' : '*****',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w600,

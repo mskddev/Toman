@@ -345,6 +345,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         return BankCard(
                           connection: connections[index],
                           transactionRepository: _transactionRepository!,
+                          isBalanceVisible: _isBalanceVisible,
                         );
                       },
                     );
