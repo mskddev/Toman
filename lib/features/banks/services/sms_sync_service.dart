@@ -23,6 +23,10 @@ class SmsSyncService {
     final connections = await _db.select(_db.bankConnections).get();
     if (connections.isEmpty) return 'هیچ حساب بانکی متصلی یافت نشد';
 
+    // Pre-fetch all processed SMS IDs from the database once to avoid N queries inside the loop
+    final processedMsgs = await _db.select(_db.smsMessages).get();
+    final processedSmsIds = processedMsgs.map((e) => e.smsId).toSet();
+
     final query = SmsQuery();
     final messages = await query.querySms(
       kinds: [SmsQueryKind.inbox],
@@ -56,13 +60,21 @@ class SmsSyncService {
         continue; // Not a relevant bank message, skip entirely
       }
 
-      // It is a bank message. Now check if we already processed it.
+      final msgIdStr = message.id?.toString();
+      
+      // 1. Check in-memory processed IDs set first (extremely fast, avoids DB queries for 99.9% of messages)
+      if (msgIdStr != null && processedSmsIds.contains(msgIdStr)) {
+        skippedMessages++;
+        continue;
+      }
+
+      // 2. Fallback: If not found in processedSmsIds, do a database check for safety
       var alreadyProcessed = await (_db.select(_db.smsMessages)
             ..where((t) => t.smsId.equals(message.id.toString())))
           .get();
           
       if (alreadyProcessed.isEmpty && message.body != null) {
-        // Fallback: Check if we already have a message from the same sender with the exact same body and date (within 2 seconds)
+        // Check if we already have a message from the same sender with the exact same body and date (within 2 seconds)
         final msgDate = message.date ?? DateTime.now();
         final startRange = msgDate.subtract(const Duration(seconds: 2));
         final endRange = msgDate.add(const Duration(seconds: 2));
@@ -78,6 +90,9 @@ class SmsSyncService {
       }
 
       if (alreadyProcessed.isNotEmpty) {
+        if (msgIdStr != null) {
+          processedSmsIds.add(msgIdStr); // Sync in-memory cache
+        }
         skippedMessages++;
         continue;
       }
@@ -107,6 +122,9 @@ class SmsSyncService {
           processed: const Value(true),
           bankConnectionId: Value(matchingConnection!.id),
         ));
+        if (msgIdStr != null) {
+          processedSmsIds.add(msgIdStr); // Update in-memory cache with newly processed ID
+        }
         newTransactions++;
       }
     }
