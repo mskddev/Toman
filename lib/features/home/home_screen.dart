@@ -887,18 +887,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 24, right: 24, top: 16, bottom: 8),
-            child: Text(
-              'گردش حساب',
-              style: TextStyle(
-                fontFamily: 'PeydaFaNum',
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: colorScheme.onSurface,
-              ),
-            ),
-          ),
           Expanded(
             child: StreamBuilder<List<Transaction>>(
               stream: _transactionRepository!.watchAllTransactions(),
@@ -931,7 +919,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 
                 return ListView.builder(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+                  padding: const EdgeInsets.only(left: 24, right: 24, top: 24, bottom: 8),
                   itemCount: transactions.length + 1,
                   itemBuilder: (context, index) {
                     if (index == transactions.length) {
