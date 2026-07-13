@@ -9,20 +9,24 @@ void main() {
   test('Run parsers against dynamic device SMS database', () async {
     print('📲 Querying SMS inbox directly from connected Android emulator/device...');
     
-    // Attempt to pull the SMS database dynamically in real time
-    final result = await Process.run('adb', [
-      'shell',
-      'content',
-      'query',
-      '--uri',
-      'content://sms/inbox',
-      '--projection',
-      'address:body:date',
-    ]);
+    ProcessResult? result;
+    try {
+      result = await Process.run('adb', [
+        'shell',
+        'content',
+        'query',
+        '--uri',
+        'content://sms/inbox',
+        '--projection',
+        'address:body:date',
+      ]);
+    } catch (e) {
+      // adb command not found/installed
+    }
 
     List<Map<String, String>> smsList = [];
 
-    if (result.exitCode == 0) {
+    if (result != null && result.exitCode == 0) {
       final stdout = result.stdout as String;
       final lines = stdout.split('\n');
       for (final line in lines) {
