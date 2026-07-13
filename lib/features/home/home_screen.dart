@@ -329,23 +329,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(36),
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 32, sigmaY: 32),
+                  filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
                   child: Container(
                     height: 72,
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF1E1E1E).withValues(alpha: 0.45) // More transparent dark gray
-                          : Colors.white.withValues(alpha: 0.45), // More transparent white
+                          ? const Color(0xFF1E1E1E).withValues(alpha: 0.15) // Ultra-translucent dark gray
+                          : Colors.white.withValues(alpha: 0.15), // Ultra-translucent white
                       borderRadius: BorderRadius.circular(36),
                       border: Border.all(
                         color: isDark
-                            ? Colors.white.withValues(alpha: 0.12)
-                            : Colors.black.withValues(alpha: 0.06),
+                            ? Colors.white.withValues(alpha: 0.08)
+                            : Colors.black.withValues(alpha: 0.04),
                         width: 1.5,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
+                          color: Colors.black.withValues(alpha: 0.03),
                           blurRadius: 20,
                           offset: const Offset(0, 8),
                         ),
