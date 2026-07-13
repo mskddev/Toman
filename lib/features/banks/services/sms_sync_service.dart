@@ -26,7 +26,7 @@ class SmsSyncService {
     final query = SmsQuery();
     final messages = await query.querySms(
       kinds: [SmsQueryKind.inbox],
-      count: 500, // Increased to 500
+      count: 1000, // Query last 1000 messages (configurable in future settings)
     );
 
     int newTransactions = 0;

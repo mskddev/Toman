@@ -86,7 +86,6 @@ Version 1 includes:
 - Multiple accounts
 - Theme toggle (Light / Dark mode selection) in profile menu
 
-
 ## Future Features
 
 - Categories (organize transactions into buckets)
@@ -99,3 +98,4 @@ Version 1 includes:
 - Investment tracking
 - Shared accounts
 - Export reports
+- Configurable SMS scan depth (let users choose how many recent messages to scan, e.g. 500, 1000, 2000, or all)
