@@ -306,16 +306,16 @@ class _HomeScreenState extends State<HomeScreen> {
               right: 24,
               bottom: 24,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(36),
+                borderRadius: BorderRadius.circular(28),
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                   child: Container(
-                    height: 72,
+                    height: 56,
                     decoration: BoxDecoration(
                       color: isDark
                           ? const Color(0xFF0F172A).withValues(alpha: 0.85) // Slate 900
                           : Colors.white.withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(36),
+                      borderRadius: BorderRadius.circular(28),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.1)
@@ -334,7 +334,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         _buildNavItem(0, Icons.person_outline, Icons.person, 'Profile'),
-                        _buildNavItem(1, Icons.home_outlined, Icons.home, 'Home'),
+                        _buildNavItem(1, Icons.dashboard_outlined, Icons.dashboard, 'Dashboard'),
                         _buildNavItem(2, Icons.account_balance_wallet_outlined, Icons.account_balance_wallet, 'Money'),
                       ],
                     ),
@@ -353,23 +353,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = colorScheme.brightness == Brightness.dark;
     
-    final activeColor = colorScheme.primary;
+    // Actively selected tab is blue
+    final activeColor = const Color(0xFF0284C7); // Premium Sky Blue
     final inactiveColor = isDark ? Colors.white60 : Colors.black45;
-    
-    String faLabel;
-    switch (index) {
-      case 0:
-        faLabel = 'پروفایل';
-        break;
-      case 1:
-        faLabel = 'خانه';
-        break;
-      case 2:
-        faLabel = 'گردش حساب';
-        break;
-      default:
-        faLabel = '';
-    }
 
     return Expanded(
       child: GestureDetector(
@@ -379,41 +365,17 @@ class _HomeScreenState extends State<HomeScreen> {
             _currentIndex = index;
           });
         },
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedScale(
-              scale: isSelected ? 1.15 : 1.0,
-              duration: const Duration(milliseconds: 200),
-              curve: Curves.easeOutBack,
-              child: Icon(
-                isSelected ? solidIcon : outlineIcon,
-                color: isSelected ? activeColor : inactiveColor,
-                size: 24,
-              ),
+        child: Center(
+          child: AnimatedScale(
+            scale: isSelected ? 1.2 : 1.0,
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOutBack,
+            child: Icon(
+              isSelected ? solidIcon : outlineIcon,
+              color: isSelected ? activeColor : inactiveColor,
+              size: 26,
             ),
-            const SizedBox(height: 4),
-            Text(
-              faLabel,
-              style: TextStyle(
-                fontFamily: 'PeydaFaNum',
-                fontSize: 11,
-                fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                color: isSelected ? activeColor : inactiveColor,
-              ),
-            ),
-            const SizedBox(height: 2),
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeOutCubic,
-              width: isSelected ? 16 : 0,
-              height: 3,
-              decoration: BoxDecoration(
-                color: activeColor,
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
