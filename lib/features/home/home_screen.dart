@@ -48,186 +48,211 @@ class _HomeScreenState extends State<HomeScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text('اتصال حساب جدید', style: Theme.of(sheetContext).textTheme.headlineSmall?.copyWith(fontFamily: 'PeydaFaNum')),
+            const SizedBox(height: 24),
+            Row(
+              children: [
+                Expanded(
+                  child: InkWell(
+                    onTap: () async {
+                      Navigator.pop(sheetContext);
+                      try {
+                        final db = homeContext.read<AppDatabase>();
+                        final connectionRepo = _bankConnectionRepository!;
+                        
+                        // Check if blu connection exists
+                        final existing = await (db.select(db.bankConnections)..where((t) => t.bankType.equals('blu'))).get();
+                        
+                        if (existing.isNotEmpty) {
+                          if (homeContext.mounted) {
+                            showGlassyToast(
+                              homeContext,
+                              'بلوبانک از قبل متصل شده است!',
+                              type: NotificationType.warning,
+                            );
+                          }
+                          return;
+                        }
+                        
+                        await connectionRepo.createConnection(
+                          BankConnectionsCompanion.insert(
+                            bankType: 'blu',
+                            displayName: 'بلوبانک',
+                            syncEnabled: const Value(true),
+                          ),
+                        );
+                        
+                        if (homeContext.mounted) {
+                          showGlassyToast(
+                            homeContext,
+                            'حساب بلوبانک با موفقیت متصل شد',
+                            type: NotificationType.success,
+                          );
+                        }
+                        
+                        // Ensure account 1 exists
+                        final accountExists = await (db.select(db.accounts)..where((t) => t.id.equals(1))).getSingleOrNull();
+                        if (accountExists == null) {
+                          await db.into(db.accounts).insert(
+                            AccountsCompanion.insert(
+                              id: const Value(1),
+                              name: 'حساب پیش‌فرض',
+                              type: 'bank',
+                            ),
+                          );
+                        }
+
+                        final resultMessage = await _smsSyncService.syncMessages();
+                        if (homeContext.mounted) {
+                          final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
+                          showGlassyToast(
+                            homeContext,
+                            resultMessage,
+                            type: isSuccess ? NotificationType.success : NotificationType.warning,
+                          );
+                        }
+                      } catch (e) {
+                        if (homeContext.mounted) {
+                          showGlassyToast(
+                            homeContext,
+                            'همگام‌سازی ناموفق بود: $e',
+                            type: NotificationType.error,
+                          );
+                        }
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
+                      decoration: BoxDecoration(
+                        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.account_balance, color: colorScheme.primary, size: 32),
+                          const SizedBox(height: 12),
+                          Text(
+                            'بلوبانک',
+                            style: TextStyle(
+                              fontFamily: 'PeydaFaNum',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: InkWell(
+                    onTap: () async {
+                      Navigator.pop(sheetContext);
+                      try {
+                        final db = homeContext.read<AppDatabase>();
+                        final connectionRepo = _bankConnectionRepository!;
+                        
+                        // Check if saderat connection exists
+                        final existing = await (db.select(db.bankConnections)..where((t) => t.bankType.equals('saderat'))).get();
+                        
+                        if (existing.isNotEmpty) {
+                          if (homeContext.mounted) {
+                            showGlassyToast(
+                              homeContext,
+                              'بانک صادرات از قبل متصل شده است!',
+                              type: NotificationType.warning,
+                            );
+                          }
+                          return;
+                        }
+                        
+                        await connectionRepo.createConnection(
+                          BankConnectionsCompanion.insert(
+                            bankType: 'saderat',
+                            displayName: 'بانک صادرات',
+                            syncEnabled: const Value(true),
+                          ),
+                        );
+                        
+                        if (homeContext.mounted) {
+                          showGlassyToast(
+                            homeContext,
+                            'حساب بانک صادرات با موفقیت متصل شد',
+                            type: NotificationType.success,
+                          );
+                        }
+                        
+                        // Ensure account 1 exists
+                        final accountExists = await (db.select(db.accounts)..where((t) => t.id.equals(1))).getSingleOrNull();
+                        if (accountExists == null) {
+                          await db.into(db.accounts).insert(
+                            AccountsCompanion.insert(
+                              id: const Value(1),
+                              name: 'حساب پیش‌فرض',
+                              type: 'bank',
+                            ),
+                          );
+                        }
+
+                        final resultMessage = await _smsSyncService.syncMessages();
+                        if (homeContext.mounted) {
+                          final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
+                          showGlassyToast(
+                            homeContext,
+                            resultMessage,
+                            type: isSuccess ? NotificationType.success : NotificationType.warning,
+                          );
+                        }
+                      } catch (e) {
+                        if (homeContext.mounted) {
+                          showGlassyToast(
+                            homeContext,
+                            'همگام‌سازی ناموفق بود: $e',
+                            type: NotificationType.error,
+                          );
+                        }
+                      }
+                    },
+                    borderRadius: BorderRadius.circular(16),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 20),
+                      decoration: BoxDecoration(
+                        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.account_balance, color: colorScheme.primary, size: 32),
+                          const SizedBox(height: 12),
+                          Text(
+                            'بانک صادرات',
+                            style: TextStyle(
+                              fontFamily: 'PeydaFaNum',
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 16),
-            InkWell(
-              onTap: () async {
-                Navigator.pop(sheetContext);
-                try {
-                  final db = homeContext.read<AppDatabase>();
-                  final connectionRepo = _bankConnectionRepository!;
-                  
-                  // Check if blu connection exists
-                  final existing = await (db.select(db.bankConnections)..where((t) => t.bankType.equals('blu'))).get();
-                  
-                  if (existing.isNotEmpty) {
-                    if (homeContext.mounted) {
-                      showGlassyToast(
-                        homeContext,
-                        'بلوبانک از قبل متصل شده است!',
-                        type: NotificationType.warning,
-                      );
-                    }
-                    return;
-                  }
-                  
-                  await connectionRepo.createConnection(
-                    BankConnectionsCompanion.insert(
-                      bankType: 'blu',
-                      displayName: 'بلوبانک',
-                      syncEnabled: const Value(true),
-                    ),
-                  );
-                  
-                  if (homeContext.mounted) {
-                    showGlassyToast(
-                      homeContext,
-                      'حساب بلوبانک با موفقیت متصل شد',
-                      type: NotificationType.success,
-                    );
-                  }
-                  
-                  // Ensure account 1 exists
-                  final accountExists = await (db.select(db.accounts)..where((t) => t.id.equals(1))).getSingleOrNull();
-                  if (accountExists == null) {
-                    await db.into(db.accounts).insert(
-                      AccountsCompanion.insert(
-                        id: const Value(1),
-                        name: 'حساب پیش‌فرض',
-                        type: 'bank',
-                      ),
-                    );
-                  }
-
-                  final resultMessage = await _smsSyncService.syncMessages();
-                  if (homeContext.mounted) {
-                    final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
-                    showGlassyToast(
-                      homeContext,
-                      resultMessage,
-                      type: isSuccess ? NotificationType.success : NotificationType.warning,
-                    );
-                  }
-                } catch (e) {
-                  if (homeContext.mounted) {
-                    showGlassyToast(
-                      homeContext,
-                      'همگام‌سازی ناموفق بود: $e',
-                      type: NotificationType.error,
-                    );
-                  }
-                }
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.account_balance, color: colorScheme.primary),
-                    const SizedBox(width: 12),
-                    Text(
-                      'بلوبانک',
-                      style: TextStyle(
-                        fontFamily: 'PeydaFaNum',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            InkWell(
-              onTap: () async {
-                Navigator.pop(sheetContext);
-                try {
-                  final db = homeContext.read<AppDatabase>();
-                  final connectionRepo = _bankConnectionRepository!;
-                  
-                  // Check if saderat connection exists
-                  final existing = await (db.select(db.bankConnections)..where((t) => t.bankType.equals('saderat'))).get();
-                  
-                  if (existing.isNotEmpty) {
-                    if (homeContext.mounted) {
-                      showGlassyToast(
-                        homeContext,
-                        'بانک صادرات از قبل متصل شده است!',
-                        type: NotificationType.warning,
-                      );
-                    }
-                    return;
-                  }
-                  
-                  await connectionRepo.createConnection(
-                    BankConnectionsCompanion.insert(
-                      bankType: 'saderat',
-                      displayName: 'بانک صادرات',
-                      syncEnabled: const Value(true),
-                    ),
-                  );
-                  
-                  if (homeContext.mounted) {
-                    showGlassyToast(
-                      homeContext,
-                      'حساب بانک صادرات با موفقیت متصل شد',
-                      type: NotificationType.success,
-                    );
-                  }
-                  
-                  // Ensure account 1 exists
-                  final accountExists = await (db.select(db.accounts)..where((t) => t.id.equals(1))).getSingleOrNull();
-                  if (accountExists == null) {
-                    await db.into(db.accounts).insert(
-                      AccountsCompanion.insert(
-                        id: const Value(1),
-                        name: 'حساب پیش‌فرض',
-                        type: 'bank',
-                      ),
-                    );
-                  }
-
-                  final resultMessage = await _smsSyncService.syncMessages();
-                  if (homeContext.mounted) {
-                    final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
-                    showGlassyToast(
-                      homeContext,
-                      resultMessage,
-                      type: isSuccess ? NotificationType.success : NotificationType.warning,
-                    );
-                  }
-                } catch (e) {
-                  if (homeContext.mounted) {
-                    showGlassyToast(
-                      homeContext,
-                      'همگام‌سازی ناموفق بود: $e',
-                      type: NotificationType.error,
-                    );
-                  }
-                }
-              },
-              borderRadius: BorderRadius.circular(12),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.account_balance, color: colorScheme.primary),
-                    const SizedBox(width: 12),
-                    Text(
-                      'بانک صادرات',
-                      style: TextStyle(
-                        fontFamily: 'PeydaFaNum',
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: colorScheme.onSurface,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           ],
         ),
       ),
