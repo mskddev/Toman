@@ -76,6 +76,7 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
 
     _controller = AnimationController(
       duration: const Duration(milliseconds: 350),
+      reverseDuration: const Duration(milliseconds: 250),
       vsync: this,
     );
 
@@ -84,7 +85,8 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
       end: Offset.zero,
     ).animate(CurvedAnimation(
       parent: _controller,
-      curve: Curves.easeOutBack, // Premium bouncy slide-down
+      curve: Curves.easeOut, // Smooth ease-out slide-in without bouncing
+      reverseCurve: const Threshold(0.0), // Keeps in place during reverse so it only fades out
     ));
 
     _fadeAnimation = Tween<double>(
@@ -93,6 +95,7 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
     ).animate(CurvedAnimation(
       parent: _controller,
       curve: Curves.easeIn,
+      reverseCurve: Curves.easeOut, // Fade out smoothly on reverse
     ));
 
     _controller.forward();
@@ -156,9 +159,9 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
     }
 
     final glassBgColor = isDark
-        ? Colors.black.withValues(alpha: 0.6)
-        : Colors.white.withValues(alpha: 0.82);
-    final textColor = isDark ? Colors.white : Colors.black87;
+        ? const Color(0xFF0F172A).withValues(alpha: 0.7) // Frosted Slate-900 (prevents cream blend)
+        : const Color(0xFFF8FAFC).withValues(alpha: 0.88); // Frosted Slate-50 (prevents cream blend)
+    final textColor = isDark ? Colors.white : const Color(0xFF1E293B); // Slate-800
     final borderColor = statusColor.withValues(alpha: 0.25);
 
     return Positioned(
