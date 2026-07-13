@@ -55,15 +55,22 @@ class _HomeScreenState extends State<HomeScreen> {
                   // Check if blu connection exists
                   final existing = await (db.select(db.bankConnections)..where((t) => t.bankType.equals('blu'))).get();
                   
-                  if (existing.isEmpty) {
-                    await connectionRepo.createConnection(
-                      BankConnectionsCompanion.insert(
-                        bankType: 'blu',
-                        displayName: 'Blu Bank',
-                        syncEnabled: const Value(true),
-                      ),
-                    );
+                  if (existing.isNotEmpty) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Blu Bank is already connected!')),
+                      );
+                    }
+                    return;
                   }
+                  
+                  await connectionRepo.createConnection(
+                    BankConnectionsCompanion.insert(
+                      bankType: 'blu',
+                      displayName: 'Blu Bank',
+                      syncEnabled: const Value(true),
+                    ),
+                  );
                   
                   // Ensure account 1 exists
                   final accountExists = await (db.select(db.accounts)..where((t) => t.id.equals(1))).getSingleOrNull();
