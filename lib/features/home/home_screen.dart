@@ -36,29 +36,30 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _showConnectBankBottomSheet() {
     final colorScheme = Theme.of(context).colorScheme;
+    final homeContext = context; // Capture parent context before the bottom sheet builder shadows it
     showModalBottomSheet(
       context: context,
-      builder: (context) => Container(
+      builder: (sheetContext) => Container(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Connect Bank', style: Theme.of(context).textTheme.headlineSmall),
+            Text('Connect Bank', style: Theme.of(sheetContext).textTheme.headlineSmall),
             const SizedBox(height: 16),
             InkWell(
               onTap: () async {
-                Navigator.pop(context);
+                Navigator.pop(sheetContext);
                 try {
-                  final db = context.read<AppDatabase>();
+                  final db = homeContext.read<AppDatabase>();
                   final connectionRepo = _bankConnectionRepository!;
                   
                   // Check if blu connection exists
                   final existing = await (db.select(db.bankConnections)..where((t) => t.bankType.equals('blu'))).get();
                   
                   if (existing.isNotEmpty) {
-                    if (context.mounted) {
+                    if (homeContext.mounted) {
                       showGlassyToast(
-                        context,
+                        homeContext,
                         'بلوبانک از قبل متصل شده است!',
                         type: NotificationType.warning,
                       );
@@ -87,18 +88,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   }
 
                   final resultMessage = await _smsSyncService.syncMessages();
-                  if (context.mounted) {
+                  if (homeContext.mounted) {
                     final isSuccess = resultMessage.startsWith('همگام‌سازی کامل شد');
                     showGlassyToast(
-                      context,
+                      homeContext,
                       resultMessage,
                       type: isSuccess ? NotificationType.success : NotificationType.warning,
                     );
                   }
                 } catch (e) {
-                  if (context.mounted) {
+                  if (homeContext.mounted) {
                     showGlassyToast(
-                      context,
+                      homeContext,
                       'همگام‌سازی ناموفق بود: $e',
                       type: NotificationType.error,
                     );
@@ -128,18 +129,18 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: 8),
             InkWell(
               onTap: () async {
-                Navigator.pop(context);
+                Navigator.pop(sheetContext);
                 try {
-                  final db = context.read<AppDatabase>();
+                  final db = homeContext.read<AppDatabase>();
                   final connectionRepo = _bankConnectionRepository!;
                   
                   // Check if saderat connection exists
                   final existing = await (db.select(db.bankConnections)..where((t) => t.bankType.equals('saderat'))).get();
                   
                   if (existing.isNotEmpty) {
-                    if (context.mounted) {
+                    if (homeContext.mounted) {
                       showGlassyToast(
-                        context,
+                        homeContext,
                         'بانک صادرات از قبل متصل شده است!',
                         type: NotificationType.warning,
                       );
@@ -168,18 +169,18 @@ class _HomeScreenState extends State<HomeScreen> {
                   }
 
                   final resultMessage = await _smsSyncService.syncMessages();
-                  if (context.mounted) {
+                  if (homeContext.mounted) {
                     final isSuccess = resultMessage.startsWith('همگام‌سازی کامل شد');
                     showGlassyToast(
-                      context,
+                      homeContext,
                       resultMessage,
                       type: isSuccess ? NotificationType.success : NotificationType.warning,
                     );
                   }
                 } catch (e) {
-                  if (context.mounted) {
+                  if (homeContext.mounted) {
                     showGlassyToast(
-                      context,
+                      homeContext,
                       'همگام‌سازی ناموفق بود: $e',
                       type: NotificationType.error,
                     );
