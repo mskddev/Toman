@@ -198,21 +198,22 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               // Bank Cards List Area
               SizedBox(
-                height: (MediaQuery.of(context).size.width * 0.75 / 4) * 3,
+                height: ((MediaQuery.of(context).size.width * 0.75 / 4) * 3) + 32,
                 child: StreamBuilder<List<BankConnection>>(
                   stream: _connectionsStream,
                   builder: (context, snapshot) {
                     final connections = snapshot.data ?? [];
                     
+                    final cardWidth = MediaQuery.of(context).size.width * 0.75;
+                    final cardHeight = (cardWidth / 4) * 3;
+
                     if (connections.isEmpty) {
                       // Ghost card at start
-                      final cardWidth = MediaQuery.of(context).size.width * 0.75;
-                      final cardHeight = (cardWidth / 4) * 3;
-
                       return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        padding: const EdgeInsets.only(left: 24, right: 24, top: 8, bottom: 24),
                         child: InkWell(
                           onTap: _showConnectBankBottomSheet,
+                          borderRadius: BorderRadius.circular(24),
                           child: Container(
                             width: cardWidth,
                             height: cardHeight,
@@ -237,9 +238,35 @@ class _HomeScreenState extends State<HomeScreen> {
                     
                     return ListView.builder(
                       scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 24),
-                      itemCount: connections.length,
+                      padding: const EdgeInsets.only(left: 24, right: 24, top: 8, bottom: 24),
+                      itemCount: connections.length + 1,
                       itemBuilder: (context, index) {
+                        if (index == connections.length) {
+                          return SizedBox(
+                            width: cardWidth,
+                            height: cardHeight,
+                            child: InkWell(
+                              onTap: _showConnectBankBottomSheet,
+                              borderRadius: BorderRadius.circular(24),
+                              child: Container(
+                                padding: const EdgeInsets.all(24),
+                                decoration: BoxDecoration(
+                                  color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                                  border: Border.all(color: colorScheme.outlineVariant, style: BorderStyle.solid),
+                                  borderRadius: BorderRadius.circular(24),
+                                ),
+                                child: const Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(Icons.add, size: 48),
+                                    SizedBox(height: 16),
+                                    Text('Connect Bank', style: TextStyle(fontSize: 18)),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }
                         return BankCard(
                           connection: connections[index],
                           transactionRepository: _transactionRepository!,

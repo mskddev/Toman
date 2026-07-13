@@ -1,4 +1,3 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -28,74 +27,76 @@ class BankCard extends StatelessWidget {
       width: cardWidth,
       height: cardHeight,
       margin: const EdgeInsets.only(right: 16),
-      child: ClipRRect(
+      decoration: BoxDecoration(
+        color: colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: colorScheme.surface.withValues(alpha: 0.3),
-              border: Border.all(color: colorScheme.surface.withValues(alpha: 0.2)),
-            ),
-            child: Stack(
+        border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.4)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Stack(
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      connection.displayName,
+                Text(
+                  connection.displayName,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: colorScheme.onSurface,
+                  ),
+                ),
+                const Spacer(),
+                StreamBuilder<int?>(
+                  stream: transactionRepository.watchBalanceByConnectionId(connection.id),
+                  builder: (context, snapshot) {
+                    final balance = snapshot.data ?? 0;
+                    return Text(
+                      'تومان ${formatter.format(balance)}',
                       style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
                       ),
-                    ),
-                    const Spacer(),
-                    StreamBuilder<int?>(
-                      stream: transactionRepository.watchBalanceByConnectionId(connection.id),
-                      builder: (context, snapshot) {
-                        final balance = snapshot.data ?? 0;
-                        return Text(
-                          'تومان ${formatter.format(balance)}',
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w600,
-                            color: colorScheme.onSurface,
-                          ),
-                        );
-                      },
-                    ),
-                  ],
-                ),
-                Positioned(
-                  top: -12,
-                  right: -12,
-                  child: IconButton(
-                    icon: const Icon(Icons.refresh),
-                      onPressed: () async {
-                        // Trigger sync
-                        final syncService = SmsSyncService(Provider.of<AppDatabase>(context, listen: false));
-                        try {
-                          final resultMessage = await syncService.syncMessages();
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(resultMessage)),
-                            );
-                          }
-                        } catch (e) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Sync failed: $e')),
-                            );
-                          }
-                        }
-                      },
-                  ),
+                    );
+                  },
                 ),
               ],
             ),
-          ),
+            Positioned(
+              top: -12,
+              right: -12,
+              child: IconButton(
+                icon: const Icon(Icons.refresh),
+                onPressed: () async {
+                  // Trigger sync
+                  final syncService = SmsSyncService(Provider.of<AppDatabase>(context, listen: false));
+                  try {
+                    final resultMessage = await syncService.syncMessages();
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text(resultMessage)),
+                      );
+                    }
+                  } catch (e) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Sync failed: $e')),
+                      );
+                    }
+                  }
+                },
+              ),
+            ),
+          ],
         ),
       ),
     );
