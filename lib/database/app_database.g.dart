@@ -1405,6 +1405,17 @@ class $SmsMessagesTable extends SmsMessages
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _bankConnectionIdMeta = const VerificationMeta(
+    'bankConnectionId',
+  );
+  @override
+  late final GeneratedColumn<int> bankConnectionId = GeneratedColumn<int>(
+    'bank_connection_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1413,6 +1424,7 @@ class $SmsMessagesTable extends SmsMessages
     body,
     receivedAt,
     processed,
+    bankConnectionId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1467,6 +1479,15 @@ class $SmsMessagesTable extends SmsMessages
         processed.isAcceptableOrUnknown(data['processed']!, _processedMeta),
       );
     }
+    if (data.containsKey('bank_connection_id')) {
+      context.handle(
+        _bankConnectionIdMeta,
+        bankConnectionId.isAcceptableOrUnknown(
+          data['bank_connection_id']!,
+          _bankConnectionIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1500,6 +1521,10 @@ class $SmsMessagesTable extends SmsMessages
         DriftSqlType.bool,
         data['${effectivePrefix}processed'],
       )!,
+      bankConnectionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}bank_connection_id'],
+      ),
     );
   }
 
@@ -1516,6 +1541,7 @@ class SmsMessage extends DataClass implements Insertable<SmsMessage> {
   final String body;
   final DateTime receivedAt;
   final bool processed;
+  final int? bankConnectionId;
   const SmsMessage({
     required this.id,
     required this.smsId,
@@ -1523,6 +1549,7 @@ class SmsMessage extends DataClass implements Insertable<SmsMessage> {
     required this.body,
     required this.receivedAt,
     required this.processed,
+    this.bankConnectionId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1533,6 +1560,9 @@ class SmsMessage extends DataClass implements Insertable<SmsMessage> {
     map['body'] = Variable<String>(body);
     map['received_at'] = Variable<DateTime>(receivedAt);
     map['processed'] = Variable<bool>(processed);
+    if (!nullToAbsent || bankConnectionId != null) {
+      map['bank_connection_id'] = Variable<int>(bankConnectionId);
+    }
     return map;
   }
 
@@ -1544,6 +1574,9 @@ class SmsMessage extends DataClass implements Insertable<SmsMessage> {
       body: Value(body),
       receivedAt: Value(receivedAt),
       processed: Value(processed),
+      bankConnectionId: bankConnectionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bankConnectionId),
     );
   }
 
@@ -1559,6 +1592,7 @@ class SmsMessage extends DataClass implements Insertable<SmsMessage> {
       body: serializer.fromJson<String>(json['body']),
       receivedAt: serializer.fromJson<DateTime>(json['receivedAt']),
       processed: serializer.fromJson<bool>(json['processed']),
+      bankConnectionId: serializer.fromJson<int?>(json['bankConnectionId']),
     );
   }
   @override
@@ -1571,6 +1605,7 @@ class SmsMessage extends DataClass implements Insertable<SmsMessage> {
       'body': serializer.toJson<String>(body),
       'receivedAt': serializer.toJson<DateTime>(receivedAt),
       'processed': serializer.toJson<bool>(processed),
+      'bankConnectionId': serializer.toJson<int?>(bankConnectionId),
     };
   }
 
@@ -1581,6 +1616,7 @@ class SmsMessage extends DataClass implements Insertable<SmsMessage> {
     String? body,
     DateTime? receivedAt,
     bool? processed,
+    Value<int?> bankConnectionId = const Value.absent(),
   }) => SmsMessage(
     id: id ?? this.id,
     smsId: smsId ?? this.smsId,
@@ -1588,6 +1624,9 @@ class SmsMessage extends DataClass implements Insertable<SmsMessage> {
     body: body ?? this.body,
     receivedAt: receivedAt ?? this.receivedAt,
     processed: processed ?? this.processed,
+    bankConnectionId: bankConnectionId.present
+        ? bankConnectionId.value
+        : this.bankConnectionId,
   );
   SmsMessage copyWithCompanion(SmsMessagesCompanion data) {
     return SmsMessage(
@@ -1599,6 +1638,9 @@ class SmsMessage extends DataClass implements Insertable<SmsMessage> {
           ? data.receivedAt.value
           : this.receivedAt,
       processed: data.processed.present ? data.processed.value : this.processed,
+      bankConnectionId: data.bankConnectionId.present
+          ? data.bankConnectionId.value
+          : this.bankConnectionId,
     );
   }
 
@@ -1610,14 +1652,22 @@ class SmsMessage extends DataClass implements Insertable<SmsMessage> {
           ..write('sender: $sender, ')
           ..write('body: $body, ')
           ..write('receivedAt: $receivedAt, ')
-          ..write('processed: $processed')
+          ..write('processed: $processed, ')
+          ..write('bankConnectionId: $bankConnectionId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, smsId, sender, body, receivedAt, processed);
+  int get hashCode => Object.hash(
+    id,
+    smsId,
+    sender,
+    body,
+    receivedAt,
+    processed,
+    bankConnectionId,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1627,7 +1677,8 @@ class SmsMessage extends DataClass implements Insertable<SmsMessage> {
           other.sender == this.sender &&
           other.body == this.body &&
           other.receivedAt == this.receivedAt &&
-          other.processed == this.processed);
+          other.processed == this.processed &&
+          other.bankConnectionId == this.bankConnectionId);
 }
 
 class SmsMessagesCompanion extends UpdateCompanion<SmsMessage> {
@@ -1637,6 +1688,7 @@ class SmsMessagesCompanion extends UpdateCompanion<SmsMessage> {
   final Value<String> body;
   final Value<DateTime> receivedAt;
   final Value<bool> processed;
+  final Value<int?> bankConnectionId;
   const SmsMessagesCompanion({
     this.id = const Value.absent(),
     this.smsId = const Value.absent(),
@@ -1644,6 +1696,7 @@ class SmsMessagesCompanion extends UpdateCompanion<SmsMessage> {
     this.body = const Value.absent(),
     this.receivedAt = const Value.absent(),
     this.processed = const Value.absent(),
+    this.bankConnectionId = const Value.absent(),
   });
   SmsMessagesCompanion.insert({
     this.id = const Value.absent(),
@@ -1652,6 +1705,7 @@ class SmsMessagesCompanion extends UpdateCompanion<SmsMessage> {
     required String body,
     required DateTime receivedAt,
     this.processed = const Value.absent(),
+    this.bankConnectionId = const Value.absent(),
   }) : smsId = Value(smsId),
        sender = Value(sender),
        body = Value(body),
@@ -1663,6 +1717,7 @@ class SmsMessagesCompanion extends UpdateCompanion<SmsMessage> {
     Expression<String>? body,
     Expression<DateTime>? receivedAt,
     Expression<bool>? processed,
+    Expression<int>? bankConnectionId,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -1671,6 +1726,7 @@ class SmsMessagesCompanion extends UpdateCompanion<SmsMessage> {
       if (body != null) 'body': body,
       if (receivedAt != null) 'received_at': receivedAt,
       if (processed != null) 'processed': processed,
+      if (bankConnectionId != null) 'bank_connection_id': bankConnectionId,
     });
   }
 
@@ -1681,6 +1737,7 @@ class SmsMessagesCompanion extends UpdateCompanion<SmsMessage> {
     Value<String>? body,
     Value<DateTime>? receivedAt,
     Value<bool>? processed,
+    Value<int?>? bankConnectionId,
   }) {
     return SmsMessagesCompanion(
       id: id ?? this.id,
@@ -1689,6 +1746,7 @@ class SmsMessagesCompanion extends UpdateCompanion<SmsMessage> {
       body: body ?? this.body,
       receivedAt: receivedAt ?? this.receivedAt,
       processed: processed ?? this.processed,
+      bankConnectionId: bankConnectionId ?? this.bankConnectionId,
     );
   }
 
@@ -1713,6 +1771,9 @@ class SmsMessagesCompanion extends UpdateCompanion<SmsMessage> {
     if (processed.present) {
       map['processed'] = Variable<bool>(processed.value);
     }
+    if (bankConnectionId.present) {
+      map['bank_connection_id'] = Variable<int>(bankConnectionId.value);
+    }
     return map;
   }
 
@@ -1724,7 +1785,8 @@ class SmsMessagesCompanion extends UpdateCompanion<SmsMessage> {
           ..write('sender: $sender, ')
           ..write('body: $body, ')
           ..write('receivedAt: $receivedAt, ')
-          ..write('processed: $processed')
+          ..write('processed: $processed, ')
+          ..write('bankConnectionId: $bankConnectionId')
           ..write(')'))
         .toString();
   }
@@ -2865,6 +2927,7 @@ typedef $$SmsMessagesTableCreateCompanionBuilder =
       required String body,
       required DateTime receivedAt,
       Value<bool> processed,
+      Value<int?> bankConnectionId,
     });
 typedef $$SmsMessagesTableUpdateCompanionBuilder =
     SmsMessagesCompanion Function({
@@ -2874,6 +2937,7 @@ typedef $$SmsMessagesTableUpdateCompanionBuilder =
       Value<String> body,
       Value<DateTime> receivedAt,
       Value<bool> processed,
+      Value<int?> bankConnectionId,
     });
 
 class $$SmsMessagesTableFilterComposer
@@ -2912,6 +2976,11 @@ class $$SmsMessagesTableFilterComposer
 
   ColumnFilters<bool> get processed => $composableBuilder(
     column: $table.processed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bankConnectionId => $composableBuilder(
+    column: $table.bankConnectionId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -2954,6 +3023,11 @@ class $$SmsMessagesTableOrderingComposer
     column: $table.processed,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get bankConnectionId => $composableBuilder(
+    column: $table.bankConnectionId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SmsMessagesTableAnnotationComposer
@@ -2984,6 +3058,11 @@ class $$SmsMessagesTableAnnotationComposer
 
   GeneratedColumn<bool> get processed =>
       $composableBuilder(column: $table.processed, builder: (column) => column);
+
+  GeneratedColumn<int> get bankConnectionId => $composableBuilder(
+    column: $table.bankConnectionId,
+    builder: (column) => column,
+  );
 }
 
 class $$SmsMessagesTableTableManager
@@ -3023,6 +3102,7 @@ class $$SmsMessagesTableTableManager
                 Value<String> body = const Value.absent(),
                 Value<DateTime> receivedAt = const Value.absent(),
                 Value<bool> processed = const Value.absent(),
+                Value<int?> bankConnectionId = const Value.absent(),
               }) => SmsMessagesCompanion(
                 id: id,
                 smsId: smsId,
@@ -3030,6 +3110,7 @@ class $$SmsMessagesTableTableManager
                 body: body,
                 receivedAt: receivedAt,
                 processed: processed,
+                bankConnectionId: bankConnectionId,
               ),
           createCompanionCallback:
               ({
@@ -3039,6 +3120,7 @@ class $$SmsMessagesTableTableManager
                 required String body,
                 required DateTime receivedAt,
                 Value<bool> processed = const Value.absent(),
+                Value<int?> bankConnectionId = const Value.absent(),
               }) => SmsMessagesCompanion.insert(
                 id: id,
                 smsId: smsId,
@@ -3046,6 +3128,7 @@ class $$SmsMessagesTableTableManager
                 body: body,
                 receivedAt: receivedAt,
                 processed: processed,
+                bankConnectionId: bankConnectionId,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

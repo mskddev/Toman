@@ -44,6 +44,7 @@ class BankCard extends StatelessWidget {
                 Navigator.pop(context);
                 final db = context.read<AppDatabase>();
                 await (db.delete(db.transactions)..where((t) => t.bankConnectionId.equals(connection.id))).go();
+                await (db.delete(db.smsMessages)..where((t) => t.bankConnectionId.equals(connection.id))).go();
                 await (db.delete(db.bankConnections)..where((t) => t.id.equals(connection.id))).go();
                 
                 if (context.mounted) {

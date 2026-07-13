@@ -87,6 +87,7 @@ class SmsSyncService {
           body: message.body ?? '',
           receivedAt: message.date ?? DateTime.now(),
           processed: const Value(true),
+          bankConnectionId: Value(matchingConnection!.id),
         ));
         newTransactions++;
       }

@@ -7,4 +7,5 @@ class SmsMessages extends Table {
   TextColumn get body => text()();
   DateTimeColumn get receivedAt => dateTime()();
   BoolColumn get processed => boolean().withDefault(const Constant(false))();
+  IntColumn get bankConnectionId => integer().nullable()();
 }
