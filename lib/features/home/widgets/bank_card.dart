@@ -17,6 +17,48 @@ class BankCard extends StatelessWidget {
     required this.isBalanceVisible,
   });
 
+  void _showCardOptions(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(connection.displayName, style: Theme.of(context).textTheme.headlineSmall),
+            const SizedBox(height: 16),
+            ListTile(
+              leading: const Icon(Icons.history),
+              title: const Text('Recent Activity'),
+              onTap: () {
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Recent activity coming soon!')),
+                );
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.delete, color: Colors.red),
+              title: const Text('Remove Card', style: TextStyle(color: Colors.red)),
+              onTap: () async {
+                Navigator.pop(context);
+                final db = context.read<AppDatabase>();
+                await (db.delete(db.transactions)..where((t) => t.bankConnectionId.equals(connection.id))).go();
+                await (db.delete(db.bankConnections)..where((t) => t.id.equals(connection.id))).go();
+                
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('Bank card removed')),
+                  );
+                }
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
@@ -48,14 +90,26 @@ class BankCard extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  connection.displayName,
-                  style: TextStyle(
-                    fontFamily: 'PeydaFaNum',
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      connection.displayName,
+                      style: TextStyle(
+                        fontFamily: 'PeydaFaNum',
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
+                      icon: Icon(Icons.more_horiz, color: colorScheme.onSurfaceVariant),
+                      onPressed: () => _showCardOptions(context),
+                    ),
+                  ],
                 ),
                 const Spacer(),
                 StreamBuilder<int?>(
