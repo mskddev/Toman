@@ -147,6 +147,51 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 16.0, top: 16.0),
+                      child: IconButton(
+                        icon: const Icon(Icons.delete_forever, color: Colors.red),
+                        tooltip: 'Reset Database (Wipe all data)',
+                        onPressed: () async {
+                          final confirm = await showDialog<bool>(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: const Text('Reset Database?'),
+                              content: const Text('This will delete all accounts, transactions, and SMS history. Are you sure?'),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context, false),
+                                  child: const Text('Cancel'),
+                                ),
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context, true),
+                                  child: const Text('Reset', style: TextStyle(color: Colors.red)),
+                                ),
+                              ],
+                            ),
+                          );
+                          
+                          if (confirm == true && context.mounted) {
+                            final db = context.read<AppDatabase>();
+                            await db.delete(db.transactions).go();
+                            await db.delete(db.smsMessages).go();
+                            await db.delete(db.bankConnections).go();
+                            await db.delete(db.accounts).go();
+                            
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(content: Text('Database reset successfully')),
+                              );
+                              // Trigger a rebuild to clear UI
+                              setState(() {});
+                            }
+                          }
+                        },
+                      ),
+                    ),
+                  ),
                   Padding(
                     padding: const EdgeInsets.all(24),
                     child: Column(
