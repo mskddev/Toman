@@ -37,9 +37,9 @@ Flutter is responsible for:
 
 Flow uses `package:provider` as its dependency injection and reactive state notification framework.
 
-- The local Drift database instance (`AppDatabase`) is provided at the root of the widget tree.
-- UI components use `context.read<AppDatabase>()` to interact with tables and repositories.
-- Stream builders in the UI listen to reactive Drift query streams (e.g. `watchTotalBalance()`), ensuring that adding/removing connections or synced transactions instantly updates account cards and overall totals.
+- **AppDatabase Provider**: The local Drift database instance (`AppDatabase`) is provided at the root of the widget tree. UI components use `context.read<AppDatabase>()` to interact with tables and repositories.
+- **ThemeProvider**: A `ChangeNotifierProvider` managing a root `ThemeProvider` is used to toggle between `ThemeMode.light` and `ThemeMode.dark` reactively. Switches in the settings UI trigger `.toggleTheme()`, instantly rebuilding the MaterialApp.
+- **Drift Streams**: Stream builders in the UI listen to reactive Drift query streams (e.g. `watchTotalBalance()`), ensuring that database updates immediately redraw dashboard aggregates.
 
 ---
 
@@ -62,7 +62,16 @@ The "Connect Bank" buttons render a modern dashed rounded rectangle. Since nativ
 * Draws straight dashed line segments (`drawLine`) using high-performance vector math along the card's perimeters.
 * Written using pure Dart/Flutter Canvas APIs to compile cleanly on all SDK versions.
 
-### 2. Single-Overlay Stacking Toast Notification Column
+### 2. Narrow Glassy Floating Navigation Bar
+To maximize display viewport space and maintain a high-end visual design:
+* **Stadium Profile**: Narrow layout (`56px` height, `28px` border radius) sitting floating above the content.
+* **Icon-Only Layout**: Removed text labels and active underline indicator pills; active selection is informed solely by filled icon styles and dynamic scaling.
+* **Selection Highlighting**: Selected icon lights up in a solid blue accent color (`#0284C7`), contrasted against semi-translucent inactive icons.
+
+### 3. Grid-Based Connection Sheet
+The "Connect Bank" bottom sheet layout presents options inside a 2-column grid of rounded cards (`BorderRadius.circular(16)`), aligning bank icons and labels vertically to create an organized card dashboard.
+
+### 4. Single-Overlay Stacking Toast Notification Column
 To display overlay notifications without overlapping:
 * Spawns a single, global `OverlayEntry` containing a `SafeArea` and a `Column`.
 * All active Toasts are rendered as children of this `Column`. The Flutter framework dynamically calculates layout positions based on the actual height of each Toast, natively supporting multi-line messages without text truncation or overlaps.
