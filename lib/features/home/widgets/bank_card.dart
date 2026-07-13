@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../../../database/app_database.dart';
 import '../../../database/repositories/transaction_repository.dart';
 import '../../banks/services/sms_sync_service.dart';
+import '../../../core/utils/snackbar_utils.dart';
 
 class BankCard extends StatelessWidget {
   final BankConnection connection;
@@ -32,9 +33,7 @@ class BankCard extends StatelessWidget {
               title: const Text('Recent Activity'),
               onTap: () {
                 Navigator.pop(context);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Recent activity coming soon!')),
-                );
+                showGlassySnackBar(context, 'فعالیت‌های اخیر به‌زودی اضافه می‌شود!');
               },
             ),
             ListTile(
@@ -48,9 +47,7 @@ class BankCard extends StatelessWidget {
                 await (db.delete(db.bankConnections)..where((t) => t.id.equals(connection.id))).go();
                 
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Bank card removed')),
-                  );
+                  showGlassySnackBar(context, 'کارت بانکی حذف شد');
                 }
               },
             ),

@@ -17,11 +17,11 @@ class SmsSyncService {
 
   Future<String> syncMessages() async {
     final permission = await Permission.sms.request();
-    if (!permission.isGranted) return 'Permission denied';
+    if (!permission.isGranted) return 'دسترسی به پیامک‌ها داده نشد';
 
     // Get active bank connections
     final connections = await _db.select(_db.bankConnections).get();
-    if (connections.isEmpty) return 'No active connections';
+    if (connections.isEmpty) return 'هیچ حساب بانکی متصلی یافت نشد';
 
     final query = SmsQuery();
     final messages = await query.querySms(
@@ -93,7 +93,7 @@ class SmsSyncService {
         newTransactions++;
       }
     }
-    final resultMessage = 'Sync complete: $newTransactions new transactions added from ${messages.length} messages checked.';
+    final resultMessage = 'همگام‌سازی کامل شد: $newTransactions تراکنش جدید از ${messages.length} پیامک بررسی شده اضافه شد.';
     debugPrint(resultMessage);
     return resultMessage;
   }

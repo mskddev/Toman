@@ -8,6 +8,7 @@ import 'package:flow/database/repositories/transaction_repository.dart';
 import 'package:flow/features/banks/services/bank_connection_repository.dart';
 import 'package:flow/features/banks/services/sms_sync_service.dart';
 import 'package:flow/features/home/widgets/bank_card.dart';
+import 'package:flow/core/utils/snackbar_utils.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -57,9 +58,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   
                   if (existing.isNotEmpty) {
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Blu Bank is already connected!')),
-                      );
+                      showGlassySnackBar(context, 'بلوبانک از قبل متصل شده است!');
                     }
                     return;
                   }
@@ -86,15 +85,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   final resultMessage = await _smsSyncService.syncMessages();
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(resultMessage)),
-                    );
+                    showGlassySnackBar(context, resultMessage);
                   }
                 } catch (e) {
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Sync failed: $e')),
-                    );
+                    showGlassySnackBar(context, 'همگام‌سازی ناموفق بود: $e');
                   }
                 }
               },
@@ -113,9 +108,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   
                   if (existing.isNotEmpty) {
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Saderat Bank is already connected!')),
-                      );
+                      showGlassySnackBar(context, 'بانک صادرات از قبل متصل شده است!');
                     }
                     return;
                   }
@@ -142,15 +135,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   final resultMessage = await _smsSyncService.syncMessages();
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text(resultMessage)),
-                    );
+                    showGlassySnackBar(context, resultMessage);
                   }
                 } catch (e) {
                   if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Sync failed: $e')),
-                    );
+                    showGlassySnackBar(context, 'همگام‌سازی ناموفق بود: $e');
                   }
                 }
               },
@@ -185,15 +174,11 @@ class _HomeScreenState extends State<HomeScreen> {
               try {
                 final resultMessage = await _smsSyncService.syncMessages();
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(resultMessage)),
-                  );
+                  showGlassySnackBar(context, resultMessage);
                 }
               } catch (e) {
                 if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Sync failed: $e')),
-                  );
+                  showGlassySnackBar(context, 'همگام‌سازی ناموفق بود: $e');
                 }
               }
             },
@@ -239,9 +224,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             await db.delete(db.accounts).go();
                             
                             if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(content: Text('Database reset successfully')),
-                              );
+                              showGlassySnackBar(context, 'پایگاه داده با موفقیت بازنشانی شد');
                               // Trigger a rebuild to clear UI
                               setState(() {});
                             }
