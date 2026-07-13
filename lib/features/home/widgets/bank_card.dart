@@ -131,65 +131,71 @@ class BankCard extends ConsumerWidget {
       width: cardWidth,
       height: cardHeight,
       margin: const EdgeInsets.only(left: 16),
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
+      child: InkWell(
+        onLongPress: () => _showCardOptions(context, ref),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.4)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Stack(
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        child: Ink(
+          decoration: BoxDecoration(
+            color: colorScheme.surface,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.4)),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Stack(
               children: [
-                Text(
-                  connection.displayName,
-                  style: TextStyle(
-                    fontFamily: 'PeydaFaNum',
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      connection.displayName,
+                      style: TextStyle(
+                        fontFamily: 'PeydaFaNum',
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    const Spacer(),
+                    StreamBuilder<int?>(
+                      stream: transactionRepository.watchBalanceByConnectionId(connection.id),
+                      builder: (context, snapshot) {
+                        final balance = snapshot.data ?? 0;
+                        return Row(
+                          children: [
+                             Image.asset(
+                               isDark
+                                   ? 'assets/icons/toman_logo_white.png'
+                                   : 'assets/icons/toman_logo_black.png',
+                               height: 20,
+                             ),
+                            const SizedBox(width: 8),
+                            Text(
+                              isBalanceVisible ? formatter.format(balance) : '*****',
+                              style: TextStyle(
+                                fontFamily: 'PeydaFaNum',
+                                fontSize: 22,
+                                fontWeight: FontWeight.w600,
+                                color: colorScheme.onSurface,
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
                 ),
-                const Spacer(),
-                StreamBuilder<int?>(
-                  stream: transactionRepository.watchBalanceByConnectionId(connection.id),
-                  builder: (context, snapshot) {
-                    final balance = snapshot.data ?? 0;
-                    return Row(
-                      children: [
-                         Image.asset(
-                           isDark
-                               ? 'assets/icons/toman_logo_white.png'
-                               : 'assets/icons/toman_logo_black.png',
-                           height: 20,
-                         ),
-                        const SizedBox(width: 8),
-                        Text(
-                          isBalanceVisible ? formatter.format(balance) : '*****',
-                          style: TextStyle(
-                            fontFamily: 'PeydaFaNum',
-                            fontSize: 22,
-                            fontWeight: FontWeight.w600,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                      ],
-                    );
-                  },
+                Positioned(
+                  top: -12,
+                  right: -12,
+                  child: IconButton(
+                    icon: Icon(Icons.more_horiz, color: colorScheme.onSurfaceVariant),
+                    onPressed: () => _showCardOptions(context, ref),
+                  ),
                 ),
               ],
             ),
-            Positioned(
-              top: -12,
-              right: -12,
-              child: IconButton(
-                icon: Icon(Icons.more_horiz, color: colorScheme.onSurfaceVariant),
-                onPressed: () => _showCardOptions(context, ref),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
