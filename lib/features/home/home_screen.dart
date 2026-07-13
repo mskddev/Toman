@@ -99,6 +99,62 @@ class _HomeScreenState extends State<HomeScreen> {
                 }
               },
             ),
+            ListTile(
+              leading: const Icon(Icons.account_balance),
+              title: const Text('Saderat Bank'),
+              onTap: () async {
+                Navigator.pop(context);
+                try {
+                  final db = context.read<AppDatabase>();
+                  final connectionRepo = _bankConnectionRepository!;
+                  
+                  // Check if saderat connection exists
+                  final existing = await (db.select(db.bankConnections)..where((t) => t.bankType.equals('saderat'))).get();
+                  
+                  if (existing.isNotEmpty) {
+                    if (context.mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Saderat Bank is already connected!')),
+                      );
+                    }
+                    return;
+                  }
+                  
+                  await connectionRepo.createConnection(
+                    BankConnectionsCompanion.insert(
+                      bankType: 'saderat',
+                      displayName: 'Saderat Bank',
+                      syncEnabled: const Value(true),
+                    ),
+                  );
+                  
+                  // Ensure account 1 exists
+                  final accountExists = await (db.select(db.accounts)..where((t) => t.id.equals(1))).getSingleOrNull();
+                  if (accountExists == null) {
+                    await db.into(db.accounts).insert(
+                      AccountsCompanion.insert(
+                        id: const Value(1),
+                        name: 'Default Account',
+                        type: 'bank',
+                      ),
+                    );
+                  }
+
+                  final resultMessage = await _smsSyncService.syncMessages();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(resultMessage)),
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Sync failed: $e')),
+                    );
+                  }
+                }
+              },
+            ),
           ],
         ),
       ),

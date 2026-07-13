@@ -6,11 +6,12 @@ import '../../../database/app_database.dart';
 import '../../../database/repositories/transaction_repository.dart';
 import '../parsers/bank_parser.dart';
 import '../parsers/blu_parser.dart';
+import '../parsers/saderat_parser.dart';
 
 class SmsSyncService {
   final AppDatabase _db;
   final TransactionRepository _transactionRepository;
-  final List<BankParser> _parsers = [BluParser()];
+  final List<BankParser> _parsers = [BluParser(), SaderatParser()];
 
   SmsSyncService(this._db) : _transactionRepository = TransactionRepository(_db);
 
