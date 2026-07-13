@@ -63,6 +63,11 @@ class BankCard extends StatelessWidget {
                     final balance = snapshot.data ?? 0;
                     return Row(
                       children: [
+                        Image.asset(
+                          'assets/icons/toman_logo_black.png',
+                          height: 20,
+                        ),
+                        const SizedBox(width: 8),
                         Text(
                           isBalanceVisible ? formatter.format(balance) : '*****',
                           style: TextStyle(
@@ -71,8 +76,6 @@ class BankCard extends StatelessWidget {
                             color: colorScheme.onSurface,
                           ),
                         ),
-                        // const SizedBox(width: 4),
-                        // Image.asset('assets/icons/toman_logo.png', width: 20, height: 20), // Uncomment and place your logo here
                       ],
                     );
                   },

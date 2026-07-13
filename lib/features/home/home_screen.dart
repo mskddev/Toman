@@ -240,14 +240,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         return Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
-                              'تومان',
-                              style: TextStyle(
-                                fontFamily: 'PeydaFaNum',
-                                fontSize: 24,
-                                fontWeight: FontWeight.w500,
-                                color: colorScheme.onSurface,
-                              ),
+                            Image.asset(
+                              'assets/icons/toman_logo_black.png',
+                              height: 24,
                             ),
                             const SizedBox(width: 8),
                             Text(
