@@ -120,11 +120,38 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start, // Top
             children: [
-              Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 32),
+              Stack(
+                children: [
+                  Align(
+                    alignment: Alignment.topLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 16.0, top: 16.0),
+                      child: IconButton(
+                        icon: const Icon(Icons.refresh),
+                        onPressed: () async {
+                          try {
+                            final resultMessage = await _smsSyncService.syncMessages();
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(resultMessage)),
+                              );
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Sync failed: $e')),
+                              );
+                            }
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 32),
                     InkWell(
                       onTap: () {
                         setState(() {
@@ -196,6 +223,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
+            ],
+          ),
               // Bank Cards List Area
               SizedBox(
                 height: ((MediaQuery.of(context).size.width * 0.75 / 4) * 3) + 32,

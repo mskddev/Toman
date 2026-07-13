@@ -22,10 +22,6 @@ class SmsSyncService {
     final connections = await _db.select(_db.bankConnections).get();
     if (connections.isEmpty) return 'No active connections';
 
-    // For now, sync using the first active connection found
-    final connection = connections.first;
-    final accountId = 1; // Simplification
-
     final query = SmsQuery();
     final messages = await query.querySms(
       kinds: [SmsQueryKind.inbox],
@@ -46,35 +42,40 @@ class SmsSyncService {
       }
 
       bool matched = false;
-      for (final parser in _parsers) {
-        if (parser.bankType == connection.bankType &&
-            parser.canParse(message.sender ?? '', message.body ?? '')) {
-          matched = true;
-          processedMessages++;
-          debugPrint('Parsing SMS from ${message.sender}: ${message.body}');
-          final parsed = parser.parse(message.body ?? '');
-          if (parsed != null) {
-            await _transactionRepository.insertTransaction(
-              TransactionsCompanion.insert(
-                accountId: accountId,
-                bankConnectionId: Value(connection.id),
-                amount: parsed.amount,
-                balanceAfter: Value(parsed.balanceAfter),
-                type: parsed.type.toString(),
-                title: Value(message.sender),
-                description: Value(message.body),
-                smsId: Value(message.id.toString()),
-                createdAt: Value(message.date ?? DateTime.now()),
-              ),
-            );
-            await _db.into(_db.smsMessages).insert(SmsMessagesCompanion.insert(
-              smsId: message.id.toString(),
-              sender: message.sender ?? '',
-              body: message.body ?? '',
-              receivedAt: message.date ?? DateTime.now(),
-              processed: const Value(true),
-            ));
-            newTransactions++;
+      for (final connection in connections) {
+        if (matched) break; // If already matched to a connection, stop
+        
+        for (final parser in _parsers) {
+          if (parser.bankType == connection.bankType &&
+              parser.canParse(message.sender ?? '', message.body ?? '')) {
+            matched = true;
+            processedMessages++;
+            debugPrint('Parsing SMS from ${message.sender}: ${message.body}');
+            final parsed = parser.parse(message.body ?? '');
+            if (parsed != null) {
+              await _transactionRepository.insertTransaction(
+                TransactionsCompanion.insert(
+                  accountId: 1, // Default account for now
+                  bankConnectionId: Value(connection.id),
+                  amount: parsed.amount,
+                  balanceAfter: Value(parsed.balanceAfter),
+                  type: parsed.type.toString(),
+                  title: Value(message.sender),
+                  description: Value(message.body),
+                  smsId: Value(message.id.toString()),
+                  createdAt: Value(message.date ?? DateTime.now()),
+                ),
+              );
+              await _db.into(_db.smsMessages).insert(SmsMessagesCompanion.insert(
+                smsId: message.id.toString(),
+                sender: message.sender ?? '',
+                body: message.body ?? '',
+                receivedAt: message.date ?? DateTime.now(),
+                processed: const Value(true),
+              ));
+              newTransactions++;
+            }
+            break; // Stop parsing this message with other parsers
           }
         }
       }
