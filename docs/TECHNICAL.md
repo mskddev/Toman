@@ -65,6 +65,7 @@ The "Connect Bank" buttons render a modern dashed rounded rectangle. Since nativ
 ### 2. Narrow Glassy Floating Navigation Bar
 To maximize display viewport space and maintain a high-end visual design:
 * **Stadium Profile**: Narrow layout (`56px` height, `28px` border radius) sitting floating above the content.
+* **Font Awesome integration**: Utilizes `font_awesome_flutter` and `FaIcon` widgets to render brand and utility glyphs (`user`/`solidUser` for Profile, `gaugeSimple`/`chartSimple` for Dashboard, `creditCard`/`solidCreditCard` for Money).
 * **Icon-Only Layout**: Removed text labels and active underline indicator pills; active selection is informed solely by filled icon styles and dynamic scaling.
 * **Selection Highlighting**: Selected icon lights up in a solid blue accent color (`#0284C7`), contrasted against semi-translucent inactive icons.
 
