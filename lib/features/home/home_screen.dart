@@ -12,6 +12,7 @@ import 'package:flow/features/banks/services/sms_sync_service.dart';
 import 'package:flow/features/home/widgets/bank_card.dart';
 import 'package:flow/core/utils/snackbar_utils.dart';
 import 'package:flow/main.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -359,9 +360,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        _buildNavItem(0, Icons.person_outline, Icons.person, 'Profile'),
-                        _buildNavItem(1, Icons.dashboard_outlined, Icons.dashboard, 'Dashboard'),
-                        _buildNavItem(2, Icons.account_balance_wallet_outlined, Icons.account_balance_wallet, 'Money'),
+                        _buildNavItem(0, FontAwesomeIcons.user, FontAwesomeIcons.solidUser, 'Profile'),
+                        _buildNavItem(1, FontAwesomeIcons.gaugeSimple, FontAwesomeIcons.chartSimple, 'Dashboard'),
+                        _buildNavItem(2, FontAwesomeIcons.creditCard, FontAwesomeIcons.solidCreditCard, 'Money'),
                       ],
                     ),
                   ),
@@ -374,7 +375,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildNavItem(int index, IconData outlineIcon, IconData solidIcon, String label) {
+  Widget _buildNavItem(int index, FaIconData outlineIcon, FaIconData solidIcon, String label) {
     final isSelected = _currentIndex == index;
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = colorScheme.brightness == Brightness.dark;
@@ -396,7 +397,7 @@ class _HomeScreenState extends State<HomeScreen> {
             scale: isSelected ? 1.2 : 1.0,
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOutBack,
-            child: Icon(
+            child: FaIcon(
               isSelected ? solidIcon : outlineIcon,
               color: isSelected ? activeColor : inactiveColor,
               size: 26,
