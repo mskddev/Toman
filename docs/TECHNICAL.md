@@ -151,13 +151,13 @@ The import system uses a plugin-like parser registry so each bank gets its own p
 
 Every bank parser implements the same contract:
 
-```
+```dart
 BankParser
-  + supports(sender: String) -> bool
-  + parse(message: String) -> ParseResult
+  + canParse(sender: String, body: String) -> bool
+  + parse(body: String) -> ParsedTransaction?
 ```
 
-- `supports` checks the sender identifier (e.g., SMS number or notification source).
+- `canParse` checks the sender and message body keywords.
 - `parse` extracts amount, type, and balance from the raw message text.
 
 ### ParseResult
@@ -187,6 +187,7 @@ To support a new bank:
 
 ### Current Parsers
 
+- `BluParser`
 - `MellatParser`
 - `TejaratParser`
 - `SaderatParser`
