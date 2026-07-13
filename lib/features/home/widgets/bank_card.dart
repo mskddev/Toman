@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' hide Column;
 import '../../../database/app_database.dart';
 import '../../../database/repositories/transaction_repository.dart';
 import '../../banks/services/sms_sync_service.dart';
 import '../../../core/utils/snackbar_utils.dart';
+import '../../../main.dart';
 
-class BankCard extends StatelessWidget {
+class BankCard extends ConsumerWidget {
   final BankConnection connection;
   final TransactionRepository transactionRepository;
   final bool isBalanceVisible;
@@ -19,7 +20,7 @@ class BankCard extends StatelessWidget {
     required this.isBalanceVisible,
   });
 
-  void _showCardOptions(BuildContext context) {
+  void _showCardOptions(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
     final cardContext = context; // Capture outer context
     showModalBottomSheet(
@@ -65,7 +66,7 @@ class BankCard extends StatelessWidget {
             InkWell(
               onTap: () async {
                 Navigator.pop(sheetContext);
-                final db = cardContext.read<AppDatabase>();
+                final db = ref.read(databaseProvider);
                 
                 // 1. Delete the connection first
                 await (db.delete(db.bankConnections)..where((t) => t.id.equals(connection.id))).go();
@@ -118,7 +119,7 @@ class BankCard extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colorScheme = Theme.of(context).colorScheme;
     final formatter = NumberFormat.decimalPattern('fa');
     final isDark = colorScheme.brightness == Brightness.dark;
@@ -185,7 +186,7 @@ class BankCard extends StatelessWidget {
               right: -12,
               child: IconButton(
                 icon: Icon(Icons.more_horiz, color: colorScheme.onSurfaceVariant),
-                onPressed: () => _showCardOptions(context),
+                onPressed: () => _showCardOptions(context, ref),
               ),
             ),
           ],

@@ -3,7 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' hide Column, TextDirection;
 import 'package:flow/database/app_database.dart';
 import 'package:flow/database/repositories/transaction_repository.dart';
@@ -14,14 +14,14 @@ import 'package:flow/core/utils/snackbar_utils.dart';
 import 'package:flow/main.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _currentIndex = 1; // Starts on Home (index 1)
   bool _isBalanceVisible = true;
   TransactionRepository? _transactionRepository;
@@ -30,11 +30,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Stream<List<BankConnection>>? _connectionsStream;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final db = context.read<AppDatabase>();
-    _transactionRepository ??= TransactionRepository(db);
-    _bankConnectionRepository ??= BankConnectionRepository(db);
+  void initState() {
+    super.initState();
+    final db = ref.read(databaseProvider);
+    _transactionRepository = TransactionRepository(db);
+    _bankConnectionRepository = BankConnectionRepository(db);
     _smsSyncService = SmsSyncService(db);
     _connectionsStream = _bankConnectionRepository!.watchConnections();
   }
@@ -59,7 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () async {
                       Navigator.pop(sheetContext);
                       try {
-                        final db = homeContext.read<AppDatabase>();
+                        final db = ref.read(databaseProvider);
                         final connectionRepo = _bankConnectionRepository!;
                         
                         // Check if blu connection exists
@@ -159,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     onTap: () async {
                       Navigator.pop(sheetContext);
                       try {
-                        final db = homeContext.read<AppDatabase>();
+                        final db = ref.read(databaseProvider);
                         final connectionRepo = _bankConnectionRepository!;
                         
                         // Check if saderat connection exists
@@ -268,20 +268,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = colorScheme.brightness == Brightness.dark;
 
-    Widget tabContent;
-    switch (_currentIndex) {
-      case 0:
-        tabContent = _buildProfileTab(context);
-        break;
-      case 1:
-        tabContent = _buildHomeTab(context, colorScheme, formatter);
-        break;
-      case 2:
-        tabContent = _buildMoneyTab(context);
-        break;
-      default:
-        tabContent = _buildHomeTab(context, colorScheme, formatter);
-    }
+    // tabContent is managed dynamically via IndexedStack to preserve tab states and avoid redundant database queries
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
@@ -298,9 +285,16 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: isDark ? const Color(0xFF121212) : const Color(0xFFF8FAFC),
         body: Stack(
           children: [
-            // Tab contents
+            // Tab contents (uses IndexedStack to preserve scroll states and prevent stream re-subscriptions)
             Positioned.fill(
-              child: tabContent,
+              child: IndexedStack(
+                index: _currentIndex,
+                children: [
+                  _buildProfileTab(context),
+                  _buildHomeTab(context, colorScheme, formatter),
+                  _buildMoneyTab(context),
+                ],
+              ),
             ),
             
             // Bottom vignette gradient fade (Apple style)
@@ -308,7 +302,7 @@ class _HomeScreenState extends State<HomeScreen> {
               left: 0,
               right: 0,
               bottom: 0,
-              height: 110,
+              height: 130,
               child: IgnorePointer(
                 child: Container(
                   decoration: BoxDecoration(
@@ -333,16 +327,16 @@ class _HomeScreenState extends State<HomeScreen> {
               right: 24,
               bottom: 24,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(28),
+                borderRadius: BorderRadius.circular(36),
                 child: BackdropFilter(
                   filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
                   child: Container(
-                    height: 56,
+                    height: 72,
                     decoration: BoxDecoration(
                       color: isDark
                           ? const Color(0xFF1E1E1E).withValues(alpha: 0.85) // Apple system background / dark grey
                           : Colors.white.withValues(alpha: 0.85),
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(36),
                       border: Border.all(
                         color: isDark
                             ? Colors.white.withValues(alpha: 0.1)
@@ -400,7 +394,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: FaIcon(
               isSelected ? solidIcon : outlineIcon,
               color: isSelected ? activeColor : inactiveColor,
-              size: 26,
+              size: 30,
             ),
           ),
         ),
@@ -731,7 +725,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       trailing: Switch(
                         value: isDark,
                         onChanged: (val) {
-                          context.read<ThemeProvider>().toggleTheme();
+                          ref.read(themeProvider.notifier).toggleTheme();
                         },
                       ),
                     ),
@@ -867,7 +861,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
     
     if (confirm == true && mounted) {
-      final db = context.read<AppDatabase>();
+      final db = ref.read(databaseProvider);
       await db.delete(db.transactions).go();
       await db.delete(db.smsMessages).go();
       await db.delete(db.bankConnections).go();

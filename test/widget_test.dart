@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
-import 'package:provider/provider.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flow/database/app_database.dart';
 import 'package:flow/features/home/home_screen.dart';
 import 'package:flow/main.dart';
@@ -11,15 +11,9 @@ void main() {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
 
     await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          Provider<AppDatabase>(
-            create: (_) => db,
-            dispose: (_, db) => db.close(),
-          ),
-          ChangeNotifierProvider<ThemeProvider>(
-            create: (_) => ThemeProvider(),
-          ),
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
         ],
         child: const MaterialApp(
           home: HomeScreen(),
