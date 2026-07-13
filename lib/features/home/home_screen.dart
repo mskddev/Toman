@@ -329,23 +329,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(36),
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                  filter: ImageFilter.blur(sigmaX: 32, sigmaY: 32),
                   child: Container(
                     height: 72,
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF1E1E1E).withValues(alpha: 0.85) // Apple system background / dark grey
-                          : Colors.white.withValues(alpha: 0.85),
+                          ? const Color(0xFF1E1E1E).withValues(alpha: 0.45) // More transparent dark gray
+                          : Colors.white.withValues(alpha: 0.45), // More transparent white
                       borderRadius: BorderRadius.circular(36),
                       border: Border.all(
                         color: isDark
-                            ? Colors.white.withValues(alpha: 0.1)
-                            : Colors.black.withValues(alpha: 0.08),
+                            ? Colors.white.withValues(alpha: 0.12)
+                            : Colors.black.withValues(alpha: 0.06),
                         width: 1.5,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
+                          color: Colors.black.withValues(alpha: 0.05),
                           blurRadius: 20,
                           offset: const Offset(0, 8),
                         ),
@@ -376,7 +376,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     
     // Actively selected tab is blue
     final activeColor = const Color(0xFF51A2FF); // Brand Sky Blue
-    final inactiveColor = isDark ? Colors.white60 : Colors.black45;
+    final inactiveColor = isDark
+        ? Colors.white.withValues(alpha: 0.25)
+        : Colors.black.withValues(alpha: 0.25);
 
     return Expanded(
       child: GestureDetector(
@@ -388,13 +390,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         },
         child: Center(
           child: AnimatedScale(
-            scale: isSelected ? 1.2 : 1.0,
+            scale: isSelected ? 1.15 : 1.0,
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeOutBack,
             child: FaIcon(
               isSelected ? solidIcon : outlineIcon,
               color: isSelected ? activeColor : inactiveColor,
-              size: 30,
+              size: isSelected ? 30.0 : 24.0,
             ),
           ),
         ),
