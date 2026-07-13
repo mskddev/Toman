@@ -4,92 +4,169 @@ import 'package:flutter/material.dart';
 
 enum NotificationType { success, error, warning, info }
 
-// Global list of currently active Toast states to calculate vertical stacking offsets
-final List<_GlassyNotificationWidgetState> _activeToasts = [];
+class _ToastData {
+  final UniqueKey key;
+  final String message;
+  final NotificationType type;
+
+  _ToastData({
+    required this.key,
+    required this.message,
+    required this.type,
+  });
+}
+
+// Global list of currently active Toast data to ensure de-duplication
+final List<_ToastData> _toastDataList = [];
+OverlayEntry? _overlayEntry;
+_ToastOverlayContainerState? _overlayState;
 
 /// Displays a premium top-floating animated glassy toast notification.
-/// This uses the Flutter [Overlay] system to achieve custom positioning
-/// and animations (equivalent to a custom toast notification).
+/// Multiple active notifications will stack vertically in a Column without overlapping.
 void showGlassyToast(
   BuildContext context,
   String message, {
   NotificationType type = NotificationType.info,
 }) {
-  final overlayState = Overlay.of(context);
-
   // De-duplicate: If a Toast with the exact same message and type is already active,
   // simply refresh its timer and trigger a visual pulse instead of creating a new one.
-  for (final state in _activeToasts) {
-    if (state.widget.message == message && state.widget.type == type) {
-      state.refreshTimer();
+  for (final toast in _toastDataList) {
+    if (toast.message == message && toast.type == type) {
+      _overlayState?.refreshToast(toast.key);
       return;
     }
   }
 
-  final stableKey = UniqueKey(); // Create stable key outside the builder callback
-
-  late OverlayEntry overlayEntry;
-  overlayEntry = OverlayEntry(
-    builder: (context) => _GlassyNotificationWidget(
-      key: stableKey,
-      message: message,
-      type: type,
-      onDismissed: () {
-        overlayEntry.remove();
-      },
-    ),
+  final newToast = _ToastData(
+    key: UniqueKey(),
+    message: message,
+    type: type,
   );
 
-  overlayState.insert(overlayEntry);
+  _toastDataList.add(newToast);
+
+  if (_overlayEntry == null) {
+    final overlay = Overlay.of(context);
+    _overlayEntry = OverlayEntry(
+      builder: (context) => _ToastOverlayContainer(
+        onEmpty: () {
+          _overlayEntry?.remove();
+          _overlayEntry = null;
+          _overlayState = null;
+        },
+      ),
+    );
+    overlay.insert(_overlayEntry!);
+  } else {
+    _overlayState?.addToast(newToast);
+  }
 }
 
-class _GlassyNotificationWidget extends StatefulWidget {
-  final String message;
-  final NotificationType type;
-  final VoidCallback onDismissed;
+class _ToastOverlayContainer extends StatefulWidget {
+  final VoidCallback onEmpty;
 
-  const _GlassyNotificationWidget({
-    super.key,
-    required this.message,
-    required this.type,
-    required this.onDismissed,
-  });
+  const _ToastOverlayContainer({required this.onEmpty});
 
   @override
-  State<_GlassyNotificationWidget> createState() => _GlassyNotificationWidgetState();
+  State<_ToastOverlayContainer> createState() => _ToastOverlayContainerState();
 }
 
-class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-  late Animation<Offset> _offsetAnimation;
-  late Animation<double> _fadeAnimation;
-  bool _isDismissing = false;
-
-  late Key _horizontalDismissKey;
-  late Key _upDismissKey;
-  Timer? _dismissTimer;
-
-  void rebuild() {
-    if (mounted) {
-      setState(() {});
-    }
-  }
+class _ToastOverlayContainerState extends State<_ToastOverlayContainer> {
+  final List<_ToastData> _localToasts = List.from(_toastDataList);
+  final Map<UniqueKey, GlobalKey<_ToastItemState>> _itemKeys = {};
 
   @override
   void initState() {
     super.initState();
-    _activeToasts.add(this);
+    _overlayState = this;
+  }
+
+  void addToast(_ToastData toast) {
+    setState(() {
+      _localToasts.add(toast);
+    });
+  }
+
+  void removeToast(UniqueKey key) {
+    setState(() {
+      _localToasts.removeWhere((t) => t.key == key);
+      _toastDataList.removeWhere((t) => t.key == key);
+      _itemKeys.remove(key);
+    });
+    if (_localToasts.isEmpty) {
+      widget.onEmpty();
+    }
+  }
+
+  void refreshToast(UniqueKey key) {
+    final itemKey = _itemKeys[key];
+    if (itemKey != null && itemKey.currentState != null) {
+      itemKey.currentState!.refreshTimer();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final mediaQuery = MediaQuery.of(context);
+    final statusBarHeight = mediaQuery.padding.top;
+
+    return Positioned(
+      top: statusBarHeight + 12,
+      left: 20,
+      right: 20,
+      child: Material(
+        color: Colors.transparent,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: _localToasts.map((toast) {
+            final key = _itemKeys.putIfAbsent(
+              toast.key,
+              () => GlobalKey<_ToastItemState>(),
+            );
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 8.0),
+              child: _ToastItem(
+                key: key,
+                data: toast,
+                onDismissed: () => removeToast(toast.key),
+              ),
+            );
+          }).toList(),
+        ),
+      ),
+    );
+  }
+}
+
+class _ToastItem extends StatefulWidget {
+  final _ToastData data;
+  final VoidCallback onDismissed;
+
+  const _ToastItem({
+    super.key,
+    required this.data,
+    required this.onDismissed,
+  });
+
+  @override
+  State<_ToastItem> createState() => _ToastItemState();
+}
+
+class _ToastItemState extends State<_ToastItem> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<Offset> _offsetAnimation;
+  late Animation<double> _fadeAnimation;
+  Timer? _dismissTimer;
+  bool _isDismissing = false;
+
+  late Key _horizontalDismissKey;
+  late Key _upDismissKey;
+
+  @override
+  void initState() {
+    super.initState();
     _horizontalDismissKey = UniqueKey();
     _upDismissKey = UniqueKey();
-    
-    // Schedule notification of other active toasts to run in post-frame callback
-    // to avoid calling setState() during build phase.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        _notifyAll();
-      }
-    });
 
     _controller = AnimationController(
       duration: const Duration(milliseconds: 400),
@@ -131,19 +208,11 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
   void refreshTimer() {
     if (_isDismissing) return;
     _startDismissTimer();
-    
+
     // Premium visual feedback: trigger a subtle pulse/nudge when refreshed
     if (_controller.isCompleted) {
       _controller.animateTo(0.85, duration: const Duration(milliseconds: 80))
           .then((_) => _controller.forward());
-    }
-  }
-
-  void _notifyAll() {
-    for (final state in _activeToasts) {
-      if (state != this) {
-        state.rebuild();
-      }
     }
   }
 
@@ -152,9 +221,6 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
     setState(() {
       _isDismissing = true;
     });
-    
-    _activeToasts.remove(this);
-    _notifyAll();
 
     _controller.reverse().then((_) {
       widget.onDismissed();
@@ -164,16 +230,11 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
   void dismissImmediately() {
     if (_isDismissing) return;
     _isDismissing = true;
-    
-    _activeToasts.remove(this);
-    _notifyAll();
-    
     widget.onDismissed();
   }
 
   @override
   void dispose() {
-    _activeToasts.remove(this);
     _dismissTimer?.cancel();
     _controller.dispose();
     super.dispose();
@@ -181,8 +242,6 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
 
   @override
   Widget build(BuildContext context) {
-    final mediaQuery = MediaQuery.of(context);
-    final statusBarHeight = mediaQuery.padding.top;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     // Determine colors and icons based on notification type
@@ -190,8 +249,8 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
     IconData statusIcon;
     Color glassBgColor;
     Color textColor;
-    
-    switch (widget.type) {
+
+    switch (widget.data.type) {
       case NotificationType.success:
         statusColor = const Color(0xFF4CAF50); // Beautiful Green
         statusIcon = Icons.check_circle_outline;
@@ -228,92 +287,68 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
 
     final borderColor = statusColor.withValues(alpha: 0.35);
 
-    // Calculate vertical offset in the stack list
-    final index = _activeToasts.indexOf(this);
-    final displayIndex = index != -1 ? index : 0;
-    
-    // Each toast is around 54px tall, add 8px margin = 62px total height step
-    final double toastStep = 62.0;
-    final double topOffset = statusBarHeight + 12 + (displayIndex * toastStep);
-
-    return AnimatedPositioned(
-      duration: const Duration(milliseconds: 300),
-      curve: Curves.easeOutCubic, // Smooth slide in the list when items are removed
-      top: topOffset,
-      left: 20,
-      right: 20,
-      child: SlideTransition(
-        position: _offsetAnimation,
-        child: FadeTransition(
-          opacity: _fadeAnimation,
-          child: Material(
-            color: Colors.transparent,
-            child: Dismissible(
-              key: _horizontalDismissKey,
-              direction: DismissDirection.horizontal,
-              onDismissed: (_) {
-                dismissImmediately();
-              },
-              child: Dismissible(
-                key: _upDismissKey,
-                direction: DismissDirection.up,
-                onDismissed: (_) {
-                  dismissImmediately();
-                },
-                child: GestureDetector(
-                  onTap: _dismiss, // Dismiss on tap
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(16),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                        decoration: BoxDecoration(
-                          color: glassBgColor,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: borderColor,
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: statusColor.withValues(alpha: 0.08),
-                              blurRadius: 16,
-                              spreadRadius: 2,
-                              offset: const Offset(0, 8),
-                            ),
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.06),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(statusIcon, color: statusColor, size: 22),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Text(
-                                widget.message,
-                                textAlign: TextAlign.center,
-                                textDirection: TextDirection.rtl, // Correct RTL layout for Persian punctuation
-                                style: TextStyle(
-                                  fontFamily: 'PeydaFaNum',
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w600,
-                                  color: textColor,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ),
-                          ],
+    return Dismissible(
+      key: _horizontalDismissKey,
+      direction: DismissDirection.horizontal,
+      onDismissed: (_) {
+        dismissImmediately();
+      },
+      child: Dismissible(
+        key: _upDismissKey,
+        direction: DismissDirection.up,
+        onDismissed: (_) {
+          dismissImmediately();
+        },
+        child: GestureDetector(
+          onTap: _dismiss, // Dismiss on tap
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                decoration: BoxDecoration(
+                  color: glassBgColor,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: borderColor,
+                    width: 1.5,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: statusColor.withValues(alpha: 0.08),
+                      blurRadius: 16,
+                      spreadRadius: 2,
+                      offset: const Offset(0, 8),
+                    ),
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(statusIcon, color: statusColor, size: 22),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        widget.data.message,
+                        textAlign: TextAlign.center,
+                        textDirection: TextDirection.rtl, // Correct RTL layout for Persian punctuation
+                        style: TextStyle(
+                          fontFamily: 'PeydaFaNum',
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: textColor,
+                          height: 1.4,
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
               ),
             ),
