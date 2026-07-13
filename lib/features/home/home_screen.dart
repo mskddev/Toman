@@ -35,6 +35,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _showConnectBankBottomSheet() {
+    final colorScheme = Theme.of(context).colorScheme;
     showModalBottomSheet(
       context: context,
       builder: (context) => Container(
@@ -44,9 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
           children: [
             Text('Connect Bank', style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 16),
-            ListTile(
-              leading: const Icon(Icons.account_balance),
-              title: const Text('Blu Bank'),
+            InkWell(
               onTap: () async {
                 Navigator.pop(context);
                 try {
@@ -93,10 +92,28 @@ class _HomeScreenState extends State<HomeScreen> {
                   }
                 }
               },
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.account_balance, color: colorScheme.primary),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Blu Bank',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            ListTile(
-              leading: const Icon(Icons.account_balance),
-              title: const Text('Saderat Bank'),
+            const SizedBox(height: 8),
+            InkWell(
               onTap: () async {
                 Navigator.pop(context);
                 try {
@@ -143,6 +160,25 @@ class _HomeScreenState extends State<HomeScreen> {
                   }
                 }
               },
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.account_balance, color: colorScheme.primary),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Saderat Bank',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),

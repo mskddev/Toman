@@ -19,6 +19,7 @@ class BankCard extends StatelessWidget {
   });
 
   void _showCardOptions(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     showModalBottomSheet(
       context: context,
       builder: (context) => Container(
@@ -28,17 +29,33 @@ class BankCard extends StatelessWidget {
           children: [
             Text(connection.displayName, style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 16),
-            ListTile(
-              leading: const Icon(Icons.history),
-              title: const Text('Recent Activity'),
+            InkWell(
               onTap: () {
                 Navigator.pop(context);
                 showGlassySnackBar(context, 'فعالیت‌های اخیر به‌زودی اضافه می‌شود!');
               },
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(Icons.history, color: colorScheme.primary),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Recent Activity',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
-            ListTile(
-              leading: const Icon(Icons.delete, color: Colors.red),
-              title: const Text('Remove Card', style: TextStyle(color: Colors.red)),
+            const SizedBox(height: 8),
+            InkWell(
               onTap: () async {
                 Navigator.pop(context);
                 final db = context.read<AppDatabase>();
@@ -50,6 +67,25 @@ class BankCard extends StatelessWidget {
                   showGlassySnackBar(context, 'کارت بانکی حذف شد');
                 }
               },
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.delete, color: Colors.red),
+                    const SizedBox(width: 12),
+                    const Text(
+                      'Remove Card',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.red,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
