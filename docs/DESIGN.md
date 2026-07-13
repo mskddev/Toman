@@ -43,7 +43,7 @@ The "Connect Bank" bottom sheet layout presents options inside a 2-column grid o
 Adaptive coloring is handled dynamically through the user's selected Theme mode (supported by a dynamic settings toggle), completely removing any dynamic warm-cream color tints:
 
 ### Dark Theme Colors
-- **Background**: Pure dark Slate (`#0F172A`).
+- **Background**: Pure deep neutral charcoal (`#121212`).
 - **Cards & Overlays**: Neutral semi-translucent white overlays (`Colors.white.withOpacity(0.04)` to `0.06`) over the dark backdrop.
 - **Divider Lines**: Soft outline accents (`outlineVariant` with `0.3` opacity).
 
