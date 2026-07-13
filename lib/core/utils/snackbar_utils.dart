@@ -70,7 +70,14 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
     _activeToasts.add(this);
     _horizontalDismissKey = UniqueKey();
     _upDismissKey = UniqueKey();
-    _notifyAll();
+    
+    // Schedule notification of other active toasts to run in post-frame callback
+    // to avoid calling setState() during build phase.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _notifyAll();
+      }
+    });
 
     _controller = AnimationController(
       duration: const Duration(milliseconds: 400),
