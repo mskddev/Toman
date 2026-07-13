@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:drift/drift.dart' hide Column;
 import '../../../database/app_database.dart';
 import '../../../database/repositories/transaction_repository.dart';
 import '../../banks/services/sms_sync_service.dart';
@@ -64,9 +65,21 @@ class BankCard extends StatelessWidget {
               onTap: () async {
                 Navigator.pop(sheetContext);
                 final db = cardContext.read<AppDatabase>();
-                await (db.delete(db.transactions)..where((t) => t.bankConnectionId.equals(connection.id))).go();
-                await (db.delete(db.smsMessages)..where((t) => t.bankConnectionId.equals(connection.id))).go();
+                
+                // 1. Delete the connection first
                 await (db.delete(db.bankConnections)..where((t) => t.id.equals(connection.id))).go();
+                
+                // 2. Fetch remaining active connections to garbage collect orphaned records
+                final activeConnections = await db.select(db.bankConnections).get();
+                final activeIds = activeConnections.map((c) => c.id).toList();
+
+                if (activeIds.isEmpty) {
+                  await db.delete(db.transactions).go();
+                  await db.delete(db.smsMessages).go();
+                } else {
+                  await (db.delete(db.transactions)..where((t) => t.bankConnectionId.isNull() | t.bankConnectionId.isNotIn(activeIds))).go();
+                  await (db.delete(db.smsMessages)..where((t) => t.bankConnectionId.isNull() | t.bankConnectionId.isNotIn(activeIds))).go();
+                }
                 
                 if (cardContext.mounted) {
                   showGlassyToast(

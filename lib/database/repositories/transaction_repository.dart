@@ -8,20 +8,28 @@ class TransactionRepository {
   TransactionRepository(this._db);
 
   Stream<int?> watchTotalBalance() {
-    return (_db.select(_db.transactions)
-          ..orderBy([
-            (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
-            (t) => OrderingTerm(expression: t.id, mode: OrderingMode.desc)
-          ]))
-        .watch()
-        .map((transactions) {
+    final query = _db.select(_db.transactions).join([
+      innerJoin(
+        _db.bankConnections,
+        _db.bankConnections.id.equalsExp(_db.transactions.bankConnectionId),
+      )
+    ]);
+
+    return query.watch().map((rows) {
+      final transactions = rows.map((row) => row.readTable(_db.transactions)).toList();
+
+      // Order transactions by createdAt DESC, id DESC
+      transactions.sort((a, b) {
+        final cmp = b.createdAt.compareTo(a.createdAt);
+        if (cmp != 0) return cmp;
+        return b.id.compareTo(a.id);
+      });
+
       final balances = <String, int>{};
       final foundBase = <String, bool>{};
 
       for (final t in transactions) {
-        final key = t.bankConnectionId != null 
-            ? 'bank_${t.bankConnectionId}' 
-            : 'acc_${t.accountId}';
+        final key = 'bank_${t.bankConnectionId}';
             
         if (foundBase[key] == true) continue;
 
