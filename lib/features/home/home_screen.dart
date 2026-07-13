@@ -1,3 +1,5 @@
+import 'dart:ui';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -429,22 +431,27 @@ class _HomeScreenState extends State<HomeScreen> {
                         child: InkWell(
                           onTap: _showConnectBankBottomSheet,
                           borderRadius: BorderRadius.circular(24),
-                          child: Container(
-                            width: cardWidth,
-                            height: cardHeight,
-                            padding: const EdgeInsets.all(24),
-                            decoration: BoxDecoration(
-                              color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                              border: Border.all(color: colorScheme.outlineVariant, style: BorderStyle.solid),
-                              borderRadius: BorderRadius.circular(24),
+                          child: CustomPaint(
+                            painter: _DashedBorderPainter(
+                              color: colorScheme.outlineVariant,
+                              borderRadius: 24,
                             ),
-                            child: const Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(Icons.add, size: 48),
-                                SizedBox(height: 16),
-                                Text('Connect Bank', style: TextStyle(fontSize: 18)),
-                              ],
+                            child: Container(
+                              width: cardWidth,
+                              height: cardHeight,
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                                borderRadius: BorderRadius.circular(24),
+                              ),
+                              child: const Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.add, size: 48),
+                                  SizedBox(height: 16),
+                                  Text('Connect Bank', style: TextStyle(fontSize: 18)),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -466,20 +473,25 @@ class _HomeScreenState extends State<HomeScreen> {
                               child: InkWell(
                                 onTap: _showConnectBankBottomSheet,
                                 borderRadius: BorderRadius.circular(24),
-                                child: Container(
-                                  padding: const EdgeInsets.all(24),
-                                  decoration: BoxDecoration(
-                                    color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                                    border: Border.all(color: colorScheme.outlineVariant, style: BorderStyle.solid),
-                                    borderRadius: BorderRadius.circular(24),
+                                child: CustomPaint(
+                                  painter: _DashedBorderPainter(
+                                    color: colorScheme.outlineVariant,
+                                    borderRadius: 24,
                                   ),
-                                  child: const Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(Icons.add, size: 48),
-                                      SizedBox(height: 16),
-                                      Text('Connect Bank', style: TextStyle(fontSize: 18)),
-                                    ],
+                                  child: Container(
+                                    padding: const EdgeInsets.all(24),
+                                    decoration: BoxDecoration(
+                                      color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                                      borderRadius: BorderRadius.circular(24),
+                                    ),
+                                    child: const Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.add, size: 48),
+                                        SizedBox(height: 16),
+                                        Text('Connect Bank', style: TextStyle(fontSize: 18)),
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -503,5 +515,127 @@ class _HomeScreenState extends State<HomeScreen> {
     ),
   ),
 );
+  }
+}
+
+class _DashedBorderPainter extends CustomPainter {
+  final Color color;
+  final double strokeWidth;
+  final double dashWidth;
+  final double dashGap;
+  final double borderRadius;
+
+  _DashedBorderPainter({
+    required this.color,
+    this.strokeWidth = 1.5,
+    this.dashWidth = 6.0,
+    this.dashGap = 4.0,
+    this.borderRadius = 24.0,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = strokeWidth
+      ..style = PaintingStyle.stroke;
+
+    final R = borderRadius;
+    final W = size.width;
+    final H = size.height;
+
+    // Draw solid corner arcs for beautiful rounded corners
+    // Top-Left arc (from 180 to 270 degrees)
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset(R, R), radius: R - strokeWidth / 2),
+      pi,
+      pi / 2,
+      false,
+      paint,
+    );
+    // Top-Right arc (from 270 to 360 degrees)
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset(W - R, R), radius: R - strokeWidth / 2),
+      -pi / 2,
+      pi / 2,
+      false,
+      paint,
+    );
+    // Bottom-Right arc (from 0 to 90 degrees)
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset(W - R, H - R), radius: R - strokeWidth / 2),
+      0,
+      pi / 2,
+      false,
+      paint,
+    );
+    // Bottom-Left arc (from 90 to 180 degrees)
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset(R, H - R), radius: R - strokeWidth / 2),
+      pi / 2,
+      pi / 2,
+      false,
+      paint,
+    );
+
+    // Draw dashed straight lines
+    // Top side
+    _drawDashedLine(
+      canvas,
+      Offset(R, strokeWidth / 2),
+      Offset(W - R, strokeWidth / 2),
+      paint,
+    );
+    // Right side
+    _drawDashedLine(
+      canvas,
+      Offset(W - strokeWidth / 2, R),
+      Offset(W - strokeWidth / 2, H - R),
+      paint,
+    );
+    // Bottom side
+    _drawDashedLine(
+      canvas,
+      Offset(W - R, H - strokeWidth / 2),
+      Offset(R, H - strokeWidth / 2),
+      paint,
+    );
+    // Left side
+    _drawDashedLine(
+      canvas,
+      Offset(strokeWidth / 2, H - R),
+      Offset(strokeWidth / 2, R),
+      paint,
+    );
+  }
+
+  void _drawDashedLine(Canvas canvas, Offset p1, Offset p2, Paint paint) {
+    final dx = p2.dx - p1.dx;
+    final dy = p2.dy - p1.dy;
+    final len = sqrt(dx * dx + dy * dy);
+    if (len == 0) return;
+    
+    final ux = dx / len;
+    final uy = dy / len;
+    
+    double distance = 0.0;
+    while (distance < len) {
+      final currentDashWidth = (distance + dashWidth > len) ? len - distance : dashWidth;
+      canvas.drawLine(
+        p1 + Offset(ux * distance, uy * distance),
+        p1 + Offset(ux * (distance + currentDashWidth), uy * (distance + currentDashWidth)),
+        paint,
+      );
+      distance += dashWidth + dashGap;
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedBorderPainter oldDelegate) {
+    return oldDelegate.color != color ||
+        oldDelegate.strokeWidth != strokeWidth ||
+        oldDelegate.dashWidth != dashWidth ||
+        oldDelegate.dashGap != dashGap ||
+        oldDelegate.borderRadius != borderRadius;
   }
 }
