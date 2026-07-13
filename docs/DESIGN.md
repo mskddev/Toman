@@ -1,120 +1,56 @@
 # Flow Design System
 
-
 ## Design Philosophy
+* **Minimalist**: Focuses on high-contrast typography, large numbers, and clean layout space.
+* **Modern (Glassmorphism)**: Uses translucent glass overlays, blur filters (`BackdropFilter`), and micro-animations to create a premium feel.
+* **Trustworthy**: Communicates account status clearly, with native font scaling and high-contrast alert states.
 
-
-Minimal.
-
-Modern.
-
-Trustworthy.
-
-
-The feeling:
-
-"A premium finance app from the future."
-
-
-## Theme
-
-Light mode first (default), with a dark mode toggle option available in the User Profile settings.
-
-### Dark Theme (Default)
-- **Background**: Near black / deep dark blue.
-- **Cards**: Transparent glass surfaces with subtle borders.
-- **Accent**: Neon blue/purple gradients.
-
-### Light Theme
-- **Background**: Soft off-white / light slate gray.
-- **Cards**: Translucent white surfaces with subtle shadows.
-- **Accent**: Deep indigo / royal purple gradients.
-
-
-
-
-## UI Style
-
-
-Characteristics:
-
-- Glass cards
-- Rounded corners
-- Soft glow
-- Large numbers
-- Minimal text
-
-
-## Main Navigation
-
-
-Bottom navigation:
-
-
-Home
-
-Money
-
-Goals
-
-Profile
-
-
-
-## Main Dashboard
-
-
-Contains:
-
-
-Balance Card
-
-Large total amount
-
-
-Monthly Summary
-
-Income / Expense
-
-
-Charts
-
-Spending visualization
-
-
-Recent Activity
-
-
-
-## Animations
-
-
-Use subtle animations:
-
-- Card entrance
-- Number counting
-- Chart transitions
-
-
-Avoid:
-
-- excessive effects
-- distracting animations
-
+---
 
 ## Typography
 
+Flow imports and defaults to the custom **Peyda** (`PeydaFaNum`) font family across all Persian strings to ensure numerals are rendered in clean, proportional Persian glyphs.
 
-Large:
+* **Headline / Large Numbers**: Bold, high-contrast totals (34pt on Net Worth, 22pt on Bank Cards).
+* **Body / Descriptions**: Semibold and Medium weights (14pt to 16pt) with high-contrast neutral colors.
 
-Financial numbers
+---
 
+## Layout Grid & Components
 
-Small:
+### 1. Unified Dashboard
+Flow uses a single, focused dashboard screen ([HomeScreen](file:///Users/masoud/IdeaProjects/Flow/lib/features/home/home_screen.dart)). It does not use tab bars or multi-screen nav menus, keeping all critical details visible on launch.
 
-Descriptions and metadata
+### 2. Bank Card Carousel
+Connected cards render in a horizontal list:
+* **Dimensions**: Cards maintain a **5:3 width-to-height aspect ratio** (based on `75%` of the device screen width) for a wider, modern profile.
+* **Flat Design System**: Cards are styled flat with a clean outline border (`outlineVariant`) and semi-translucent fills, completely omitting shadows to keep a clean, premium dashboard environment.
+* **Dashed Connector Cards**: Connect/Add Account cards render a custom dashed rounded border using a canvas painter, indicating an interactive slot.
 
+---
 
-Priority:
+## Theme System (Light & Dark Mode)
 
-Readability over decoration.
+Adaptive coloring is handled dynamically through the device's default `Brightness` states:
+
+### Dark Theme Colors
+- **Background**: Near black (`surfaceContainerLow`).
+- **Cards**: Semi-translucent container surfaces.
+- **Divider Lines**: Soft outline accents (`outlineVariant` with `0.4` opacity).
+
+### Light Theme Colors
+- **Background**: Off-white / light slate gray.
+- **Cards**: Translucent white surfaces.
+
+---
+
+## Glassy Overlay Notifications
+
+Notifications stack vertically from the top of the screen inside a blur overlay column. Each Toast is themed according to its state type:
+
+| Type | Accent Color | Text Color | Glass Background | Status Icon |
+|---|---|---|---|---|
+| **Success** | `#4CAF50` (Green) | `#047857` (Dark Emerald) | Frosted Emerald-50 | `Icons.check_circle_outline` |
+| **Error** | `#E53935` (Red) | `#B91C1C` (Dark Crimson) | Frosted Red-50 | `Icons.error_outline` |
+| **Warning** | `#FF9800` (Orange) | `#B45309` (Dark Amber) | Frosted Amber-50 | `Icons.warning_amber_outlined` |
+| **Info** | `#0284C7` (Sky Blue) | `#0369A1` (Dark Blue) | Frosted Blue-50 | `Icons.info_outline` |
