@@ -141,30 +141,45 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
     // Determine colors and icons based on notification type
     Color statusColor;
     IconData statusIcon;
+    Color glassBgColor;
+    Color textColor;
+    
     switch (widget.type) {
       case NotificationType.success:
         statusColor = const Color(0xFF4CAF50); // Beautiful Green
         statusIcon = Icons.check_circle_outline;
+        glassBgColor = isDark
+            ? const Color(0xFF064E3B).withValues(alpha: 0.85) // Rich Dark Green
+            : const Color(0xFFECFDF5).withValues(alpha: 0.96); // Frosted Light Emerald-50
+        textColor = isDark ? Colors.white : const Color(0xFF047857); // Dark Green Text
         break;
       case NotificationType.error:
         statusColor = const Color(0xFFE53935); // Premium Red
         statusIcon = Icons.error_outline;
+        glassBgColor = isDark
+            ? const Color(0xFF7F1D1D).withValues(alpha: 0.85) // Rich Dark Red
+            : const Color(0xFFFEF2F2).withValues(alpha: 0.96); // Frosted Light Red-50
+        textColor = isDark ? Colors.white : const Color(0xFFB91C1C); // Dark Red Text
         break;
       case NotificationType.warning:
         statusColor = const Color(0xFFFF9800); // Amber/Orange
         statusIcon = Icons.warning_amber_outlined;
+        glassBgColor = isDark
+            ? const Color(0xFF78350F).withValues(alpha: 0.85) // Rich Dark Amber
+            : const Color(0xFFFFFBEB).withValues(alpha: 0.96); // Frosted Light Amber-50
+        textColor = isDark ? Colors.white : const Color(0xFFB45309); // Dark Orange Text
         break;
       case NotificationType.info:
         statusColor = Theme.of(context).colorScheme.primary;
         statusIcon = Icons.info_outline;
+        glassBgColor = isDark
+            ? const Color(0xFF0F172A).withValues(alpha: 0.94) // Slate-900
+            : const Color(0xFFF1F5F9).withValues(alpha: 0.96); // Slate-100
+        textColor = isDark ? Colors.white : const Color(0xFF1E293B); // Slate-800
         break;
     }
 
-    final glassBgColor = isDark
-        ? const Color(0xFF0F172A).withValues(alpha: 0.94) // Highly opaque Slate-900 (prevents cream blend)
-        : const Color(0xFFF1F5F9).withValues(alpha: 0.96); // Highly opaque Slate-100 (prevents cream blend)
-    final textColor = isDark ? Colors.white : const Color(0xFF1E293B); // Slate-800
-    final borderColor = statusColor.withValues(alpha: 0.25);
+    final borderColor = statusColor.withValues(alpha: 0.35);
 
     return Positioned(
       top: statusBarHeight + 12,
