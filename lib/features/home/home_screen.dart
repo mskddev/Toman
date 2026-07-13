@@ -39,6 +39,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _showConnectBankBottomSheet() {
     final colorScheme = Theme.of(context).colorScheme;
+    final isDark = colorScheme.brightness == Brightness.dark;
     final homeContext = context; // Capture parent context before the bottom sheet builder shadows it
     showModalBottomSheet(
       context: context,
@@ -124,7 +125,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 20),
                       decoration: BoxDecoration(
-                        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: colorScheme.outlineVariant.withValues(alpha: 0.3),
@@ -224,7 +225,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(vertical: 20),
                       decoration: BoxDecoration(
-                        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                        color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: colorScheme.outlineVariant.withValues(alpha: 0.3),
@@ -292,7 +293,7 @@ class _HomeScreenState extends State<HomeScreen> {
           : Brightness.light,
       ),
       child: Scaffold(
-        backgroundColor: colorScheme.surfaceContainerLow,
+        backgroundColor: isDark ? const Color(0xFF0F172A) : const Color(0xFFF8FAFC),
         body: Stack(
           children: [
             // Tab contents
@@ -382,6 +383,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildHomeTab(BuildContext context, ColorScheme colorScheme, NumberFormat formatter) {
+    final isDark = colorScheme.brightness == Brightness.dark;
     return SafeArea(
       child: RefreshIndicator(
         onRefresh: () async {
@@ -524,7 +526,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               height: cardHeight,
                               padding: const EdgeInsets.all(24),
                               decoration: BoxDecoration(
-                                color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                                color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
                                 borderRadius: BorderRadius.circular(24),
                               ),
                               child: const Column(
@@ -564,7 +566,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                   child: Container(
                                     padding: const EdgeInsets.all(24),
                                     decoration: BoxDecoration(
-                                      color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                                      color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
                                       borderRadius: BorderRadius.circular(24),
                                     ),
                                     child: const Column(
@@ -626,7 +628,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+                  color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.03),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: colorScheme.outlineVariant.withValues(alpha: 0.3),
@@ -684,7 +686,7 @@ class _HomeScreenState extends State<HomeScreen> {
               // Settings Group (Apple Style)
               Container(
                 decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+                  color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.02),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: colorScheme.outlineVariant.withValues(alpha: 0.3),
@@ -734,7 +736,7 @@ class _HomeScreenState extends State<HomeScreen> {
               
               Container(
                 decoration: BoxDecoration(
-                  color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.1),
+                  color: Colors.red.withValues(alpha: isDark ? 0.05 : 0.02),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                     color: Colors.red.withValues(alpha: 0.2),
@@ -852,6 +854,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildMoneyTab(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final formatter = NumberFormat.decimalPattern('fa');
+    final isDark = colorScheme.brightness == Brightness.dark;
 
     return SafeArea(
       child: Column(
@@ -934,7 +937,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
-                        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.2),
+                        color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: colorScheme.outlineVariant.withValues(alpha: 0.2),
