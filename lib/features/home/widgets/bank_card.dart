@@ -20,20 +20,21 @@ class BankCard extends StatelessWidget {
 
   void _showCardOptions(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final cardContext = context; // Capture outer context
     showModalBottomSheet(
       context: context,
-      builder: (context) => Container(
+      builder: (sheetContext) => Container(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(connection.displayName, style: Theme.of(context).textTheme.headlineSmall),
+            Text(connection.displayName, style: Theme.of(sheetContext).textTheme.headlineSmall),
             const SizedBox(height: 16),
             InkWell(
               onTap: () {
-                Navigator.pop(context);
+                Navigator.pop(sheetContext);
                 showGlassyToast(
-                  context,
+                  cardContext,
                   'فعالیت‌های اخیر به‌زودی اضافه می‌شود!',
                   type: NotificationType.info,
                 );
@@ -61,15 +62,15 @@ class BankCard extends StatelessWidget {
             const SizedBox(height: 8),
             InkWell(
               onTap: () async {
-                Navigator.pop(context);
-                final db = context.read<AppDatabase>();
+                Navigator.pop(sheetContext);
+                final db = cardContext.read<AppDatabase>();
                 await (db.delete(db.transactions)..where((t) => t.bankConnectionId.equals(connection.id))).go();
                 await (db.delete(db.smsMessages)..where((t) => t.bankConnectionId.equals(connection.id))).go();
                 await (db.delete(db.bankConnections)..where((t) => t.id.equals(connection.id))).go();
                 
-                if (context.mounted) {
+                if (cardContext.mounted) {
                   showGlassyToast(
-                    context,
+                    cardContext,
                     'کارت بانکی حذف شد',
                     type: NotificationType.success,
                   );
