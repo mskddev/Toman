@@ -12,7 +12,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(connect());
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -20,6 +20,9 @@ class AppDatabase extends _$AppDatabase {
           if (from < 2) {
             await m.createTable(bankConnections);
             await m.addColumn(transactions, transactions.bankConnectionId);
+          }
+          if (from < 3) {
+            await m.addColumn(smsMessages, smsMessages.smsId);
           }
         },
       );

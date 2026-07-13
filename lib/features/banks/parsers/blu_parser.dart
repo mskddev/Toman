@@ -15,14 +15,14 @@ class BluParser implements BankParser {
   @override
   ParsedTransaction? parse(String body) {
     try {
-      final isDeposit = body.contains('واریز پول') || body.contains('به حساب شما نشست');
-      final isWithdrawal = body.contains('برداشت پول') || body.contains('از حساب شما پرید');
+      final cleanBody = _convertPersianNumbers(body);
+      
+      final isDeposit = cleanBody.contains('واریز پول') || cleanBody.contains('به حساب شما نشست');
+      final isWithdrawal = cleanBody.contains('برداشت پول') || cleanBody.contains('از حساب شما پرید');
 
       if (!isDeposit && !isWithdrawal) return null;
 
-      final cleanBody = _convertPersianNumbers(body);
-      
-      // Amount regex
+      // Amount regex - make it more flexible with spaces
       final amountRegex = RegExp(r'(\d[\d,]*)\s*ریال');
       final amountMatch = amountRegex.firstMatch(cleanBody);
       if (amountMatch == null) return null;
@@ -37,19 +37,15 @@ class BluParser implements BankParser {
       if (balanceMatch != null) {
         balanceAfter = int.parse(balanceMatch.group(1)!.replaceAll(',', ''));
       }
-
-      // We can't parse date/time easily from just the body without more context 
-      // of the SMS structure or received date, but the requirement 
-      // mentions extracting them. Assuming they are at the end.
-      // For now, let's return with current time if not found.
       
       return ParsedTransaction(
         amount: amount,
         type: isDeposit ? TransactionType.income : TransactionType.expense,
         balanceAfter: balanceAfter,
-        occurredAt: DateTime.now(), // Placeholder
+        occurredAt: DateTime.now(),
       );
     } catch (e) {
+      debugPrint('Parser error: $e');
       return null;
     }
   }

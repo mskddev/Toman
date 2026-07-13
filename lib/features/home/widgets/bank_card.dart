@@ -1,8 +1,10 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
 import '../../../database/app_database.dart';
 import '../../../database/repositories/transaction_repository.dart';
+import '../../banks/services/sms_sync_service.dart';
 
 class BankCard extends StatelessWidget {
   final BankConnection connection;
@@ -33,34 +35,63 @@ class BankCard extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: colorScheme.surface.withOpacity(0.3),
-              border: Border.all(color: colorScheme.surface.withOpacity(0.2)),
+              color: colorScheme.surface.withValues(alpha: 0.3),
+              border: Border.all(color: colorScheme.surface.withValues(alpha: 0.2)),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Stack(
               children: [
-                Text(
-                  connection.displayName,
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: colorScheme.onSurface,
-                  ),
-                ),
-                const Spacer(),
-                StreamBuilder<int?>(
-                  stream: transactionRepository.watchBalanceByConnectionId(connection.id),
-                  builder: (context, snapshot) {
-                    final balance = snapshot.data ?? 0;
-                    return Text(
-                      '${formatter.format(balance)} تومان',
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      connection.displayName,
                       style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
                         color: colorScheme.onSurface,
                       ),
-                    );
-                  },
+                    ),
+                    const Spacer(),
+                    StreamBuilder<int?>(
+                      stream: transactionRepository.watchBalanceByConnectionId(connection.id),
+                      builder: (context, snapshot) {
+                        final balance = snapshot.data ?? 0;
+                        return Text(
+                          '${formatter.format(balance)} تومان',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w600,
+                            color: colorScheme.onSurface,
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+                ),
+                Positioned(
+                  top: -12,
+                  right: -12,
+                  child: IconButton(
+                    icon: const Icon(Icons.refresh),
+                    onPressed: () async {
+                      // Trigger sync
+                      final syncService = SmsSyncService(Provider.of<AppDatabase>(context, listen: false));
+                      try {
+                        final newCount = await syncService.syncMessages();
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Sync complete: $newCount new transactions added.')),
+                          );
+                        }
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Sync failed: $e')),
+                          );
+                        }
+                      }
+                    },
+                  ),
                 ),
               ],
             ),

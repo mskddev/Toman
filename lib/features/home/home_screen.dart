@@ -47,12 +47,20 @@ class _HomeScreenState extends State<HomeScreen> {
               title: const Text('Blu Bank'),
               onTap: () async {
                 Navigator.pop(context);
-                final db = context.read<AppDatabase>();
-                await db.into(db.bankConnections).insert(BankConnectionsCompanion.insert(
-                  bankType: 'blu',
-                  displayName: 'Blu',
-                ));
-                await _smsSyncService.syncMessages();
+                try {
+                  final newCount = await _smsSyncService.syncMessages();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Sync complete: $newCount new transactions added.')),
+                    );
+                  }
+                } catch (e) {
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Sync failed: $e')),
+                    );
+                  }
+                }
               },
             ),
           ],
@@ -81,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
         backgroundColor: colorScheme.surfaceContainerLow,
         body: SafeArea(
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.start, // Top
             children: [
               Padding(
                 padding: const EdgeInsets.all(24),
@@ -159,49 +167,65 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
+              // Bank Cards List Area
               SizedBox(
                 height: (MediaQuery.of(context).size.width * 0.75 / 4) * 3,
                 child: StreamBuilder<List<BankConnection>>(
                   stream: _connectionsStream,
                   builder: (context, snapshot) {
                     final connections = snapshot.data ?? [];
+                    
+                    if (connections.isEmpty) {
+                      // Ghost card at start
+                      final cardWidth = MediaQuery.of(context).size.width * 0.75;
+                      final cardHeight = (cardWidth / 4) * 3;
+
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 24),
+                        child: InkWell(
+                          onTap: _showConnectBankBottomSheet,
+                          child: Container(
+                            width: cardWidth,
+                            height: cardHeight,
+                            padding: const EdgeInsets.all(24),
+                            decoration: BoxDecoration(
+                              color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                              border: Border.all(color: colorScheme.outlineVariant, style: BorderStyle.solid),
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            child: const Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.add, size: 48),
+                                SizedBox(height: 16),
+                                Text('Connect Bank', style: TextStyle(fontSize: 18)),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    }
+                    
                     return ListView.builder(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 24),
-                      itemCount: connections.length + 1,
+                      itemCount: connections.length,
                       itemBuilder: (context, index) {
-                        if (index < connections.length) {
-                          return BankCard(
-                            connection: connections[index],
-                            transactionRepository: _transactionRepository!,
-                          );
-                        } else {
-                          final cardWidth = MediaQuery.of(context).size.width * 0.75;
-                          final cardHeight = (cardWidth / 4) * 3;
-
-                          return InkWell(
-                            onTap: _showConnectBankBottomSheet,
-                            child: Container(
-                              width: cardWidth,
-                              height: cardHeight,
-                              margin: const EdgeInsets.only(right: 16),
-                              padding: const EdgeInsets.all(24),
-                              decoration: BoxDecoration(
-                                color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                                border: Border.all(color: colorScheme.outlineVariant, style: BorderStyle.solid),
-                                borderRadius: BorderRadius.circular(24),
-                              ),
-                              child: const Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.add, size: 48),
-                                  SizedBox(height: 16),
-                                  Text('Connect Bank', style: TextStyle(fontSize: 18)),
-                                ],
-                              ),
-                            ),
-                          );
-                        }
+                        return BankCard(
+                          connection: connections[index],
+                          transactionRepository: _transactionRepository!,
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
                       },
                     );
                   },
