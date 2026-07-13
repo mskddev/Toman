@@ -95,9 +95,9 @@ class SmsSyncService {
     }
     final String resultMessage;
     if (newTransactions == 0) {
-      resultMessage = 'همگام‌سازی کامل شد';
+      resultMessage = 'همگام‌سازی انجام شد';
     } else {
-      resultMessage = 'همگام‌سازی کامل شد\n$newTransactions تراکنش جدید اضافه شد';
+      resultMessage = 'همگام‌سازی انجام شد\n$newTransactions تراکنش جدید اضافه شد';
     }
     debugPrint(resultMessage);
     return resultMessage;

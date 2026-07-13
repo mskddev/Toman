@@ -89,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   final resultMessage = await _smsSyncService.syncMessages();
                   if (homeContext.mounted) {
-                    final isSuccess = resultMessage.startsWith('همگام‌سازی کامل شد');
+                    final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
                     showGlassyToast(
                       homeContext,
                       resultMessage,
@@ -170,7 +170,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   final resultMessage = await _smsSyncService.syncMessages();
                   if (homeContext.mounted) {
-                    final isSuccess = resultMessage.startsWith('همگام‌سازی کامل شد');
+                    final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
                     showGlassyToast(
                       homeContext,
                       resultMessage,
@@ -237,7 +237,7 @@ class _HomeScreenState extends State<HomeScreen> {
               try {
                 final resultMessage = await _smsSyncService.syncMessages();
                 if (context.mounted) {
-                  final isSuccess = resultMessage.startsWith('همگام‌سازی کامل شد');
+                  final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
                   showGlassyToast(
                     context,
                     resultMessage,
