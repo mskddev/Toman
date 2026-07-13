@@ -46,7 +46,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Connect Bank', style: Theme.of(sheetContext).textTheme.headlineSmall),
+            Text('اتصال حساب جدید', style: Theme.of(sheetContext).textTheme.headlineSmall?.copyWith(fontFamily: 'PeydaFaNum')),
             const SizedBox(height: 16),
             InkWell(
               onTap: () async {
@@ -72,7 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   await connectionRepo.createConnection(
                     BankConnectionsCompanion.insert(
                       bankType: 'blu',
-                      displayName: 'Blu Bank',
+                      displayName: 'بلوبانک',
                       syncEnabled: const Value(true),
                     ),
                   );
@@ -91,7 +91,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     await db.into(db.accounts).insert(
                       AccountsCompanion.insert(
                         id: const Value(1),
-                        name: 'Default Account',
+                        name: 'حساب پیش‌فرض',
                         type: 'bank',
                       ),
                     );
@@ -125,8 +125,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     Icon(Icons.account_balance, color: colorScheme.primary),
                     const SizedBox(width: 12),
                     Text(
-                      'Blu Bank',
+                      'بلوبانک',
                       style: TextStyle(
+                        fontFamily: 'PeydaFaNum',
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
@@ -161,7 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   await connectionRepo.createConnection(
                     BankConnectionsCompanion.insert(
                       bankType: 'saderat',
-                      displayName: 'Saderat Bank',
+                      displayName: 'بانک صادرات',
                       syncEnabled: const Value(true),
                     ),
                   );
@@ -180,7 +181,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     await db.into(db.accounts).insert(
                       AccountsCompanion.insert(
                         id: const Value(1),
-                        name: 'Default Account',
+                        name: 'حساب پیش‌فرض',
                         type: 'bank',
                       ),
                     );
@@ -214,8 +215,9 @@ class _HomeScreenState extends State<HomeScreen> {
                     Icon(Icons.account_balance, color: colorScheme.primary),
                     const SizedBox(width: 12),
                     Text(
-                      'Saderat Bank',
+                      'بانک صادرات',
                       style: TextStyle(
+                        fontFamily: 'PeydaFaNum',
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
@@ -286,21 +288,21 @@ class _HomeScreenState extends State<HomeScreen> {
                       padding: const EdgeInsets.only(right: 16.0, top: 16.0),
                       child: IconButton(
                         icon: const Icon(Icons.delete_forever, color: Colors.red),
-                        tooltip: 'Reset Database (Wipe all data)',
+                        tooltip: 'بازنشانی پایگاه داده (پاک کردن تمام داده‌ها)',
                         onPressed: () async {
                           final confirm = await showDialog<bool>(
                             context: context,
                             builder: (context) => AlertDialog(
-                              title: const Text('Reset Database?'),
-                              content: const Text('This will delete all accounts, transactions, and SMS history. Are you sure?'),
+                              title: const Text('بازنشانی پایگاه داده؟', style: TextStyle(fontFamily: 'PeydaFaNum')),
+                              content: const Text('با این کار تمامی حساب‌ها، تراکنش‌ها و تاریخچه پیامک‌ها حذف خواهد شد. آیا مطمئن هستید؟', style: TextStyle(fontFamily: 'PeydaFaNum')),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(context, false),
-                                  child: const Text('Cancel'),
+                                  child: const Text('لغو', style: TextStyle(fontFamily: 'PeydaFaNum')),
                                 ),
                                 TextButton(
                                   onPressed: () => Navigator.pop(context, true),
-                                  child: const Text('Reset', style: TextStyle(color: Colors.red)),
+                                  child: const Text('بازنشانی', style: TextStyle(color: Colors.red, fontFamily: 'PeydaFaNum')),
                                 ),
                               ],
                             ),
@@ -449,7 +451,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 children: [
                                   Icon(Icons.add, size: 48),
                                   SizedBox(height: 16),
-                                  Text('Connect Bank', style: TextStyle(fontSize: 18)),
+                                  Text('اتصال حساب', style: TextStyle(fontSize: 18, fontFamily: 'PeydaFaNum')),
                                 ],
                               ),
                             ),
@@ -489,7 +491,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       children: [
                                         Icon(Icons.add, size: 48),
                                         SizedBox(height: 16),
-                                        Text('Connect Bank', style: TextStyle(fontSize: 18)),
+                                        Text('اتصال حساب', style: TextStyle(fontSize: 18, fontFamily: 'PeydaFaNum')),
                                       ],
                                     ),
                                   ),

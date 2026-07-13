@@ -22,8 +22,8 @@ void main() {
     // Verify that the title "موجودی" (Balance in Persian) is rendered on the HomeScreen
     expect(find.text('موجودی'), findsOneWidget);
 
-    // Verify that the default state has no active bank connections (displays ghost "Connect Bank" card)
-    expect(find.text('Connect Bank'), findsOneWidget);
+    // Verify that the default state has no active bank connections (displays ghost "اتصال حساب" card)
+    expect(find.text('اتصال حساب'), findsOneWidget);
 
     await db.close();
   });

@@ -49,8 +49,9 @@ class BankCard extends StatelessWidget {
                     Icon(Icons.history, color: colorScheme.primary),
                     const SizedBox(width: 12),
                     Text(
-                      'Recent Activity',
+                      'فعالیت‌های اخیر',
                       style: TextStyle(
+                        fontFamily: 'PeydaFaNum',
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: colorScheme.onSurface,
@@ -98,8 +99,9 @@ class BankCard extends StatelessWidget {
                     const Icon(Icons.delete, color: Colors.red),
                     const SizedBox(width: 12),
                     const Text(
-                      'Remove Card',
+                      'حذف کارت',
                       style: TextStyle(
+                        fontFamily: 'PeydaFaNum',
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         color: Colors.red,
