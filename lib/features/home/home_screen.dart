@@ -295,36 +295,38 @@ class _HomeScreenState extends State<HomeScreen> {
                       builder: (context, snapshot) {
                         final balance = snapshot.data ?? 0;
                         
-                        return InkWell(
-                          onTap: () {
-                            setState(() {
-                              _isBalanceVisible = !_isBalanceVisible;
-                            });
-                          },
-                          borderRadius: BorderRadius.circular(12),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  'assets/icons/toman_logo_black.png',
-                                  height: 36,
-                                ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  _isBalanceVisible
-                                      ? formatter.format(balance)
-                                      : '*****',
-                                  style: TextStyle(
-                                    fontFamily: 'PeydaFaNum',
-                                    fontSize: 34,
-                                    fontWeight: FontWeight.bold,
-                                    color: colorScheme.onSurface,
+                        return Center(
+                          child: InkWell(
+                            onTap: () {
+                              setState(() {
+                                _isBalanceVisible = !_isBalanceVisible;
+                              });
+                            },
+                            borderRadius: BorderRadius.circular(12),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Image.asset(
+                                    'assets/icons/toman_logo_black.png',
+                                    height: 36,
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    _isBalanceVisible
+                                        ? formatter.format(balance)
+                                        : '*****',
+                                    style: TextStyle(
+                                      fontFamily: 'PeydaFaNum',
+                                      fontSize: 34,
+                                      fontWeight: FontWeight.bold,
+                                      color: colorScheme.onSurface,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         );
