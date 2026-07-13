@@ -11,6 +11,7 @@ import 'package:flow/features/banks/services/bank_connection_repository.dart';
 import 'package:flow/features/banks/services/sms_sync_service.dart';
 import 'package:flow/features/home/widgets/bank_card.dart';
 import 'package:flow/core/utils/snackbar_utils.dart';
+import 'package:flow/main.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -700,7 +701,12 @@ class _HomeScreenState extends State<HomeScreen> {
                       icon: Icons.dark_mode_outlined,
                       title: 'پوسته برنامه',
                       subtitle: isDark ? 'حالت تاریک' : 'حالت روشن',
-                      trailing: Icon(Icons.chevron_left, color: colorScheme.onSurfaceVariant),
+                      trailing: Switch(
+                        value: isDark,
+                        onChanged: (val) {
+                          context.read<ThemeProvider>().toggleTheme();
+                        },
+                      ),
                     ),
                     Divider(height: 1, color: colorScheme.outlineVariant.withValues(alpha: 0.3)),
                     // Privacy settings
@@ -709,10 +715,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       title: 'حریم خصوصی موجودی',
                       subtitle: 'مخفی‌سازی مقادیر با ضربه زدن',
                       trailing: Switch(
-                        value: _isBalanceVisible,
+                        value: !_isBalanceVisible,
                         onChanged: (val) {
                           setState(() {
-                            _isBalanceVisible = val;
+                            _isBalanceVisible = !val;
                           });
                         },
                       ),

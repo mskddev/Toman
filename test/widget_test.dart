@@ -4,15 +4,23 @@ import 'package:drift/native.dart';
 import 'package:provider/provider.dart';
 import 'package:flow/database/app_database.dart';
 import 'package:flow/features/home/home_screen.dart';
+import 'package:flow/main.dart';
 
 void main() {
   testWidgets('App main screen pumps successfully with in-memory database', (WidgetTester tester) async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
 
     await tester.pumpWidget(
-      Provider<AppDatabase>(
-        create: (_) => db,
-        dispose: (_, db) => db.close(),
+      MultiProvider(
+        providers: [
+          Provider<AppDatabase>(
+            create: (_) => db,
+            dispose: (_, db) => db.close(),
+          ),
+          ChangeNotifierProvider<ThemeProvider>(
+            create: (_) => ThemeProvider(),
+          ),
+        ],
         child: const MaterialApp(
           home: HomeScreen(),
         ),
