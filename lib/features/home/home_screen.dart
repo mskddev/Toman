@@ -302,6 +302,30 @@ class _HomeScreenState extends State<HomeScreen> {
               child: tabContent,
             ),
             
+            // Bottom vignette gradient fade (Apple style)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 110,
+              child: IgnorePointer(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        (isDark ? const Color(0xFF121212) : const Color(0xFFF8FAFC)).withValues(alpha: 0.0),
+                        (isDark ? const Color(0xFF121212) : const Color(0xFFF8FAFC)).withValues(alpha: 0.7),
+                        isDark ? const Color(0xFF121212) : const Color(0xFFF8FAFC),
+                      ],
+                      stops: const [0.0, 0.5, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            
             // Apple-style Glassy Floating Navigation Bar
             Positioned(
               left: 24,
