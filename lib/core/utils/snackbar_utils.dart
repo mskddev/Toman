@@ -6,7 +6,10 @@ enum NotificationType { success, error, warning, info }
 OverlayEntry? _currentOverlayEntry;
 _GlassyNotificationWidgetState? _currentState;
 
-void showGlassySnackBar(
+/// Displays a premium top-floating animated glassy toast notification.
+/// This uses the Flutter [Overlay] system to achieve custom positioning
+/// and animations (equivalent to a custom toast notification).
+void showGlassyToast(
   BuildContext context,
   String message, {
   NotificationType type = NotificationType.info,
@@ -207,6 +210,7 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
                           child: Text(
                             widget.message,
                             textAlign: TextAlign.center,
+                            textDirection: TextDirection.rtl, // Correct RTL layout for Persian punctuation
                             style: TextStyle(
                               fontFamily: 'PeydaFaNum',
                               fontSize: 14,

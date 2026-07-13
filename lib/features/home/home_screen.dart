@@ -57,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   
                   if (existing.isNotEmpty) {
                     if (context.mounted) {
-                      showGlassySnackBar(
+                      showGlassyToast(
                         context,
                         'بلوبانک از قبل متصل شده است!',
                         type: NotificationType.warning,
@@ -89,7 +89,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   final resultMessage = await _smsSyncService.syncMessages();
                   if (context.mounted) {
                     final isSuccess = resultMessage.startsWith('همگام‌سازی کامل شد');
-                    showGlassySnackBar(
+                    showGlassyToast(
                       context,
                       resultMessage,
                       type: isSuccess ? NotificationType.success : NotificationType.warning,
@@ -97,7 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   }
                 } catch (e) {
                   if (context.mounted) {
-                    showGlassySnackBar(
+                    showGlassyToast(
                       context,
                       'همگام‌سازی ناموفق بود: $e',
                       type: NotificationType.error,
@@ -138,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   
                   if (existing.isNotEmpty) {
                     if (context.mounted) {
-                      showGlassySnackBar(
+                      showGlassyToast(
                         context,
                         'بانک صادرات از قبل متصل شده است!',
                         type: NotificationType.warning,
@@ -170,7 +170,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   final resultMessage = await _smsSyncService.syncMessages();
                   if (context.mounted) {
                     final isSuccess = resultMessage.startsWith('همگام‌سازی کامل شد');
-                    showGlassySnackBar(
+                    showGlassyToast(
                       context,
                       resultMessage,
                       type: isSuccess ? NotificationType.success : NotificationType.warning,
@@ -178,7 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   }
                 } catch (e) {
                   if (context.mounted) {
-                    showGlassySnackBar(
+                    showGlassyToast(
                       context,
                       'همگام‌سازی ناموفق بود: $e',
                       type: NotificationType.error,
@@ -237,7 +237,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 final resultMessage = await _smsSyncService.syncMessages();
                 if (context.mounted) {
                   final isSuccess = resultMessage.startsWith('همگام‌سازی کامل شد');
-                  showGlassySnackBar(
+                  showGlassyToast(
                     context,
                     resultMessage,
                     type: isSuccess ? NotificationType.success : NotificationType.warning,
@@ -245,7 +245,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 }
               } catch (e) {
                 if (context.mounted) {
-                  showGlassySnackBar(
+                  showGlassyToast(
                     context,
                     'همگام‌سازی ناموفق بود: $e',
                     type: NotificationType.error,
@@ -295,7 +295,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             await db.delete(db.accounts).go();
                             
                             if (context.mounted) {
-                              showGlassySnackBar(
+                              showGlassyToast(
                                 context,
                                 'پایگاه داده با موفقیت بازنشانی شد',
                                 type: NotificationType.success,

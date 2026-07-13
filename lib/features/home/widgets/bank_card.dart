@@ -32,7 +32,7 @@ class BankCard extends StatelessWidget {
             InkWell(
               onTap: () {
                 Navigator.pop(context);
-                showGlassySnackBar(
+                showGlassyToast(
                   context,
                   'فعالیت‌های اخیر به‌زودی اضافه می‌شود!',
                   type: NotificationType.info,
@@ -68,7 +68,7 @@ class BankCard extends StatelessWidget {
                 await (db.delete(db.bankConnections)..where((t) => t.id.equals(connection.id))).go();
                 
                 if (context.mounted) {
-                  showGlassySnackBar(
+                  showGlassyToast(
                     context,
                     'کارت بانکی حذف شد',
                     type: NotificationType.success,
