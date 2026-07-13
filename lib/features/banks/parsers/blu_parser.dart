@@ -43,6 +43,10 @@ class BluParser implements BankParser {
       }
       
       int amount = int.parse(amountMatch.group(1)!.replaceAll(',', ''));
+      String amountCurrency = amountMatch.group(2)!;
+      if (amountCurrency == 'ریال') {
+        amount = amount ~/ 10;
+      }
       if (isWithdrawal) amount = -amount;
 
       // Balance regex
@@ -51,6 +55,10 @@ class BluParser implements BankParser {
       int? balanceAfter;
       if (balanceMatch != null) {
         balanceAfter = int.parse(balanceMatch.group(1)!.replaceAll(',', ''));
+        String balCurrency = balanceMatch.group(2)!;
+        if (balCurrency == 'ریال') {
+          balanceAfter = balanceAfter ~/ 10;
+        }
       }
       
       return ParsedTransaction(
