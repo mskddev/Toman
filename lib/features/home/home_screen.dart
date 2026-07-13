@@ -282,6 +282,7 @@ class _HomeScreenState extends State<HomeScreen> {
               Stack(
                 children: [
 
+                  /*
                   Align(
                     alignment: Alignment.topRight,
                     child: Padding(
@@ -329,6 +330,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
+                  */
                   Padding(
                     padding: const EdgeInsets.all(24),
                     child: Column(
