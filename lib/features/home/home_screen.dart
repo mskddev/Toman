@@ -75,6 +75,14 @@ class _HomeScreenState extends State<HomeScreen> {
                     ),
                   );
                   
+                  if (homeContext.mounted) {
+                    showGlassyToast(
+                      homeContext,
+                      'حساب بلوبانک با موفقیت متصل شد',
+                      type: NotificationType.success,
+                    );
+                  }
+                  
                   // Ensure account 1 exists
                   final accountExists = await (db.select(db.accounts)..where((t) => t.id.equals(1))).getSingleOrNull();
                   if (accountExists == null) {
@@ -155,6 +163,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       syncEnabled: const Value(true),
                     ),
                   );
+                  
+                  if (homeContext.mounted) {
+                    showGlassyToast(
+                      homeContext,
+                      'حساب بانک صادرات با موفقیت متصل شد',
+                      type: NotificationType.success,
+                    );
+                  }
                   
                   // Ensure account 1 exists
                   final accountExists = await (db.select(db.accounts)..where((t) => t.id.equals(1))).getSingleOrNull();

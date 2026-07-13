@@ -217,12 +217,12 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
         textColor = isDark ? Colors.white : const Color(0xFFB45309); // Dark Amber Text
         break;
       case NotificationType.info:
-        statusColor = Theme.of(context).colorScheme.primary;
+        statusColor = const Color(0xFF0284C7); // Clean Blue
         statusIcon = Icons.info_outline;
         glassBgColor = isDark
-            ? const Color(0xFF0F172A).withValues(alpha: 0.94) // Slate-900
-            : const Color(0xFFF1F5F9).withValues(alpha: 0.96); // Slate-100
-        textColor = isDark ? Colors.white : const Color(0xFF1E293B); // Slate-800
+            ? const Color(0xFF082F49).withValues(alpha: 0.94) // Deep Dark Blue-950
+            : const Color(0xFFF0F9FF).withValues(alpha: 0.96); // Frosted Light Blue-50
+        textColor = isDark ? Colors.white : const Color(0xFF0369A1); // Dark Blue Text
         break;
     }
 
