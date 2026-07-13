@@ -71,31 +71,6 @@ class BankCard extends StatelessWidget {
                 ),
               ],
             ),
-            Positioned(
-              top: -12,
-              right: -12,
-              child: IconButton(
-                icon: const Icon(Icons.refresh),
-                onPressed: () async {
-                  // Trigger sync
-                  final syncService = SmsSyncService(Provider.of<AppDatabase>(context, listen: false));
-                  try {
-                    final resultMessage = await syncService.syncMessages();
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(resultMessage)),
-                      );
-                    }
-                  } catch (e) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Sync failed: $e')),
-                      );
-                    }
-                  }
-                },
-              ),
-            ),
           ],
         ),
       ),
