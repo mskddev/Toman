@@ -140,6 +140,16 @@ class _HomeScreenState extends State<HomeScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
+                              'تومان',
+                              style: TextStyle(
+                                fontFamily: 'PeydaFaNum',
+                                fontSize: 24,
+                                fontWeight: FontWeight.w500,
+                                color: colorScheme.onSurface,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Text(
                               _isBalanceVisible
                                   ? formatter.format(balance)
                                   : '*****',
@@ -147,16 +157,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                 fontFamily: 'PeydaFaNum',
                                 fontSize: 34,
                                 fontWeight: FontWeight.bold,
-                                color: colorScheme.onSurface,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              'تومان',
-                              style: TextStyle(
-                                fontFamily: 'PeydaFaNum',
-                                fontSize: 24,
-                                fontWeight: FontWeight.w500,
                                 color: colorScheme.onSurface,
                               ),
                             ),
@@ -215,17 +215,6 @@ class _HomeScreenState extends State<HomeScreen> {
                           connection: connections[index],
                           transactionRepository: _transactionRepository!,
                         );
-                      },
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
                       },
                     );
                   },

@@ -57,7 +57,7 @@ class BankCard extends StatelessWidget {
                       builder: (context, snapshot) {
                         final balance = snapshot.data ?? 0;
                         return Text(
-                          '${formatter.format(balance)} تومان',
+                          'تومان ${formatter.format(balance)}',
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.w600,
