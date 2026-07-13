@@ -21,10 +21,12 @@ void showGlassyToast(
     _currentState?.dismissImmediately();
   }
 
+  final stableKey = UniqueKey(); // Create stable key outside the builder callback
+
   late OverlayEntry overlayEntry;
   overlayEntry = OverlayEntry(
     builder: (context) => _GlassyNotificationWidget(
-      key: UniqueKey(),
+      key: stableKey,
       message: message,
       type: type,
       onDismissed: () {
@@ -159,8 +161,8 @@ class _GlassyNotificationWidgetState extends State<_GlassyNotificationWidget>
     }
 
     final glassBgColor = isDark
-        ? const Color(0xFF0F172A).withValues(alpha: 0.7) // Frosted Slate-900 (prevents cream blend)
-        : const Color(0xFFF8FAFC).withValues(alpha: 0.88); // Frosted Slate-50 (prevents cream blend)
+        ? const Color(0xFF0F172A).withValues(alpha: 0.94) // Highly opaque Slate-900 (prevents cream blend)
+        : const Color(0xFFF1F5F9).withValues(alpha: 0.96); // Highly opaque Slate-100 (prevents cream blend)
     final textColor = isDark ? Colors.white : const Color(0xFF1E293B); // Slate-800
     final borderColor = statusColor.withValues(alpha: 0.25);
 
