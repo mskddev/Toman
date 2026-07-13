@@ -57,9 +57,26 @@ class SmsSyncService {
       }
 
       // It is a bank message. Now check if we already processed it.
-      final alreadyProcessed = await (_db.select(_db.smsMessages)
+      var alreadyProcessed = await (_db.select(_db.smsMessages)
             ..where((t) => t.smsId.equals(message.id.toString())))
           .get();
+          
+      if (alreadyProcessed.isEmpty && message.body != null) {
+        // Fallback: Check if we already have a message from the same sender with the exact same body and date (within 2 seconds)
+        final msgDate = message.date ?? DateTime.now();
+        final startRange = msgDate.subtract(const Duration(seconds: 2));
+        final endRange = msgDate.add(const Duration(seconds: 2));
+        
+        alreadyProcessed = await (_db.select(_db.smsMessages)
+              ..where((t) => 
+                t.sender.equals(message.sender ?? '') & 
+                t.body.equals(message.body!) &
+                t.receivedAt.isBiggerOrEqualValue(startRange) &
+                t.receivedAt.isSmallerOrEqualValue(endRange)
+              ))
+            .get();
+      }
+
       if (alreadyProcessed.isNotEmpty) {
         skippedMessages++;
         continue;

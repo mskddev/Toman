@@ -10,7 +10,8 @@ class TransactionRepository {
   Stream<int?> watchTotalBalance() {
     return (_db.select(_db.transactions)
           ..orderBy([
-            (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc)
+            (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
+            (t) => OrderingTerm(expression: t.id, mode: OrderingMode.desc)
           ]))
         .watch()
         .map((transactions) {
@@ -44,7 +45,8 @@ class TransactionRepository {
     return (_db.select(_db.transactions)
           ..where((t) => t.bankConnectionId.equals(connectionId))
           ..orderBy([
-            (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc)
+            (t) => OrderingTerm(expression: t.createdAt, mode: OrderingMode.desc),
+            (t) => OrderingTerm(expression: t.id, mode: OrderingMode.desc)
           ]))
         .watch()
         .map((transactions) {

@@ -459,26 +459,29 @@ class _HomeScreenState extends State<HomeScreen> {
                       itemCount: connections.length + 1,
                       itemBuilder: (context, index) {
                         if (index == connections.length) {
-                          return SizedBox(
-                            width: cardWidth,
-                            height: cardHeight,
-                            child: InkWell(
-                              onTap: _showConnectBankBottomSheet,
-                              borderRadius: BorderRadius.circular(24),
-                              child: Container(
-                                padding: const EdgeInsets.all(24),
-                                decoration: BoxDecoration(
-                                  color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-                                  border: Border.all(color: colorScheme.outlineVariant, style: BorderStyle.solid),
-                                  borderRadius: BorderRadius.circular(24),
-                                ),
-                                child: const Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Icon(Icons.add, size: 48),
-                                    SizedBox(height: 16),
-                                    Text('Connect Bank', style: TextStyle(fontSize: 18)),
-                                  ],
+                          return Padding(
+                            padding: const EdgeInsets.only(left: 16),
+                            child: SizedBox(
+                              width: cardWidth,
+                              height: cardHeight,
+                              child: InkWell(
+                                onTap: _showConnectBankBottomSheet,
+                                borderRadius: BorderRadius.circular(24),
+                                child: Container(
+                                  padding: const EdgeInsets.all(24),
+                                  decoration: BoxDecoration(
+                                    color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+                                    border: Border.all(color: colorScheme.outlineVariant, style: BorderStyle.solid),
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                  child: const Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Icon(Icons.add, size: 48),
+                                      SizedBox(height: 16),
+                                      Text('Connect Bank', style: TextStyle(fontSize: 18)),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
