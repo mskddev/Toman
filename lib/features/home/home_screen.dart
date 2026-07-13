@@ -647,7 +647,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       child: FaIcon(
                         FontAwesomeIcons.solidUser,
                         size: 36,
-                        color: colorScheme.primary,
+                        color: const Color(0xFF51A2FF),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -672,7 +672,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   fontFamily: 'PeydaFaNum',
                   fontSize: 15,
                   fontWeight: FontWeight.bold,
-                  color: colorScheme.primary,
+                  color: const Color(0xFF51A2FF),
                 ),
               ),
               const SizedBox(height: 12),
@@ -840,9 +840,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     required ColorScheme colorScheme,
     required bool isDark,
   }) {
-    final activeBg = colorScheme.primary.withValues(alpha: 0.15);
+    final activeBg = const Color(0xFF51A2FF).withValues(alpha: 0.15);
     final inactiveBg = isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02);
-    final activeBorder = colorScheme.primary;
+    final activeBorder = const Color(0xFF51A2FF);
     final inactiveBorder = colorScheme.outlineVariant.withValues(alpha: 0.3);
 
     return InkWell(
@@ -865,7 +865,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           children: [
             FaIcon(
               icon,
-              color: isOn ? colorScheme.primary : colorScheme.onSurfaceVariant,
+              color: isOn ? const Color(0xFF51A2FF) : colorScheme.onSurfaceVariant,
               size: 24,
             ),
             const SizedBox(height: 16),
