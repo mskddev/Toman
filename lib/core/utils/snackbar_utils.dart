@@ -287,68 +287,74 @@ class _ToastItemState extends State<_ToastItem> with SingleTickerProviderStateMi
 
     final borderColor = statusColor.withValues(alpha: 0.35);
 
-    return Dismissible(
-      key: _horizontalDismissKey,
-      direction: DismissDirection.horizontal,
-      onDismissed: (_) {
-        dismissImmediately();
-      },
-      child: Dismissible(
-        key: _upDismissKey,
-        direction: DismissDirection.up,
-        onDismissed: (_) {
-          dismissImmediately();
-        },
-        child: GestureDetector(
-          onTap: _dismiss, // Dismiss on tap
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
-                decoration: BoxDecoration(
-                  color: glassBgColor,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: borderColor,
-                    width: 1.5,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: statusColor.withValues(alpha: 0.08),
-                      blurRadius: 16,
-                      spreadRadius: 2,
-                      offset: const Offset(0, 8),
-                    ),
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(statusIcon, color: statusColor, size: 22),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        widget.data.message,
-                        textAlign: TextAlign.center,
-                        textDirection: TextDirection.rtl, // Correct RTL layout for Persian punctuation
-                        style: TextStyle(
-                          fontFamily: 'PeydaFaNum',
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: textColor,
-                          height: 1.4,
-                        ),
+    return SlideTransition(
+      position: _offsetAnimation,
+      child: FadeTransition(
+        opacity: _fadeAnimation,
+        child: Dismissible(
+          key: _horizontalDismissKey,
+          direction: DismissDirection.horizontal,
+          onDismissed: (_) {
+            dismissImmediately();
+          },
+          child: Dismissible(
+            key: _upDismissKey,
+            direction: DismissDirection.up,
+            onDismissed: (_) {
+              dismissImmediately();
+            },
+            child: GestureDetector(
+              onTap: _dismiss, // Dismiss on tap
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: glassBgColor,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: borderColor,
+                        width: 1.5,
                       ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: statusColor.withValues(alpha: 0.08),
+                          blurRadius: 16,
+                          spreadRadius: 2,
+                          offset: const Offset(0, 8),
+                        ),
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.06),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
-                  ],
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(statusIcon, color: statusColor, size: 22),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            widget.data.message,
+                            textAlign: TextAlign.center,
+                            textDirection: TextDirection.rtl, // Correct RTL layout for Persian punctuation
+                            style: TextStyle(
+                              fontFamily: 'PeydaFaNum',
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: textColor,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
