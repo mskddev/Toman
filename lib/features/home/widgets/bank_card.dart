@@ -61,13 +61,19 @@ class BankCard extends StatelessWidget {
                   stream: transactionRepository.watchBalanceByConnectionId(connection.id),
                   builder: (context, snapshot) {
                     final balance = snapshot.data ?? 0;
-                    return Text(
-                      isBalanceVisible ? 'تومان ${formatter.format(balance)}' : '*****',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w600,
-                        color: colorScheme.onSurface,
-                      ),
+                    return Row(
+                      children: [
+                        Text(
+                          isBalanceVisible ? formatter.format(balance) : '*****',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w600,
+                            color: colorScheme.onSurface,
+                          ),
+                        ),
+                        // const SizedBox(width: 4),
+                        // Image.asset('assets/icons/toman_logo.png', width: 20, height: 20), // Uncomment and place your logo here
+                      ],
                     );
                   },
                 ),
