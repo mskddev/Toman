@@ -276,7 +276,7 @@ class _ToastItemState extends State<_ToastItem> with SingleTickerProviderStateMi
         textColor = isDark ? Colors.white : const Color(0xFFB45309); // Dark Amber Text
         break;
       case NotificationType.info:
-        statusColor = const Color(0xFF0084D1); // Clean Blue
+        statusColor = const Color(0xFF51A2FF); // Clean Blue
         statusIcon = Icons.info_outline;
         glassBgColor = isDark
             ? const Color(0xFF082F49).withValues(alpha: 0.94) // Deep Dark Blue-950

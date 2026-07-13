@@ -44,11 +44,11 @@ class MyApp extends ConsumerWidget {
       title: 'Flow',
       themeMode: themeMode,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0084D1), brightness: Brightness.light),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF51A2FF), brightness: Brightness.light),
         useMaterial3: true,
       ),
       darkTheme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0084D1), brightness: Brightness.dark),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF51A2FF), brightness: Brightness.dark),
         useMaterial3: true,
       ),
       home: const HomeScreen(),
