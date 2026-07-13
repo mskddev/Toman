@@ -124,36 +124,31 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Scaffold(
         backgroundColor: colorScheme.surfaceContainerLow,
         body: SafeArea(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.start, // Top
-            children: [
+          child: RefreshIndicator(
+            onRefresh: () async {
+              try {
+                final resultMessage = await _smsSyncService.syncMessages();
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(resultMessage)),
+                  );
+                }
+              } catch (e) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Sync failed: $e')),
+                  );
+                }
+              }
+            },
+            child: SingleChildScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.start, // Top
+                children: [
               Stack(
                 children: [
-                  Align(
-                    alignment: Alignment.topLeft,
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: 16.0, top: 16.0),
-                      child: IconButton(
-                        icon: const Icon(Icons.refresh),
-                        onPressed: () async {
-                          try {
-                            final resultMessage = await _smsSyncService.syncMessages();
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text(resultMessage)),
-                              );
-                            }
-                          } catch (e) {
-                            if (context.mounted) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Sync failed: $e')),
-                              );
-                            }
-                          }
-                        },
-                      ),
-                    ),
-                  ),
+
                   Align(
                     alignment: Alignment.topRight,
                     child: Padding(
@@ -358,6 +353,8 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }
