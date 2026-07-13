@@ -635,63 +635,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const SizedBox(height: 16),
-              Text(
-                'حساب کاربری',
-                style: TextStyle(
-                  fontFamily: 'PeydaFaNum',
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
-                  color: colorScheme.onSurface,
-                ),
-              ),
-              const SizedBox(height: 24),
-              // User Card (Apple Style)
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.03),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: colorScheme.outlineVariant.withValues(alpha: 0.3),
-                    width: 1.5,
-                  ),
-                ),
-                child: Row(
+              Center(
+                child: Column(
                   children: [
+                    const SizedBox(height: 16),
                     CircleAvatar(
-                      radius: 30,
-                      backgroundColor: colorScheme.primaryContainer,
-                      child: Icon(Icons.person, size: 36, color: colorScheme.onPrimaryContainer),
+                      radius: 44,
+                      backgroundColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
+                      child: FaIcon(
+                        FontAwesomeIcons.solidUser,
+                        size: 36,
+                        color: colorScheme.primary,
+                      ),
                     ),
-                    const SizedBox(width: 16),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'مسعود عزیز',
-                          style: TextStyle(
-                            fontFamily: 'PeydaFaNum',
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.onSurface,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'مدیریت هوشمند مالی',
-                          style: TextStyle(
-                            fontFamily: 'PeydaFaNum',
-                            fontSize: 13,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
+                    const SizedBox(height: 16),
+                    Text(
+                      'مسعود',
+                      style: TextStyle(
+                        fontFamily: 'PeydaFaNum',
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
                     ),
+                    const SizedBox(height: 32),
                   ],
                 ),
               ),
-              const SizedBox(height: 32),
               
               // Settings Group Label
               Text(
@@ -705,47 +675,40 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               const SizedBox(height: 12),
               
-              // Settings Group (Apple Style)
-              Container(
-                decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.02),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: colorScheme.outlineVariant.withValues(alpha: 0.3),
-                    width: 1.5,
-                  ),
-                ),
-                child: Column(
-                  children: [
-                    // Theme Switch info
-                    _buildSettingsRow(
-                      icon: Icons.dark_mode_outlined,
+              Row(
+                children: [
+                  // Theme Setting Card
+                  Expanded(
+                    child: _buildGridSettingCard(
+                      icon: isDark ? FontAwesomeIcons.solidMoon : FontAwesomeIcons.moon,
                       title: 'پوسته برنامه',
                       subtitle: isDark ? 'حالت تاریک' : 'حالت روشن',
-                      trailing: Switch(
-                        value: isDark,
-                        onChanged: (val) {
-                          ref.read(themeProvider.notifier).toggleTheme();
-                        },
-                      ),
+                      isOn: isDark,
+                      onTap: () {
+                        ref.read(themeProvider.notifier).toggleTheme();
+                      },
+                      colorScheme: colorScheme,
+                      isDark: isDark,
                     ),
-                    Divider(height: 1, color: colorScheme.outlineVariant.withValues(alpha: 0.3)),
-                    // Privacy settings
-                    _buildSettingsRow(
-                      icon: Icons.lock_outline,
-                      title: 'حریم خصوصی موجودی',
-                      subtitle: 'مخفی‌سازی مقادیر با ضربه زدن',
-                      trailing: Switch(
-                        value: !_isBalanceVisible,
-                        onChanged: (val) {
-                          setState(() {
-                            _isBalanceVisible = !val;
-                          });
-                        },
-                      ),
+                  ),
+                  const SizedBox(width: 16),
+                  // Privacy Setting Card
+                  Expanded(
+                    child: _buildGridSettingCard(
+                      icon: !_isBalanceVisible ? FontAwesomeIcons.lock : FontAwesomeIcons.lockOpen,
+                      title: 'حریم خصوصی',
+                      subtitle: 'مخفی‌سازی موجودی',
+                      isOn: !_isBalanceVisible,
+                      onTap: () {
+                        setState(() {
+                          _isBalanceVisible = !_isBalanceVisible;
+                        });
+                      },
+                      colorScheme: colorScheme,
+                      isDark: isDark,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
               const SizedBox(height: 24),
 
@@ -837,6 +800,65 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
           if (trailing != null) trailing,
         ],
+      ),
+    );
+  }
+
+  Widget _buildGridSettingCard({
+    required FaIconData icon,
+    required String title,
+    required String subtitle,
+    required bool isOn,
+    required VoidCallback onTap,
+    required ColorScheme colorScheme,
+    required bool isDark,
+  }) {
+    final activeBg = colorScheme.primary.withValues(alpha: 0.15);
+    final inactiveBg = isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02);
+    final activeBorder = colorScheme.primary;
+    final inactiveBorder = colorScheme.outlineVariant.withValues(alpha: 0.3);
+
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(20),
+      child: Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: isOn ? activeBg : inactiveBg,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isOn ? activeBorder : inactiveBorder,
+            width: 1.5,
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FaIcon(
+              icon,
+              color: isOn ? colorScheme.primary : colorScheme.onSurfaceVariant,
+              size: 24,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              title,
+              style: const TextStyle(
+                fontFamily: 'PeydaFaNum',
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              subtitle,
+              style: TextStyle(
+                fontFamily: 'PeydaFaNum',
+                fontSize: 12,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
