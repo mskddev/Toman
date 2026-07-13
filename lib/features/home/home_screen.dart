@@ -412,16 +412,15 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ],
           ),
-              // Bank Cards List Area
               SizedBox(
-                height: ((MediaQuery.of(context).size.width * 0.75 / 4) * 3) + 32,
+                height: ((MediaQuery.of(context).size.width * 0.75 / 5) * 3) + 32,
                 child: StreamBuilder<List<BankConnection>>(
                   stream: _connectionsStream,
                   builder: (context, snapshot) {
                     final connections = snapshot.data ?? [];
                     
                     final cardWidth = MediaQuery.of(context).size.width * 0.75;
-                    final cardHeight = (cardWidth / 4) * 3;
+                    final cardHeight = (cardWidth / 5) * 3;
 
                     if (connections.isEmpty) {
                       // Ghost card at start

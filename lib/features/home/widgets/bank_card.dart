@@ -108,7 +108,7 @@ class BankCard extends StatelessWidget {
     final formatter = NumberFormat.decimalPattern('fa');
     
     final cardWidth = MediaQuery.of(context).size.width * 0.75;
-    final cardHeight = (cardWidth / 4) * 3;
+    final cardHeight = (cardWidth / 5) * 3;
 
     return Container(
       width: cardWidth,
