@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
-enum NotificationType { success, error, warning, info }
+enum NotificationType { success, error, warning, info, loading }
 
 class _ToastData {
   final UniqueKey key;
@@ -23,7 +23,8 @@ _ToastOverlayContainerState? _overlayState;
 
 /// Displays a premium top-floating animated glassy toast notification.
 /// Multiple active notifications will stack vertically in a Column without overlapping.
-void showGlassyToast(
+/// Returns a callback that can be used to manually dismiss the toast early.
+VoidCallback showGlassyToast(
   BuildContext context,
   String message, {
   NotificationType type = NotificationType.info,
@@ -33,7 +34,7 @@ void showGlassyToast(
   for (final toast in _toastDataList) {
     if (toast.message == message && toast.type == type) {
       _overlayState?.refreshToast(toast.key);
-      return;
+      return () => _overlayState?.removeToast(toast.key);
     }
   }
 
@@ -60,6 +61,8 @@ void showGlassyToast(
   } else {
     _overlayState?.addToast(newToast);
   }
+  
+  return () => _overlayState?.removeToast(newToast.key);
 }
 
 class _ToastOverlayContainer extends StatefulWidget {
@@ -197,6 +200,7 @@ class _ToastItemState extends State<_ToastItem> with SingleTickerProviderStateMi
   }
 
   void _startDismissTimer() {
+    if (widget.data.type == NotificationType.loading) return; // Loading toasts don't auto-dismiss
     _dismissTimer?.cancel();
     _dismissTimer = Timer(const Duration(milliseconds: 3200), () {
       if (mounted && !_isDismissing) {
@@ -283,6 +287,14 @@ class _ToastItemState extends State<_ToastItem> with SingleTickerProviderStateMi
             : const Color(0xFFF0F9FF).withValues(alpha: 0.96); // Frosted Light Blue-50
         textColor = isDark ? Colors.white : const Color(0xFF0369A1); // Dark Blue Text
         break;
+      case NotificationType.loading:
+        statusColor = const Color(0xFF51A2FF); // Clean Blue
+        statusIcon = Icons.sync; // Not used directly, but needs a value
+        glassBgColor = isDark
+            ? const Color(0xFF082F49).withValues(alpha: 0.94) // Deep Dark Blue-950
+            : const Color(0xFFF0F9FF).withValues(alpha: 0.96); // Frosted Light Blue-50
+        textColor = isDark ? Colors.white : const Color(0xFF0369A1); // Dark Blue Text
+        break;
     }
 
     final borderColor = statusColor.withValues(alpha: 0.35);
@@ -336,7 +348,17 @@ class _ToastItemState extends State<_ToastItem> with SingleTickerProviderStateMi
                       mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(statusIcon, color: statusColor, size: 22),
+                        if (widget.data.type == NotificationType.loading)
+                          SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              valueColor: AlwaysStoppedAnimation<Color>(statusColor),
+                            ),
+                          )
+                        else
+                          Icon(statusIcon, color: statusColor, size: 22),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(

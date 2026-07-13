@@ -1,9 +1,10 @@
-import 'dart:ui';
+import 'dart:ui' as ui;
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:drift/drift.dart' hide Column, TextDirection;
 import 'package:flow/database/app_database.dart';
 import 'package:flow/database/repositories/transaction_repository.dart';
@@ -24,6 +25,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _currentIndex = 1; // Starts on Home (index 1)
   bool _isBalanceVisible = true;
+  bool _isRefreshing = false;
   TransactionRepository? _transactionRepository;
   BankConnectionRepository? _bankConnectionRepository;
   late SmsSyncService _smsSyncService;
@@ -329,13 +331,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(36),
                 child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 40, sigmaY: 40),
+                  filter: ui.ImageFilter.blur(sigmaX: 40, sigmaY: 40),
                   child: Container(
                     height: 72,
                     decoration: BoxDecoration(
                       color: isDark
-                          ? const Color(0xFF1E1E1E).withValues(alpha: 0.15) // Ultra-translucent dark gray
-                          : Colors.white.withValues(alpha: 0.15), // Ultra-translucent white
+                          ? const Color(0xFF1E1E1E).withValues(alpha: 0.65) // Translucent dark gray
+                          : Colors.white.withValues(alpha: 0.65), // Translucent white
                       borderRadius: BorderRadius.circular(36),
                       border: Border.all(
                         color: isDark
@@ -404,33 +406,57 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
+  Future<void> _triggerRefresh(BuildContext context) async {
+    setState(() {
+      _isRefreshing = true;
+    });
+    final dismissLoading = showGlassyToast(
+      context,
+      'در حال همگام‌سازی پیامک‌ها...',
+      type: NotificationType.loading,
+    );
+    try {
+      final resultMessage = await _smsSyncService.syncMessages();
+      if (mounted) {
+        dismissLoading();
+        final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
+        showGlassyToast(
+          context,
+          resultMessage,
+          type: isSuccess ? NotificationType.success : NotificationType.warning,
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        dismissLoading();
+        showGlassyToast(
+          context,
+          'همگام‌سازی ناموفق بود: $e',
+          type: NotificationType.error,
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isRefreshing = false;
+        });
+      }
+    }
+  }
+
   Widget _buildHomeTab(BuildContext context, ColorScheme colorScheme, NumberFormat formatter) {
     final isDark = colorScheme.brightness == Brightness.dark;
     return SafeArea(
-      child: RefreshIndicator(
-        onRefresh: () async {
-          try {
-            final resultMessage = await _smsSyncService.syncMessages();
-            if (context.mounted) {
-              final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
-              showGlassyToast(
-                context,
-                resultMessage,
-                type: isSuccess ? NotificationType.success : NotificationType.warning,
-              );
-            }
-          } catch (e) {
-            if (context.mounted) {
-              showGlassyToast(
-                context,
-                'همگام‌سازی ناموفق بود: $e',
-                type: NotificationType.error,
-              );
-            }
+      child: NotificationListener<ScrollUpdateNotification>(
+        onNotification: (ScrollUpdateNotification notification) {
+          // Trigger refresh if user overscrolls down by more than 80 pixels
+          if (notification.metrics.pixels < -80 && !_isRefreshing) {
+            _triggerRefresh(context);
           }
+          return false;
         },
         child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
+          physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
@@ -644,10 +670,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     CircleAvatar(
                       radius: 44,
                       backgroundColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
-                      child: FaIcon(
-                        FontAwesomeIcons.solidUser,
-                        size: 36,
-                        color: const Color(0xFF51A2FF),
+                      child: ClipOval(
+                        child: SvgPicture.network(
+                          'https://api.dicebear.com/9.x/glyphs/svg?seed=Masoud',
+                          width: 88,
+                          height: 88,
+                          placeholderBuilder: (BuildContext context) => FaIcon(
+                            FontAwesomeIcons.solidUser,
+                            size: 36,
+                            color: const Color(0xFF51A2FF),
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -665,17 +698,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
               
-              // Settings Group Label
-              Text(
-                'تنظیمات سیستم',
-                style: TextStyle(
-                  fontFamily: 'PeydaFaNum',
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF51A2FF),
-                ),
-              ),
-              const SizedBox(height: 12),
               
               Row(
                 children: [
@@ -714,17 +736,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               const SizedBox(height: 24),
 
-              // Danger Zone
-              Text(
-                'منطقه حساس',
-                style: TextStyle(
-                  fontFamily: 'PeydaFaNum',
-                  fontSize: 15,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.red,
-                ),
-              ),
-              const SizedBox(height: 12),
               
               Container(
                 width: double.infinity,
@@ -752,7 +763,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                         const SizedBox(height: 12),
                         const Text(
-                          'بازنشانی کامل داده‌ها',
+                          'حذف کامل داده‌ها',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontFamily: 'PeydaFaNum',
@@ -895,21 +906,84 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   void _showResetConfirmDialog() async {
+    final colorScheme = Theme.of(context).colorScheme;
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('بازنشانی پایگاه داده؟', style: TextStyle(fontFamily: 'PeydaFaNum')),
-        content: const Text('با این کار تمامی حساب‌ها، تراکنش‌ها و تاریخچه پیامک‌ها حذف خواهد شد. آیا مطمئن هستید؟', style: TextStyle(fontFamily: 'PeydaFaNum')),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('لغو', style: TextStyle(fontFamily: 'PeydaFaNum')),
+      builder: (context) => Directionality(
+        textDirection: ui.TextDirection.rtl,
+        child: AlertDialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
           ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text('بازنشانی', style: TextStyle(color: Colors.red, fontFamily: 'PeydaFaNum')),
+          title: const Text(
+            'حذف اطلاعات اپلیکیشن؟',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'PeydaFaNum',
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
+            ),
           ),
-        ],
+          content: const Text(
+            'این عملیات تنها اطلاعات حساب‌ها و تراکنش‌های درون اپلیکیشن را پاک می‌کند.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontFamily: 'PeydaFaNum',
+              fontSize: 14,
+              height: 1.6,
+            ),
+          ),
+          actionsPadding: const EdgeInsets.all(20),
+          actions: [
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: Colors.red,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'حذف اطلاعات',
+                      style: TextStyle(
+                        fontFamily: 'PeydaFaNum',
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      side: BorderSide(color: colorScheme.outlineVariant),
+                    ),
+                    child: Text(
+                      'لغو',
+                      style: TextStyle(
+                        fontFamily: 'PeydaFaNum',
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
     
@@ -998,6 +1072,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       bankLabel = 'حساب پیش‌فرض';
                     }
                     
+                    String categoryLabel = 'بدون دسته‌بندی';
+                    if (t.type == 'income' || t.type == 'transferIn') {
+                      categoryLabel = 'واریز / دریافت';
+                    } else if (t.type == 'expense' || t.type == 'transferOut') {
+                      categoryLabel = 'خرید / پرداخت';
+                    }
+                    
                     final titleText = t.title ?? bankLabel;
                     final dateFormatted = DateFormat('yyyy/MM/dd HH:mm').format(t.createdAt);
 
@@ -1039,7 +1120,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   style: TextStyle(
                                     fontFamily: 'PeydaFaNum',
                                     fontSize: 11,
-                                    color: colorScheme.onSurfaceVariant,
+                                    color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8),
                                   ),
                                 ),
                               ],
@@ -1067,7 +1148,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     color: colorScheme.onSurfaceVariant,
                                   ),
                                 ),
-                              ]
+                              ] else ...[
+                                const SizedBox(height: 18),
+                              ],
+                              const SizedBox(height: 4),
+                              Text(
+                                '$bankLabel • $categoryLabel',
+                                style: TextStyle(
+                                  fontFamily: 'PeydaFaNum',
+                                  fontSize: 10,
+                                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                                ),
+                              ),
                             ],
                           ),
                         ],

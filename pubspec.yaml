@@ -47,6 +47,7 @@ dependencies:
   flutter_sms_inbox: ^1.0.5
   drift_flutter: ^0.3.1
   font_awesome_flutter: ^11.0.0
+  flutter_svg: ^2.3.0
 
 dev_dependencies:
   flutter_test:
