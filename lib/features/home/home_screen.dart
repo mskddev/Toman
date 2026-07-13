@@ -355,7 +355,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         _buildNavItem(0, FontAwesomeIcons.user, FontAwesomeIcons.solidUser, 'Profile'),
-                        _buildNavItem(1, FontAwesomeIcons.gaugeSimple, FontAwesomeIcons.chartSimple, 'Dashboard'),
+                        _buildNavItem(1, FontAwesomeIcons.house, FontAwesomeIcons.house, 'Dashboard'),
                         _buildNavItem(2, FontAwesomeIcons.creditCard, FontAwesomeIcons.solidCreditCard, 'Money'),
                       ],
                     ),
