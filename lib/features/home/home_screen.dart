@@ -238,6 +238,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     
                     return ListView.builder(
                       scrollDirection: Axis.horizontal,
+                      reverse: true,
                       padding: const EdgeInsets.only(left: 24, right: 24, top: 8, bottom: 24),
                       itemCount: connections.length + 1,
                       itemBuilder: (context, index) {

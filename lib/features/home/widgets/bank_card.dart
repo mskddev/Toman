@@ -26,7 +26,7 @@ class BankCard extends StatelessWidget {
     return Container(
       width: cardWidth,
       height: cardHeight,
-      margin: const EdgeInsets.only(right: 16),
+      margin: const EdgeInsets.only(left: 16),
       decoration: BoxDecoration(
         color: colorScheme.surface,
         borderRadius: BorderRadius.circular(24),

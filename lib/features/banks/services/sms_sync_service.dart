@@ -59,10 +59,12 @@ class SmsSyncService {
                 accountId: accountId,
                 bankConnectionId: Value(connection.id),
                 amount: parsed.amount,
+                balanceAfter: Value(parsed.balanceAfter),
                 type: parsed.type.toString(),
                 title: Value(message.sender),
                 description: Value(message.body),
                 smsId: Value(message.id.toString()),
+                createdAt: Value(message.date ?? DateTime.now()),
               ),
             );
             await _db.into(_db.smsMessages).insert(SmsMessagesCompanion.insert(

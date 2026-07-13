@@ -773,6 +773,17 @@ class $TransactionsTable extends Transactions
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _balanceAfterMeta = const VerificationMeta(
+    'balanceAfter',
+  );
+  @override
+  late final GeneratedColumn<int> balanceAfter = GeneratedColumn<int>(
+    'balance_after',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
   late final GeneratedColumn<String> type = GeneratedColumn<String>(
@@ -829,6 +840,7 @@ class $TransactionsTable extends Transactions
     accountId,
     bankConnectionId,
     amount,
+    balanceAfter,
     type,
     title,
     description,
@@ -874,6 +886,15 @@ class $TransactionsTable extends Transactions
       );
     } else if (isInserting) {
       context.missing(_amountMeta);
+    }
+    if (data.containsKey('balance_after')) {
+      context.handle(
+        _balanceAfterMeta,
+        balanceAfter.isAcceptableOrUnknown(
+          data['balance_after']!,
+          _balanceAfterMeta,
+        ),
+      );
     }
     if (data.containsKey('type')) {
       context.handle(
@@ -935,6 +956,10 @@ class $TransactionsTable extends Transactions
         DriftSqlType.int,
         data['${effectivePrefix}amount'],
       )!,
+      balanceAfter: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}balance_after'],
+      ),
       type: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}type'],
@@ -969,6 +994,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   final int accountId;
   final int? bankConnectionId;
   final int amount;
+  final int? balanceAfter;
   final String type;
   final String? title;
   final String? description;
@@ -979,6 +1005,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     required this.accountId,
     this.bankConnectionId,
     required this.amount,
+    this.balanceAfter,
     required this.type,
     this.title,
     this.description,
@@ -994,6 +1021,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       map['bank_connection_id'] = Variable<int>(bankConnectionId);
     }
     map['amount'] = Variable<int>(amount);
+    if (!nullToAbsent || balanceAfter != null) {
+      map['balance_after'] = Variable<int>(balanceAfter);
+    }
     map['type'] = Variable<String>(type);
     if (!nullToAbsent || title != null) {
       map['title'] = Variable<String>(title);
@@ -1016,6 +1046,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ? const Value.absent()
           : Value(bankConnectionId),
       amount: Value(amount),
+      balanceAfter: balanceAfter == null && nullToAbsent
+          ? const Value.absent()
+          : Value(balanceAfter),
       type: Value(type),
       title: title == null && nullToAbsent
           ? const Value.absent()
@@ -1040,6 +1073,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       accountId: serializer.fromJson<int>(json['accountId']),
       bankConnectionId: serializer.fromJson<int?>(json['bankConnectionId']),
       amount: serializer.fromJson<int>(json['amount']),
+      balanceAfter: serializer.fromJson<int?>(json['balanceAfter']),
       type: serializer.fromJson<String>(json['type']),
       title: serializer.fromJson<String?>(json['title']),
       description: serializer.fromJson<String?>(json['description']),
@@ -1055,6 +1089,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       'accountId': serializer.toJson<int>(accountId),
       'bankConnectionId': serializer.toJson<int?>(bankConnectionId),
       'amount': serializer.toJson<int>(amount),
+      'balanceAfter': serializer.toJson<int?>(balanceAfter),
       'type': serializer.toJson<String>(type),
       'title': serializer.toJson<String?>(title),
       'description': serializer.toJson<String?>(description),
@@ -1068,6 +1103,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     int? accountId,
     Value<int?> bankConnectionId = const Value.absent(),
     int? amount,
+    Value<int?> balanceAfter = const Value.absent(),
     String? type,
     Value<String?> title = const Value.absent(),
     Value<String?> description = const Value.absent(),
@@ -1080,6 +1116,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
         ? bankConnectionId.value
         : this.bankConnectionId,
     amount: amount ?? this.amount,
+    balanceAfter: balanceAfter.present ? balanceAfter.value : this.balanceAfter,
     type: type ?? this.type,
     title: title.present ? title.value : this.title,
     description: description.present ? description.value : this.description,
@@ -1094,6 +1131,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ? data.bankConnectionId.value
           : this.bankConnectionId,
       amount: data.amount.present ? data.amount.value : this.amount,
+      balanceAfter: data.balanceAfter.present
+          ? data.balanceAfter.value
+          : this.balanceAfter,
       type: data.type.present ? data.type.value : this.type,
       title: data.title.present ? data.title.value : this.title,
       description: data.description.present
@@ -1111,6 +1151,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ..write('accountId: $accountId, ')
           ..write('bankConnectionId: $bankConnectionId, ')
           ..write('amount: $amount, ')
+          ..write('balanceAfter: $balanceAfter, ')
           ..write('type: $type, ')
           ..write('title: $title, ')
           ..write('description: $description, ')
@@ -1126,6 +1167,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     accountId,
     bankConnectionId,
     amount,
+    balanceAfter,
     type,
     title,
     description,
@@ -1140,6 +1182,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           other.accountId == this.accountId &&
           other.bankConnectionId == this.bankConnectionId &&
           other.amount == this.amount &&
+          other.balanceAfter == this.balanceAfter &&
           other.type == this.type &&
           other.title == this.title &&
           other.description == this.description &&
@@ -1152,6 +1195,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<int> accountId;
   final Value<int?> bankConnectionId;
   final Value<int> amount;
+  final Value<int?> balanceAfter;
   final Value<String> type;
   final Value<String?> title;
   final Value<String?> description;
@@ -1162,6 +1206,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.accountId = const Value.absent(),
     this.bankConnectionId = const Value.absent(),
     this.amount = const Value.absent(),
+    this.balanceAfter = const Value.absent(),
     this.type = const Value.absent(),
     this.title = const Value.absent(),
     this.description = const Value.absent(),
@@ -1173,6 +1218,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     required int accountId,
     this.bankConnectionId = const Value.absent(),
     required int amount,
+    this.balanceAfter = const Value.absent(),
     required String type,
     this.title = const Value.absent(),
     this.description = const Value.absent(),
@@ -1186,6 +1232,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Expression<int>? accountId,
     Expression<int>? bankConnectionId,
     Expression<int>? amount,
+    Expression<int>? balanceAfter,
     Expression<String>? type,
     Expression<String>? title,
     Expression<String>? description,
@@ -1197,6 +1244,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       if (accountId != null) 'account_id': accountId,
       if (bankConnectionId != null) 'bank_connection_id': bankConnectionId,
       if (amount != null) 'amount': amount,
+      if (balanceAfter != null) 'balance_after': balanceAfter,
       if (type != null) 'type': type,
       if (title != null) 'title': title,
       if (description != null) 'description': description,
@@ -1210,6 +1258,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Value<int>? accountId,
     Value<int?>? bankConnectionId,
     Value<int>? amount,
+    Value<int?>? balanceAfter,
     Value<String>? type,
     Value<String?>? title,
     Value<String?>? description,
@@ -1221,6 +1270,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       accountId: accountId ?? this.accountId,
       bankConnectionId: bankConnectionId ?? this.bankConnectionId,
       amount: amount ?? this.amount,
+      balanceAfter: balanceAfter ?? this.balanceAfter,
       type: type ?? this.type,
       title: title ?? this.title,
       description: description ?? this.description,
@@ -1243,6 +1293,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     }
     if (amount.present) {
       map['amount'] = Variable<int>(amount.value);
+    }
+    if (balanceAfter.present) {
+      map['balance_after'] = Variable<int>(balanceAfter.value);
     }
     if (type.present) {
       map['type'] = Variable<String>(type.value);
@@ -1269,6 +1322,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
           ..write('accountId: $accountId, ')
           ..write('bankConnectionId: $bankConnectionId, ')
           ..write('amount: $amount, ')
+          ..write('balanceAfter: $balanceAfter, ')
           ..write('type: $type, ')
           ..write('title: $title, ')
           ..write('description: $description, ')
@@ -2307,6 +2361,7 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       required int accountId,
       Value<int?> bankConnectionId,
       required int amount,
+      Value<int?> balanceAfter,
       required String type,
       Value<String?> title,
       Value<String?> description,
@@ -2319,6 +2374,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<int> accountId,
       Value<int?> bankConnectionId,
       Value<int> amount,
+      Value<int?> balanceAfter,
       Value<String> type,
       Value<String?> title,
       Value<String?> description,
@@ -2382,6 +2438,11 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<int> get amount => $composableBuilder(
     column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get balanceAfter => $composableBuilder(
+    column: $table.balanceAfter,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2476,6 +2537,11 @@ class $$TransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get balanceAfter => $composableBuilder(
+    column: $table.balanceAfter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get type => $composableBuilder(
     column: $table.type,
     builder: (column) => ColumnOrderings(column),
@@ -2562,6 +2628,11 @@ class $$TransactionsTableAnnotationComposer
 
   GeneratedColumn<int> get amount =>
       $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<int> get balanceAfter => $composableBuilder(
+    column: $table.balanceAfter,
+    builder: (column) => column,
+  );
 
   GeneratedColumn<String> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
@@ -2659,6 +2730,7 @@ class $$TransactionsTableTableManager
                 Value<int> accountId = const Value.absent(),
                 Value<int?> bankConnectionId = const Value.absent(),
                 Value<int> amount = const Value.absent(),
+                Value<int?> balanceAfter = const Value.absent(),
                 Value<String> type = const Value.absent(),
                 Value<String?> title = const Value.absent(),
                 Value<String?> description = const Value.absent(),
@@ -2669,6 +2741,7 @@ class $$TransactionsTableTableManager
                 accountId: accountId,
                 bankConnectionId: bankConnectionId,
                 amount: amount,
+                balanceAfter: balanceAfter,
                 type: type,
                 title: title,
                 description: description,
@@ -2681,6 +2754,7 @@ class $$TransactionsTableTableManager
                 required int accountId,
                 Value<int?> bankConnectionId = const Value.absent(),
                 required int amount,
+                Value<int?> balanceAfter = const Value.absent(),
                 required String type,
                 Value<String?> title = const Value.absent(),
                 Value<String?> description = const Value.absent(),
@@ -2691,6 +2765,7 @@ class $$TransactionsTableTableManager
                 accountId: accountId,
                 bankConnectionId: bankConnectionId,
                 amount: amount,
+                balanceAfter: balanceAfter,
                 type: type,
                 title: title,
                 description: description,
