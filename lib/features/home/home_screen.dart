@@ -5,7 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:drift/drift.dart' hide Column, TextDirection;
+import 'package:dicebear_core/dicebear_core.dart' as dicebear;
+import 'package:dicebear_styles/dicebear_styles.dart' as dicebear_styles;
+import 'package:drift/drift.dart' hide Column;
 import 'package:flow/database/app_database.dart';
 import 'package:flow/database/repositories/transaction_repository.dart';
 import 'package:flow/features/banks/services/bank_connection_repository.dart';
@@ -31,10 +33,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   BankConnectionRepository? _bankConnectionRepository;
   late SmsSyncService _smsSyncService;
   Stream<List<BankConnection>>? _connectionsStream;
+  late final String _avatarSvg;
 
   @override
   void initState() {
     super.initState();
+    final style = dicebear.Style.parse(dicebear_styles.glyphs);
+    final avatar = dicebear.Avatar(style, {'seed': 'Guest'});
+    _avatarSvg = avatar.svg;
     final db = ref.read(databaseProvider);
     _transactionRepository = TransactionRepository(db);
     _bankConnectionRepository = BankConnectionRepository(db);
@@ -674,21 +680,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       radius: 44,
                       backgroundColor: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.03),
                       child: ClipOval(
-                        child: SvgPicture.network(
-                          'https://api.dicebear.com/9.x/glyphs/svg?seed=Masoud',
+                        child: SvgPicture.string(
+                          _avatarSvg,
                           width: 88,
                           height: 88,
-                          placeholderBuilder: (BuildContext context) => FaIcon(
-                            FontAwesomeIcons.solidUser,
-                            size: 36,
-                            color: const Color(0xFF51A2FF),
-                          ),
                         ),
                       ),
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'مسعود',
+                      'مهمان',
                       style: TextStyle(
                         fontFamily: 'PeydaFaNum',
                         fontSize: 22,

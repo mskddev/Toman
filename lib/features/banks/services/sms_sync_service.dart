@@ -15,7 +15,7 @@ class SmsSyncService {
 
   SmsSyncService(this._db) : _transactionRepository = TransactionRepository(_db);
 
-  Future<String> syncMessages() async {
+  Future<String> syncMessages({int limit = 1000}) async {
     final permission = await Permission.sms.request();
     if (!permission.isGranted) return 'دسترسی به پیامک‌ها داده نشد';
 
@@ -30,7 +30,7 @@ class SmsSyncService {
     final query = SmsQuery();
     final messages = await query.querySms(
       kinds: [SmsQueryKind.inbox],
-      count: 1000, // Query last 1000 messages (configurable in future settings)
+      count: limit, // Configurable limit
     );
 
     int newTransactions = 0;

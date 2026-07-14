@@ -48,6 +48,8 @@ dependencies:
   drift_flutter: ^0.3.1
   font_awesome_flutter: ^11.0.0
   flutter_svg: ^2.3.0
+  dicebear_core: ^10.3.0
+  dicebear_styles: ^10.2.0
 
 dev_dependencies:
   flutter_test:
