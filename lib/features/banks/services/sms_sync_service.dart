@@ -36,6 +36,9 @@ class SmsSyncService {
     int newTransactions = 0;
     int skippedMessages = 0;
     int processedMessages = 0;
+    
+    final List<TransactionsCompanion> newTransactionsList = [];
+    final List<SmsMessagesCompanion> newSmsList = [];
 
     for (final message in messages) {
       // Fast check: Does any parser claim this message for an active connection?
@@ -62,59 +65,28 @@ class SmsSyncService {
 
       final msgIdStr = message.id?.toString();
       
-      // 1. Check in-memory processed IDs set first (extremely fast, avoids DB queries for 99.9% of messages)
+      // Check in-memory processed IDs set first (extremely fast, O(1))
       if (msgIdStr != null && processedSmsIds.contains(msgIdStr)) {
         skippedMessages++;
         continue;
       }
 
-      // 2. Fallback: If not found in processedSmsIds, do a database check for safety
-      var alreadyProcessed = await (_db.select(_db.smsMessages)
-            ..where((t) => t.smsId.equals(message.id.toString())))
-          .get();
-          
-      if (alreadyProcessed.isEmpty && message.body != null) {
-        // Check if we already have a message from the same sender with the exact same body and date (within 2 seconds)
-        final msgDate = message.date ?? DateTime.now();
-        final startRange = msgDate.subtract(const Duration(seconds: 2));
-        final endRange = msgDate.add(const Duration(seconds: 2));
-        
-        alreadyProcessed = await (_db.select(_db.smsMessages)
-              ..where((t) => 
-                t.sender.equals(message.sender ?? '') & 
-                t.body.equals(message.body!) &
-                t.receivedAt.isBiggerOrEqualValue(startRange) &
-                t.receivedAt.isSmallerOrEqualValue(endRange)
-              ))
-            .get();
-      }
-
-      if (alreadyProcessed.isNotEmpty) {
-        if (msgIdStr != null) {
-          processedSmsIds.add(msgIdStr); // Sync in-memory cache
-        }
-        skippedMessages++;
-        continue;
-      }
-
       processedMessages++;
-      debugPrint('Parsing SMS from ${message.sender}: ${message.body}');
       final parsed = matchingParser.parse(message.body ?? '');
       if (parsed != null) {
-        await _transactionRepository.insertTransaction(
-          TransactionsCompanion.insert(
-            accountId: 1, // Default account for now
-            bankConnectionId: Value(matchingConnection!.id),
-            amount: parsed.amount,
-            balanceAfter: Value(parsed.balanceAfter),
-            type: parsed.type.toString(),
-            title: Value(message.sender),
-            description: Value(message.body),
-            smsId: Value(message.id.toString()),
-            createdAt: Value(message.date ?? DateTime.now()),
-          ),
-        );
-        await _db.into(_db.smsMessages).insert(SmsMessagesCompanion.insert(
+        newTransactionsList.add(TransactionsCompanion.insert(
+          accountId: 1, // Default account for now
+          bankConnectionId: Value(matchingConnection!.id),
+          amount: parsed.amount,
+          balanceAfter: Value(parsed.balanceAfter),
+          type: parsed.type.toString(),
+          title: Value(message.sender),
+          description: Value(message.body),
+          smsId: Value(message.id.toString()),
+          createdAt: Value(message.date ?? DateTime.now()),
+        ));
+        
+        newSmsList.add(SmsMessagesCompanion.insert(
           smsId: message.id.toString(),
           sender: message.sender ?? '',
           body: message.body ?? '',
@@ -122,11 +94,24 @@ class SmsSyncService {
           processed: const Value(true),
           bankConnectionId: Value(matchingConnection!.id),
         ));
+        
         if (msgIdStr != null) {
-          processedSmsIds.add(msgIdStr); // Update in-memory cache with newly processed ID
+          processedSmsIds.add(msgIdStr); // Update in-memory cache
         }
         newTransactions++;
       }
+    }
+    
+    // Batch insert everything outside the loop to prevent dropping frames
+    if (newTransactionsList.isNotEmpty || newSmsList.isNotEmpty) {
+      await _db.transaction(() async {
+        for (var t in newTransactionsList) {
+          await _transactionRepository.insertTransaction(t);
+        }
+        for (var s in newSmsList) {
+          await _db.into(_db.smsMessages).insert(s);
+        }
+      });
     }
     final String resultMessage;
     if (newTransactions == 0) {

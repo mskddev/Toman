@@ -25,6 +25,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _currentIndex = 1; // Starts on Home (index 1)
   bool _isBalanceVisible = true;
+  bool _isPrivacyLocked = false;
   bool _isRefreshing = false;
   TransactionRepository? _transactionRepository;
   BankConnectionRepository? _bankConnectionRepository;
@@ -328,40 +329,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               left: 24,
               right: 24,
               bottom: 24,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(36),
-                child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 40, sigmaY: 40),
-                  child: Container(
-                    height: 72,
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? const Color(0xFF1E1E1E).withValues(alpha: 0.65) // Translucent dark gray
-                          : Colors.white.withValues(alpha: 0.65), // Translucent white
-                      borderRadius: BorderRadius.circular(36),
-                      border: Border.all(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.08)
-                            : Colors.black.withValues(alpha: 0.04),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.03),
-                          blurRadius: 20,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _buildNavItem(0, FontAwesomeIcons.user, FontAwesomeIcons.solidUser, 'Profile'),
-                        _buildNavItem(1, FontAwesomeIcons.house, FontAwesomeIcons.solidHouse, 'Dashboard'),
-                        _buildNavItem(2, FontAwesomeIcons.creditCard, FontAwesomeIcons.solidCreditCard, 'Money'),
-                      ],
-                    ),
+              child: Container(
+                height: 72,
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? const Color(0xFF1E1E1E) // Solid dark gray
+                      : Colors.white, // Solid white
+                  borderRadius: BorderRadius.circular(36),
+                  border: Border.all(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.08)
+                        : Colors.black.withValues(alpha: 0.04),
+                    width: 1.5,
                   ),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _buildNavItem(0, FontAwesomeIcons.user, FontAwesomeIcons.solidUser, 'Profile'),
+                    _buildNavItem(1, FontAwesomeIcons.house, FontAwesomeIcons.solidHouse, 'Dashboard'),
+                    _buildNavItem(2, FontAwesomeIcons.creditCard, FontAwesomeIcons.solidCreditCard, 'Money'),
+                  ],
                 ),
               ),
             ),
@@ -391,14 +379,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           });
         },
         child: Center(
-          child: AnimatedScale(
-            scale: isSelected ? 1.15 : 1.0,
-            duration: const Duration(milliseconds: 200),
-            curve: Curves.easeOutBack,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOut,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isSelected ? activeColor.withValues(alpha: 0.15) : Colors.transparent,
+            ),
             child: FaIcon(
               isSelected ? solidIcon : outlineIcon,
               color: isSelected ? activeColor : inactiveColor,
-              size: isSelected ? 30.0 : 24.0,
+              size: 24.0,
             ),
           ),
         ),
@@ -466,13 +458,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     padding: const EdgeInsets.all(24),
                     child: Column(
                       children: [
-                        const SizedBox(height: 32),
+                        const SizedBox(height: 16),
                         InkWell(
-                          onTap: () {
-                            setState(() {
-                              _isBalanceVisible = !_isBalanceVisible;
-                            });
-                          },
+                            onTap: () {
+                              setState(() {
+                                if (_isPrivacyLocked) {
+                                  showGlassyToast(context, 'قفل حریم خصوصی فعال است', type: NotificationType.info);
+                                  return;
+                                }
+                                _isBalanceVisible = !_isBalanceVisible;
+                              });
+                            },
                           borderRadius: BorderRadius.circular(8),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -501,18 +497,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ),
                           ),
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 2),
                         StreamBuilder<int?>(
                           stream: _transactionRepository!.watchTotalBalance(),
                           builder: (context, snapshot) {
                             final balance = snapshot.data ?? 0;
                             return Center(
                               child: InkWell(
-                                onTap: () {
-                                  setState(() {
-                                    _isBalanceVisible = !_isBalanceVisible;
-                                  });
-                                },
+                                  onTap: () {
+                                    setState(() {
+                                      if (_isPrivacyLocked) {
+                                        showGlassyToast(context, 'قفل حریم خصوصی فعال است', type: NotificationType.info);
+                                        return;
+                                      }
+                                      _isBalanceVisible = !_isBalanceVisible;
+                                    });
+                                  },
                                 borderRadius: BorderRadius.circular(12),
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -520,13 +520,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     mainAxisSize: MainAxisSize.min,
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Image.asset(
-                                        isDark
-                                            ? 'assets/icons/toman_logo_white.png'
-                                            : 'assets/icons/toman_logo_black.png',
-                                        height: 36,
-                                      ),
-                                      const SizedBox(width: 8),
                                       Text(
                                         _isBalanceVisible
                                             ? formatter.format(balance)
@@ -536,6 +529,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                           fontSize: 34,
                                           fontWeight: FontWeight.bold,
                                           color: colorScheme.onSurface,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
+                                        'تومان',
+                                        style: TextStyle(
+                                          fontFamily: 'PeydaFaNum',
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w500,
+                                          color: colorScheme.onSurfaceVariant,
                                         ),
                                       ),
                                     ],
@@ -719,13 +722,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   // Privacy Setting Card
                   Expanded(
                     child: _buildGridSettingCard(
-                      icon: !_isBalanceVisible ? FontAwesomeIcons.lock : FontAwesomeIcons.lockOpen,
-                      title: 'حریم خصوصی',
+                      icon: _isPrivacyLocked ? FontAwesomeIcons.lock : FontAwesomeIcons.lockOpen,
+                      title: 'قفل حریم خصوصی',
                       subtitle: 'مخفی‌سازی موجودی',
-                      isOn: !_isBalanceVisible,
+                      isOn: _isPrivacyLocked,
                       onTap: () {
                         setState(() {
-                          _isBalanceVisible = !_isBalanceVisible;
+                          _isPrivacyLocked = !_isPrivacyLocked;
+                          if (_isPrivacyLocked) {
+                            _isBalanceVisible = false;
+                          }
                         });
                       },
                       colorScheme: colorScheme,
@@ -859,7 +865,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(20),
-      child: Container(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
         width: double.infinity,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -874,10 +882,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            FaIcon(
-              icon,
-              color: isOn ? const Color(0xFF51A2FF) : colorScheme.onSurfaceVariant,
-              size: 24,
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
+              child: FaIcon(
+                icon,
+                key: ValueKey<FaIconData>(icon),
+                color: isOn ? const Color(0xFF51A2FF) : colorScheme.onSurfaceVariant,
+                size: 24,
+              ),
             ),
             const SizedBox(height: 16),
             Text(

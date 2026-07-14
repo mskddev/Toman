@@ -132,6 +132,7 @@ class BankCard extends ConsumerWidget {
       height: cardHeight,
       margin: const EdgeInsets.only(left: 16),
       child: InkWell(
+        onTap: () => _showCardOptions(context, ref),
         onLongPress: () => _showCardOptions(context, ref),
         borderRadius: BorderRadius.circular(24),
         child: Ink(
@@ -144,53 +145,50 @@ class BankCard extends ConsumerWidget {
             padding: const EdgeInsets.all(24),
             child: Stack(
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      connection.displayName,
-                      style: TextStyle(
-                        fontFamily: 'PeydaFaNum',
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: colorScheme.onSurface,
-                      ),
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  child: Text(
+                    connection.displayName,
+                    style: TextStyle(
+                      fontFamily: 'PeydaFaNum',
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: colorScheme.onSurface,
                     ),
-                    const Spacer(),
-                    StreamBuilder<int?>(
-                      stream: transactionRepository.watchBalanceByConnectionId(connection.id),
-                      builder: (context, snapshot) {
-                        final balance = snapshot.data ?? 0;
-                        return Row(
-                          children: [
-                             Image.asset(
-                               isDark
-                                   ? 'assets/icons/toman_logo_white.png'
-                                   : 'assets/icons/toman_logo_black.png',
-                               height: 20,
-                             ),
-                            const SizedBox(width: 8),
-                            Text(
-                              isBalanceVisible ? formatter.format(balance) : '*****',
-                              style: TextStyle(
-                                fontFamily: 'PeydaFaNum',
-                                fontSize: 22,
-                                fontWeight: FontWeight.w600,
-                                color: colorScheme.onSurface,
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                  ],
+                  ),
                 ),
                 Positioned(
-                  top: -12,
-                  right: -12,
-                  child: IconButton(
-                    icon: Icon(Icons.more_horiz, color: colorScheme.onSurfaceVariant),
-                    onPressed: () => _showCardOptions(context, ref),
+                  bottom: 0,
+                  left: 0,
+                  child: StreamBuilder<int?>(
+                    stream: transactionRepository.watchBalanceByConnectionId(connection.id),
+                    builder: (context, snapshot) {
+                      final balance = snapshot.data ?? 0;
+                      return Row(
+                        children: [
+                          Text(
+                            isBalanceVisible ? formatter.format(balance) : '*****',
+                            style: TextStyle(
+                              fontFamily: 'PeydaFaNum',
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: colorScheme.onSurface,
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            'تومان',
+                            style: TextStyle(
+                              fontFamily: 'PeydaFaNum',
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500,
+                              color: colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ],
