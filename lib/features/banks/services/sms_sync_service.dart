@@ -15,7 +15,7 @@ class SmsSyncService {
 
   SmsSyncService(this._db) : _transactionRepository = TransactionRepository(_db);
 
-  Future<String> syncMessages({int limit = 1000}) async {
+  Future<String> syncMessages({int limit = 500}) async {
     final permission = await Permission.sms.request();
     if (!permission.isGranted) return 'دسترسی به پیامک‌ها داده نشد';
 

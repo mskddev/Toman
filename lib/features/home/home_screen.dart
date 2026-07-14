@@ -17,6 +17,7 @@ import 'package:flow/core/utils/snackbar_utils.dart';
 import 'package:flow/main.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'widgets/analytics_tab.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -30,7 +31,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _isBalanceVisible = true;
   bool _isPrivacyLocked = false;
   bool _isRefreshing = false;
-  int _smsLimit = 1000;
+  int _smsLimit = 500;
   TransactionRepository? _transactionRepository;
   BankConnectionRepository? _bankConnectionRepository;
   late SmsSyncService _smsSyncService;
@@ -54,7 +55,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Future<void> _loadSmsLimit() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
-      _smsLimit = prefs.getInt('sms_scan_limit') ?? 1000;
+      _smsLimit = prefs.getInt('sms_scan_limit') ?? 500;
     });
   }
 
@@ -319,6 +320,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 children: [
                   _buildProfileTab(context),
                   _buildHomeTab(context, colorScheme, formatter),
+                  AnalyticsTab(
+                    transactionRepository: _transactionRepository!,
+                    bankConnectionRepository: _bankConnectionRepository!,
+                  ),
                   _buildMoneyTab(context),
                 ],
               ),
@@ -372,7 +377,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   children: [
                     _buildNavItem(0, FontAwesomeIcons.user, FontAwesomeIcons.solidUser, 'Profile'),
                     _buildNavItem(1, FontAwesomeIcons.house, FontAwesomeIcons.solidHouse, 'Dashboard'),
-                    _buildNavItem(2, FontAwesomeIcons.creditCard, FontAwesomeIcons.solidCreditCard, 'Money'),
+                    _buildNavItem(2, FontAwesomeIcons.chartBar, FontAwesomeIcons.solidChartBar, 'Analytics'),
+                    _buildNavItem(3, FontAwesomeIcons.creditCard, FontAwesomeIcons.solidCreditCard, 'Money'),
                   ],
                 ),
               ),
@@ -794,10 +800,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF51A2FF).withValues(alpha: 0.1),
+                        color: colorScheme.onSurfaceVariant.withValues(alpha: 0.08),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: const Color(0xFF51A2FF).withValues(alpha: 0.3),
+                          color: colorScheme.outlineVariant.withValues(alpha: 0.3),
                         ),
                       ),
                       child: DropdownButtonHideUnderline(
@@ -807,13 +813,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           icon: FaIcon(
                             FontAwesomeIcons.chevronDown,
                             size: 12,
-                            color: const Color(0xFF51A2FF),
+                            color: colorScheme.onSurfaceVariant,
                           ),
                           style: TextStyle(
                             fontFamily: 'PeydaFaNum',
                             fontSize: 14,
                             fontWeight: FontWeight.bold,
-                            color: const Color(0xFF51A2FF),
+                            color: colorScheme.onSurface,
                           ),
                           dropdownColor: colorScheme.surface,
                           items: [100, 250, 500, 1000, 2000].map((value) {
@@ -825,7 +831,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   fontFamily: 'PeydaFaNum',
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
-                                  color: const Color(0xFF51A2FF),
+                                  color: colorScheme.onSurface,
                                 ),
                               ),
                             );
