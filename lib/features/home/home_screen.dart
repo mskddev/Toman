@@ -16,6 +16,7 @@ import 'package:flow/features/home/widgets/bank_card.dart';
 import 'package:flow/core/utils/snackbar_utils.dart';
 import 'package:flow/main.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -29,6 +30,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _isBalanceVisible = true;
   bool _isPrivacyLocked = false;
   bool _isRefreshing = false;
+  int _smsLimit = 1000;
   TransactionRepository? _transactionRepository;
   BankConnectionRepository? _bankConnectionRepository;
   late SmsSyncService _smsSyncService;
@@ -46,6 +48,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _bankConnectionRepository = BankConnectionRepository(db);
     _smsSyncService = SmsSyncService(db);
     _connectionsStream = _bankConnectionRepository!.watchConnections();
+    _loadSmsLimit();
+  }
+
+  Future<void> _loadSmsLimit() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _smsLimit = prefs.getInt('sms_scan_limit') ?? 1000;
+    });
+  }
+
+  Future<void> _saveSmsLimit(int value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('sms_scan_limit', value);
+    setState(() {
+      _smsLimit = value;
+    });
   }
 
   void _showConnectBankBottomSheet() {
@@ -113,7 +131,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           );
                         }
 
-                        final resultMessage = await _smsSyncService.syncMessages();
+                        final resultMessage = await _smsSyncService.syncMessages(limit: _smsLimit);
                         if (homeContext.mounted) {
                           final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
                           showGlassyToast(
@@ -213,7 +231,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           );
                         }
 
-                        final resultMessage = await _smsSyncService.syncMessages();
+                        final resultMessage = await _smsSyncService.syncMessages(limit: _smsLimit);
                         if (homeContext.mounted) {
                           final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
                           showGlassyToast(
@@ -414,7 +432,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       type: NotificationType.loading,
     );
     try {
-      final resultMessage = await _smsSyncService.syncMessages();
+      final resultMessage = await _smsSyncService.syncMessages(limit: _smsLimit);
       if (mounted) {
         dismissLoading();
         final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
@@ -741,7 +759,89 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              const SizedBox(height: 16),
+
+              // SMS Scan Limit Dropdown
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+                    width: 1.5,
+                  ),
+                ),
+                child: Row(
+                  children: [
+                    FaIcon(
+                      FontAwesomeIcons.envelope,
+                      color: colorScheme.onSurfaceVariant,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'تعداد پیامک برای اسکن',
+                      style: TextStyle(
+                        fontFamily: 'PeydaFaNum',
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: colorScheme.onSurface,
+                      ),
+                    ),
+                    const Spacer(),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF51A2FF).withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: const Color(0xFF51A2FF).withValues(alpha: 0.3),
+                        ),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<int>(
+                          value: _smsLimit,
+                          isDense: true,
+                          icon: FaIcon(
+                            FontAwesomeIcons.chevronDown,
+                            size: 12,
+                            color: const Color(0xFF51A2FF),
+                          ),
+                          style: TextStyle(
+                            fontFamily: 'PeydaFaNum',
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF51A2FF),
+                          ),
+                          dropdownColor: colorScheme.surface,
+                          items: [100, 250, 500, 1000, 2000].map((value) {
+                            return DropdownMenuItem<int>(
+                              value: value,
+                              child: Text(
+                                '$value',
+                                style: TextStyle(
+                                  fontFamily: 'PeydaFaNum',
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.bold,
+                                  color: const Color(0xFF51A2FF),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                          onChanged: (value) {
+                            if (value != null) {
+                              _saveSmsLimit(value);
+                            }
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
 
               
               Container(
