@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:flow/database/app_database.dart';
 import 'package:flow/features/home/home_screen.dart';
 import 'package:flow/main.dart';
 
 void main() {
   testWidgets('App main screen pumps successfully with in-memory database', (WidgetTester tester) async {
+    await initializeDateFormatting('fa');
     final db = AppDatabase.forTesting(NativeDatabase.memory());
 
     await tester.pumpWidget(

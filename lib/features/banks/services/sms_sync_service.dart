@@ -8,6 +8,16 @@ import '../parsers/bank_parser.dart';
 import '../parsers/blu_parser.dart';
 import '../parsers/saderat_parser.dart';
 
+enum SyncResultType { success, noNewTransactions, permissionDenied, noConnections, error }
+
+class SyncResult {
+  final SyncResultType type;
+  final String message;
+  final int newTransactionsCount;
+
+  SyncResult(this.type, this.message, {this.newTransactionsCount = 0});
+}
+
 class SmsSyncService {
   final AppDatabase _db;
   final TransactionRepository _transactionRepository;
@@ -15,13 +25,13 @@ class SmsSyncService {
 
   SmsSyncService(this._db) : _transactionRepository = TransactionRepository(_db);
 
-  Future<String> syncMessages({int limit = 500}) async {
+  Future<SyncResult> syncMessages({int limit = 500}) async {
     final permission = await Permission.sms.request();
-    if (!permission.isGranted) return 'دسترسی به پیامک‌ها داده نشد';
+    if (!permission.isGranted) return SyncResult(SyncResultType.permissionDenied, 'دسترسی به پیامک‌ها داده نشد');
 
     // Get active bank connections
     final connections = await _db.select(_db.bankConnections).get();
-    if (connections.isEmpty) return 'هیچ حساب بانکی متصلی یافت نشد';
+    if (connections.isEmpty) return SyncResult(SyncResultType.noConnections, 'هیچ حساب بانکی متصلی یافت نشد');
 
     // Pre-fetch all processed SMS IDs from the database once to avoid N queries inside the loop
     final processedMsgs = await _db.select(_db.smsMessages).get();
@@ -34,15 +44,12 @@ class SmsSyncService {
     );
 
     int newTransactions = 0;
-    int skippedMessages = 0;
-    int processedMessages = 0;
     
     final List<TransactionsCompanion> newTransactionsList = [];
     final List<SmsMessagesCompanion> newSmsList = [];
 
     for (final message in messages) {
       // Fast check: Does any parser claim this message for an active connection?
-      // This protects privacy (we don't query DB for personal SMS) and optimizes speed.
       BankConnection? matchingConnection;
       BankParser? matchingParser;
       
@@ -59,7 +66,6 @@ class SmsSyncService {
       }
 
       if (matchingParser == null) {
-        skippedMessages++;
         continue; // Not a relevant bank message, skip entirely
       }
 
@@ -67,11 +73,9 @@ class SmsSyncService {
       
       // Check in-memory processed IDs set first (extremely fast, O(1))
       if (msgIdStr != null && processedSmsIds.contains(msgIdStr)) {
-        skippedMessages++;
         continue;
       }
 
-      processedMessages++;
       final parsed = matchingParser.parse(message.body ?? '');
       if (parsed != null) {
         newTransactionsList.add(TransactionsCompanion.insert(
@@ -79,7 +83,7 @@ class SmsSyncService {
           bankConnectionId: Value(matchingConnection!.id),
           amount: parsed.amount,
           balanceAfter: Value(parsed.balanceAfter),
-          type: parsed.type.toString(),
+          type: parsed.type.name,
           title: Value(message.sender),
           description: Value(message.body),
           smsId: Value(message.id.toString()),
@@ -113,13 +117,11 @@ class SmsSyncService {
         }
       });
     }
-    final String resultMessage;
+
     if (newTransactions == 0) {
-      resultMessage = 'همگام‌سازی انجام شد';
+      return SyncResult(SyncResultType.noNewTransactions, 'همگام‌سازی انجام شد');
     } else {
-      resultMessage = 'همگام‌سازی انجام شد\n$newTransactions تراکنش جدید اضافه شد';
+      return SyncResult(SyncResultType.success, 'همگام‌سازی انجام شد\n$newTransactions تراکنش جدید اضافه شد', newTransactionsCount: newTransactions);
     }
-    debugPrint(resultMessage);
-    return resultMessage;
   }
 }

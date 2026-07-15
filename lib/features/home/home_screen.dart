@@ -16,8 +16,9 @@ import 'package:flow/features/home/widgets/bank_card.dart';
 import 'package:flow/core/utils/snackbar_utils.dart';
 import 'package:flow/main.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'widgets/analytics_tab.dart';
+import 'package:flow/features/home/providers/home_provider.dart';
+import 'package:flow/features/home/widgets/analytics_tab.dart';
+import 'package:flow/features/home/widgets/ui/setting_card.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -27,11 +28,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  int _currentIndex = 1; // Starts on Home (index 1)
-  bool _isBalanceVisible = true;
-  bool _isPrivacyLocked = false;
   bool _isRefreshing = false;
-  int _smsLimit = 500;
   TransactionRepository? _transactionRepository;
   BankConnectionRepository? _bankConnectionRepository;
   late SmsSyncService _smsSyncService;
@@ -49,23 +46,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     _bankConnectionRepository = BankConnectionRepository(db);
     _smsSyncService = SmsSyncService(db);
     _connectionsStream = _bankConnectionRepository!.watchConnections();
-    _loadSmsLimit();
   }
 
-  Future<void> _loadSmsLimit() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _smsLimit = prefs.getInt('sms_scan_limit') ?? 500;
-    });
-  }
-
-  Future<void> _saveSmsLimit(int value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('sms_scan_limit', value);
-    setState(() {
-      _smsLimit = value;
-    });
-  }
+  // Remove _loadSmsLimit and _saveSmsLimit
+  // Replace with direct calls to ref.read(homeProvider.notifier)
 
   void _showConnectBankBottomSheet() {
     final colorScheme = Theme.of(context).colorScheme;
@@ -132,13 +116,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           );
                         }
 
-                        final resultMessage = await _smsSyncService.syncMessages(limit: _smsLimit);
+                        final syncResult = await _smsSyncService.syncMessages(limit: ref.read(homeProvider).smsLimit);
                         if (homeContext.mounted) {
-                          final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
                           showGlassyToast(
                             homeContext,
-                            resultMessage,
-                            type: isSuccess ? NotificationType.success : NotificationType.warning,
+                            syncResult.message,
+                            type: syncResult.type == SyncResultType.success ? NotificationType.success : NotificationType.warning,
                           );
                         }
                       } catch (e) {
@@ -232,13 +215,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           );
                         }
 
-                        final resultMessage = await _smsSyncService.syncMessages(limit: _smsLimit);
+                        final syncResult = await _smsSyncService.syncMessages(limit: ref.read(homeProvider).smsLimit);
                         if (homeContext.mounted) {
-                          final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
                           showGlassyToast(
                             homeContext,
-                            resultMessage,
-                            type: isSuccess ? NotificationType.success : NotificationType.warning,
+                            syncResult.message,
+                            type: syncResult.type == SyncResultType.success ? NotificationType.success : NotificationType.warning,
                           );
                         }
                       } catch (e) {
@@ -316,7 +298,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // Tab contents (uses IndexedStack to preserve scroll states and prevent stream re-subscriptions)
             Positioned.fill(
               child: IndexedStack(
-                index: _currentIndex,
+                index: ref.watch(homeProvider).currentIndex,
                 children: [
                   _buildProfileTab(context),
                   _buildHomeTab(context, colorScheme, formatter),
@@ -390,7 +372,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   }
 
   Widget _buildNavItem(int index, FaIconData outlineIcon, FaIconData solidIcon, String label) {
-    final isSelected = _currentIndex == index;
+    final isSelected = ref.watch(homeProvider).currentIndex == index;
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = colorScheme.brightness == Brightness.dark;
     
@@ -404,9 +386,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
-          setState(() {
-            _currentIndex = index;
-          });
+          ref.read(homeProvider.notifier).setTabIndex(index);
         },
         child: Center(
           child: AnimatedContainer(
@@ -432,20 +412,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     setState(() {
       _isRefreshing = true;
     });
-    final dismissLoading = showGlassyToast(
+        final dismissLoading = showGlassyToast(
       context,
       'در حال همگام‌سازی پیامک‌ها...',
       type: NotificationType.loading,
     );
     try {
-      final resultMessage = await _smsSyncService.syncMessages(limit: _smsLimit);
+      final syncResult = await _smsSyncService.syncMessages(limit: ref.read(homeProvider).smsLimit);
       if (mounted) {
         dismissLoading();
-        final isSuccess = resultMessage.startsWith('همگام‌سازی انجام شد');
         showGlassyToast(
           context,
-          resultMessage,
-          type: isSuccess ? NotificationType.success : NotificationType.warning,
+          syncResult.message,
+          type: syncResult.type == SyncResultType.success ? NotificationType.success : NotificationType.warning,
         );
       }
     } catch (e) {
@@ -457,7 +436,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           type: NotificationType.error,
         );
       }
-    } finally {
+    }
+ finally {
       if (mounted) {
         setState(() {
           _isRefreshing = false;
@@ -491,13 +471,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         const SizedBox(height: 16),
                         InkWell(
                             onTap: () {
-                              setState(() {
-                                if (_isPrivacyLocked) {
-                                  showGlassyToast(context, 'قفل حریم خصوصی فعال است', type: NotificationType.info);
-                                  return;
-                                }
-                                _isBalanceVisible = !_isBalanceVisible;
-                              });
+                              if (ref.read(homeProvider).isPrivacyLocked) {
+                                showGlassyToast(context, 'قفل حریم خصوصی فعال است', type: NotificationType.info);
+                                return;
+                              }
+                              ref.read(homeProvider.notifier).toggleBalanceVisibility();
                             },
                           borderRadius: BorderRadius.circular(8),
                           child: Padding(
@@ -517,7 +495,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 ),
                                 const SizedBox(width: 8),
                                 Icon(
-                                  _isBalanceVisible
+                                  ref.watch(homeProvider).isBalanceVisible
                                       ? Icons.visibility
                                       : Icons.visibility_off,
                                   size: 22,
@@ -535,13 +513,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             return Center(
                               child: InkWell(
                                   onTap: () {
-                                    setState(() {
-                                      if (_isPrivacyLocked) {
-                                        showGlassyToast(context, 'قفل حریم خصوصی فعال است', type: NotificationType.info);
-                                        return;
-                                      }
-                                      _isBalanceVisible = !_isBalanceVisible;
-                                    });
+                                    if (ref.read(homeProvider).isPrivacyLocked) {
+                                      showGlassyToast(context, 'قفل حریم خصوصی فعال است', type: NotificationType.info);
+                                      return;
+                                    }
+                                    ref.read(homeProvider.notifier).toggleBalanceVisibility();
                                   },
                                 borderRadius: BorderRadius.circular(12),
                                 child: Padding(
@@ -551,7 +527,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Text(
-                                        _isBalanceVisible
+                                        ref.watch(homeProvider).isBalanceVisible
                                             ? formatter.format(balance)
                                             : '*****',
                                         style: TextStyle(
@@ -669,7 +645,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         return BankCard(
                           connection: connections[index],
                           transactionRepository: _transactionRepository!,
-                          isBalanceVisible: _isBalanceVisible,
+                          isBalanceVisible: ref.watch(homeProvider).isBalanceVisible,
                         );
                       },
                     );
@@ -731,7 +707,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 children: [
                   // Theme Setting Card
                   Expanded(
-                    child: _buildGridSettingCard(
+                    child: SettingCard(
                       icon: isDark ? FontAwesomeIcons.solidMoon : FontAwesomeIcons.moon,
                       title: 'پوسته برنامه',
                       subtitle: isDark ? 'حالت تاریک' : 'حالت روشن',
@@ -746,18 +722,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   const SizedBox(width: 16),
                   // Privacy Setting Card
                   Expanded(
-                    child: _buildGridSettingCard(
-                      icon: _isPrivacyLocked ? FontAwesomeIcons.lock : FontAwesomeIcons.lockOpen,
+                    child: SettingCard(
+                      icon: ref.watch(homeProvider).isPrivacyLocked ? FontAwesomeIcons.lock : FontAwesomeIcons.lockOpen,
                       title: 'قفل حریم خصوصی',
                       subtitle: 'مخفی‌سازی موجودی',
-                      isOn: _isPrivacyLocked,
+                      isOn: ref.watch(homeProvider).isPrivacyLocked,
                       onTap: () {
-                        setState(() {
-                          _isPrivacyLocked = !_isPrivacyLocked;
-                          if (_isPrivacyLocked) {
-                            _isBalanceVisible = false;
-                          }
-                        });
+                        ref.read(homeProvider.notifier).togglePrivacyLock();
                       },
                       colorScheme: colorScheme,
                       isDark: isDark,
@@ -808,7 +779,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                       ),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButton<int>(
-                          value: _smsLimit,
+                          value: ref.read(homeProvider).smsLimit,
                           isDense: true,
                           icon: FaIcon(
                             FontAwesomeIcons.chevronDown,
@@ -838,7 +809,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           }).toList(),
                           onChanged: (value) {
                             if (value != null) {
-                              _saveSmsLimit(value);
+                              ref.read(homeProvider.notifier).updateSmsLimit(value);
                             }
                           },
                         ),
@@ -955,75 +926,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     );
   }
 
-  Widget _buildGridSettingCard({
-    required FaIconData icon,
-    required String title,
-    required String subtitle,
-    required bool isOn,
-    required VoidCallback onTap,
-    required ColorScheme colorScheme,
-    required bool isDark,
-  }) {
-    final activeBg = const Color(0xFF51A2FF).withValues(alpha: 0.15);
-    final inactiveBg = isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02);
-    final activeBorder = const Color(0xFF51A2FF);
-    final inactiveBorder = colorScheme.outlineVariant.withValues(alpha: 0.3);
-
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: isOn ? activeBg : inactiveBg,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: isOn ? activeBorder : inactiveBorder,
-            width: 1.5,
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              transitionBuilder: (child, animation) => ScaleTransition(scale: animation, child: child),
-              child: FaIcon(
-                icon,
-                key: ValueKey<FaIconData>(icon),
-                color: isOn ? const Color(0xFF51A2FF) : colorScheme.onSurfaceVariant,
-                size: 24,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontFamily: 'PeydaFaNum',
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'PeydaFaNum',
-                fontSize: 12,
-                color: colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   void _showResetConfirmDialog() async {
     final colorScheme = Theme.of(context).colorScheme;

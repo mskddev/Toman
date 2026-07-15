@@ -717,6 +717,344 @@ class BankConnectionsCompanion extends UpdateCompanion<BankConnection> {
   }
 }
 
+class $CategoriesTable extends Categories
+    with TableInfo<$CategoriesTable, Category> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CategoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _iconMeta = const VerificationMeta('icon');
+  @override
+  late final GeneratedColumn<String> icon = GeneratedColumn<String>(
+    'icon',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<int> color = GeneratedColumn<int>(
+    'color',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, icon, color, type];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'categories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Category> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('icon')) {
+      context.handle(
+        _iconMeta,
+        icon.isAcceptableOrUnknown(data['icon']!, _iconMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_iconMeta);
+    }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colorMeta);
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_typeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Category map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Category(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      icon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon'],
+      )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+    );
+  }
+
+  @override
+  $CategoriesTable createAlias(String alias) {
+    return $CategoriesTable(attachedDatabase, alias);
+  }
+}
+
+class Category extends DataClass implements Insertable<Category> {
+  final int id;
+  final String name;
+  final String icon;
+  final int color;
+  final String type;
+  const Category({
+    required this.id,
+    required this.name,
+    required this.icon,
+    required this.color,
+    required this.type,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['icon'] = Variable<String>(icon);
+    map['color'] = Variable<int>(color);
+    map['type'] = Variable<String>(type);
+    return map;
+  }
+
+  CategoriesCompanion toCompanion(bool nullToAbsent) {
+    return CategoriesCompanion(
+      id: Value(id),
+      name: Value(name),
+      icon: Value(icon),
+      color: Value(color),
+      type: Value(type),
+    );
+  }
+
+  factory Category.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Category(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      icon: serializer.fromJson<String>(json['icon']),
+      color: serializer.fromJson<int>(json['color']),
+      type: serializer.fromJson<String>(json['type']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'icon': serializer.toJson<String>(icon),
+      'color': serializer.toJson<int>(color),
+      'type': serializer.toJson<String>(type),
+    };
+  }
+
+  Category copyWith({
+    int? id,
+    String? name,
+    String? icon,
+    int? color,
+    String? type,
+  }) => Category(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    icon: icon ?? this.icon,
+    color: color ?? this.color,
+    type: type ?? this.type,
+  );
+  Category copyWithCompanion(CategoriesCompanion data) {
+    return Category(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      icon: data.icon.present ? data.icon.value : this.icon,
+      color: data.color.present ? data.color.value : this.color,
+      type: data.type.present ? data.type.value : this.type,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Category(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('icon: $icon, ')
+          ..write('color: $color, ')
+          ..write('type: $type')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, icon, color, type);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Category &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.icon == this.icon &&
+          other.color == this.color &&
+          other.type == this.type);
+}
+
+class CategoriesCompanion extends UpdateCompanion<Category> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> icon;
+  final Value<int> color;
+  final Value<String> type;
+  const CategoriesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.icon = const Value.absent(),
+    this.color = const Value.absent(),
+    this.type = const Value.absent(),
+  });
+  CategoriesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String icon,
+    required int color,
+    required String type,
+  }) : name = Value(name),
+       icon = Value(icon),
+       color = Value(color),
+       type = Value(type);
+  static Insertable<Category> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? icon,
+    Expression<int>? color,
+    Expression<String>? type,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (icon != null) 'icon': icon,
+      if (color != null) 'color': color,
+      if (type != null) 'type': type,
+    });
+  }
+
+  CategoriesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? icon,
+    Value<int>? color,
+    Value<String>? type,
+  }) {
+    return CategoriesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      icon: icon ?? this.icon,
+      color: color ?? this.color,
+      type: type ?? this.type,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (icon.present) {
+      map['icon'] = Variable<String>(icon.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<int>(color.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoriesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('icon: $icon, ')
+          ..write('color: $color, ')
+          ..write('type: $type')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $TransactionsTable extends Transactions
     with TableInfo<$TransactionsTable, Transaction> {
   @override
@@ -784,6 +1122,20 @@ class $TransactionsTable extends Transactions
     type: DriftSqlType.int,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<int> categoryId = GeneratedColumn<int>(
+    'category_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES categories (id)',
+    ),
+  );
   static const VerificationMeta _typeMeta = const VerificationMeta('type');
   @override
   late final GeneratedColumn<String> type = GeneratedColumn<String>(
@@ -841,6 +1193,7 @@ class $TransactionsTable extends Transactions
     bankConnectionId,
     amount,
     balanceAfter,
+    categoryId,
     type,
     title,
     description,
@@ -894,6 +1247,12 @@ class $TransactionsTable extends Transactions
           data['balance_after']!,
           _balanceAfterMeta,
         ),
+      );
+    }
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
       );
     }
     if (data.containsKey('type')) {
@@ -960,6 +1319,10 @@ class $TransactionsTable extends Transactions
         DriftSqlType.int,
         data['${effectivePrefix}balance_after'],
       ),
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}category_id'],
+      ),
       type: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}type'],
@@ -995,6 +1358,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   final int? bankConnectionId;
   final int amount;
   final int? balanceAfter;
+  final int? categoryId;
   final String type;
   final String? title;
   final String? description;
@@ -1006,6 +1370,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     this.bankConnectionId,
     required this.amount,
     this.balanceAfter,
+    this.categoryId,
     required this.type,
     this.title,
     this.description,
@@ -1023,6 +1388,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     map['amount'] = Variable<int>(amount);
     if (!nullToAbsent || balanceAfter != null) {
       map['balance_after'] = Variable<int>(balanceAfter);
+    }
+    if (!nullToAbsent || categoryId != null) {
+      map['category_id'] = Variable<int>(categoryId);
     }
     map['type'] = Variable<String>(type);
     if (!nullToAbsent || title != null) {
@@ -1049,6 +1417,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       balanceAfter: balanceAfter == null && nullToAbsent
           ? const Value.absent()
           : Value(balanceAfter),
+      categoryId: categoryId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(categoryId),
       type: Value(type),
       title: title == null && nullToAbsent
           ? const Value.absent()
@@ -1074,6 +1445,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       bankConnectionId: serializer.fromJson<int?>(json['bankConnectionId']),
       amount: serializer.fromJson<int>(json['amount']),
       balanceAfter: serializer.fromJson<int?>(json['balanceAfter']),
+      categoryId: serializer.fromJson<int?>(json['categoryId']),
       type: serializer.fromJson<String>(json['type']),
       title: serializer.fromJson<String?>(json['title']),
       description: serializer.fromJson<String?>(json['description']),
@@ -1090,6 +1462,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       'bankConnectionId': serializer.toJson<int?>(bankConnectionId),
       'amount': serializer.toJson<int>(amount),
       'balanceAfter': serializer.toJson<int?>(balanceAfter),
+      'categoryId': serializer.toJson<int?>(categoryId),
       'type': serializer.toJson<String>(type),
       'title': serializer.toJson<String?>(title),
       'description': serializer.toJson<String?>(description),
@@ -1104,6 +1477,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     Value<int?> bankConnectionId = const Value.absent(),
     int? amount,
     Value<int?> balanceAfter = const Value.absent(),
+    Value<int?> categoryId = const Value.absent(),
     String? type,
     Value<String?> title = const Value.absent(),
     Value<String?> description = const Value.absent(),
@@ -1117,6 +1491,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
         : this.bankConnectionId,
     amount: amount ?? this.amount,
     balanceAfter: balanceAfter.present ? balanceAfter.value : this.balanceAfter,
+    categoryId: categoryId.present ? categoryId.value : this.categoryId,
     type: type ?? this.type,
     title: title.present ? title.value : this.title,
     description: description.present ? description.value : this.description,
@@ -1134,6 +1509,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       balanceAfter: data.balanceAfter.present
           ? data.balanceAfter.value
           : this.balanceAfter,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
       type: data.type.present ? data.type.value : this.type,
       title: data.title.present ? data.title.value : this.title,
       description: data.description.present
@@ -1152,6 +1530,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ..write('bankConnectionId: $bankConnectionId, ')
           ..write('amount: $amount, ')
           ..write('balanceAfter: $balanceAfter, ')
+          ..write('categoryId: $categoryId, ')
           ..write('type: $type, ')
           ..write('title: $title, ')
           ..write('description: $description, ')
@@ -1168,6 +1547,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     bankConnectionId,
     amount,
     balanceAfter,
+    categoryId,
     type,
     title,
     description,
@@ -1183,6 +1563,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           other.bankConnectionId == this.bankConnectionId &&
           other.amount == this.amount &&
           other.balanceAfter == this.balanceAfter &&
+          other.categoryId == this.categoryId &&
           other.type == this.type &&
           other.title == this.title &&
           other.description == this.description &&
@@ -1196,6 +1577,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<int?> bankConnectionId;
   final Value<int> amount;
   final Value<int?> balanceAfter;
+  final Value<int?> categoryId;
   final Value<String> type;
   final Value<String?> title;
   final Value<String?> description;
@@ -1207,6 +1589,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.bankConnectionId = const Value.absent(),
     this.amount = const Value.absent(),
     this.balanceAfter = const Value.absent(),
+    this.categoryId = const Value.absent(),
     this.type = const Value.absent(),
     this.title = const Value.absent(),
     this.description = const Value.absent(),
@@ -1219,6 +1602,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.bankConnectionId = const Value.absent(),
     required int amount,
     this.balanceAfter = const Value.absent(),
+    this.categoryId = const Value.absent(),
     required String type,
     this.title = const Value.absent(),
     this.description = const Value.absent(),
@@ -1233,6 +1617,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Expression<int>? bankConnectionId,
     Expression<int>? amount,
     Expression<int>? balanceAfter,
+    Expression<int>? categoryId,
     Expression<String>? type,
     Expression<String>? title,
     Expression<String>? description,
@@ -1245,6 +1630,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       if (bankConnectionId != null) 'bank_connection_id': bankConnectionId,
       if (amount != null) 'amount': amount,
       if (balanceAfter != null) 'balance_after': balanceAfter,
+      if (categoryId != null) 'category_id': categoryId,
       if (type != null) 'type': type,
       if (title != null) 'title': title,
       if (description != null) 'description': description,
@@ -1259,6 +1645,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Value<int?>? bankConnectionId,
     Value<int>? amount,
     Value<int?>? balanceAfter,
+    Value<int?>? categoryId,
     Value<String>? type,
     Value<String?>? title,
     Value<String?>? description,
@@ -1271,6 +1658,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       bankConnectionId: bankConnectionId ?? this.bankConnectionId,
       amount: amount ?? this.amount,
       balanceAfter: balanceAfter ?? this.balanceAfter,
+      categoryId: categoryId ?? this.categoryId,
       type: type ?? this.type,
       title: title ?? this.title,
       description: description ?? this.description,
@@ -1296,6 +1684,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     }
     if (balanceAfter.present) {
       map['balance_after'] = Variable<int>(balanceAfter.value);
+    }
+    if (categoryId.present) {
+      map['category_id'] = Variable<int>(categoryId.value);
     }
     if (type.present) {
       map['type'] = Variable<String>(type.value);
@@ -1323,6 +1714,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
           ..write('bankConnectionId: $bankConnectionId, ')
           ..write('amount: $amount, ')
           ..write('balanceAfter: $balanceAfter, ')
+          ..write('categoryId: $categoryId, ')
           ..write('type: $type, ')
           ..write('title: $title, ')
           ..write('description: $description, ')
@@ -1799,6 +2191,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $BankConnectionsTable bankConnections = $BankConnectionsTable(
     this,
   );
+  late final $CategoriesTable categories = $CategoriesTable(this);
   late final $TransactionsTable transactions = $TransactionsTable(this);
   late final $SmsMessagesTable smsMessages = $SmsMessagesTable(this);
   @override
@@ -1808,6 +2201,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     accounts,
     bankConnections,
+    categories,
     transactions,
     smsMessages,
   ];
@@ -2417,6 +2811,301 @@ typedef $$BankConnectionsTableProcessedTableManager =
       BankConnection,
       PrefetchHooks Function({bool transactionsRefs})
     >;
+typedef $$CategoriesTableCreateCompanionBuilder =
+    CategoriesCompanion Function({
+      Value<int> id,
+      required String name,
+      required String icon,
+      required int color,
+      required String type,
+    });
+typedef $$CategoriesTableUpdateCompanionBuilder =
+    CategoriesCompanion Function({
+      Value<int> id,
+      Value<String> name,
+      Value<String> icon,
+      Value<int> color,
+      Value<String> type,
+    });
+
+final class $$CategoriesTableReferences
+    extends BaseReferences<_$AppDatabase, $CategoriesTable, Category> {
+  $$CategoriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$TransactionsTable, List<Transaction>>
+  _transactionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.transactions,
+    aliasName: 'categories__id__transactions__category_id',
+  );
+
+  $$TransactionsTableProcessedTableManager get transactionsRefs {
+    final manager = $$TransactionsTableTableManager(
+      $_db,
+      $_db.transactions,
+    ).filter((f) => f.categoryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_transactionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CategoriesTableFilterComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get icon => $composableBuilder(
+    column: $table.icon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> transactionsRefs(
+    Expression<bool> Function($$TransactionsTableFilterComposer f) f,
+  ) {
+    final $$TransactionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableFilterComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CategoriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get icon => $composableBuilder(
+    column: $table.icon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CategoriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get icon =>
+      $composableBuilder(column: $table.icon, builder: (column) => column);
+
+  GeneratedColumn<int> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  Expression<T> transactionsRefs<T extends Object>(
+    Expression<T> Function($$TransactionsTableAnnotationComposer a) f,
+  ) {
+    final $$TransactionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.transactions,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TransactionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.transactions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CategoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CategoriesTable,
+          Category,
+          $$CategoriesTableFilterComposer,
+          $$CategoriesTableOrderingComposer,
+          $$CategoriesTableAnnotationComposer,
+          $$CategoriesTableCreateCompanionBuilder,
+          $$CategoriesTableUpdateCompanionBuilder,
+          (Category, $$CategoriesTableReferences),
+          Category,
+          PrefetchHooks Function({bool transactionsRefs})
+        > {
+  $$CategoriesTableTableManager(_$AppDatabase db, $CategoriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CategoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CategoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CategoriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> icon = const Value.absent(),
+                Value<int> color = const Value.absent(),
+                Value<String> type = const Value.absent(),
+              }) => CategoriesCompanion(
+                id: id,
+                name: name,
+                icon: icon,
+                color: color,
+                type: type,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                required String icon,
+                required int color,
+                required String type,
+              }) => CategoriesCompanion.insert(
+                id: id,
+                name: name,
+                icon: icon,
+                color: color,
+                type: type,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CategoriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({transactionsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (transactionsRefs) db.transactions],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (transactionsRefs)
+                    await $_getPrefetchedData<
+                      Category,
+                      $CategoriesTable,
+                      Transaction
+                    >(
+                      currentTable: table,
+                      referencedTable: $$CategoriesTableReferences
+                          ._transactionsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$CategoriesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).transactionsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.categoryId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CategoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CategoriesTable,
+      Category,
+      $$CategoriesTableFilterComposer,
+      $$CategoriesTableOrderingComposer,
+      $$CategoriesTableAnnotationComposer,
+      $$CategoriesTableCreateCompanionBuilder,
+      $$CategoriesTableUpdateCompanionBuilder,
+      (Category, $$CategoriesTableReferences),
+      Category,
+      PrefetchHooks Function({bool transactionsRefs})
+    >;
 typedef $$TransactionsTableCreateCompanionBuilder =
     TransactionsCompanion Function({
       Value<int> id,
@@ -2424,6 +3113,7 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       Value<int?> bankConnectionId,
       required int amount,
       Value<int?> balanceAfter,
+      Value<int?> categoryId,
       required String type,
       Value<String?> title,
       Value<String?> description,
@@ -2437,6 +3127,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<int?> bankConnectionId,
       Value<int> amount,
       Value<int?> balanceAfter,
+      Value<int?> categoryId,
       Value<String> type,
       Value<String?> title,
       Value<String?> description,
@@ -2477,6 +3168,23 @@ final class $$TransactionsTableReferences
       $_db.bankConnections,
     ).filter((f) => f.id.sqlEquals($_column));
     final item = $_typedResult.readTableOrNull(_bankConnectionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CategoriesTable _categoryIdTable(_$AppDatabase db) =>
+      db.categories.createAlias('transactions__category_id__categories__id');
+
+  $$CategoriesTableProcessedTableManager? get categoryId {
+    final $_column = $_itemColumn<int>('category_id');
+    if ($_column == null) return null;
+    final manager = $$CategoriesTableTableManager(
+      $_db,
+      $_db.categories,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
     if (item == null) return manager;
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: [item]),
@@ -2570,6 +3278,29 @@ class $$TransactionsTableFilterComposer
           }) => $$BankConnectionsTableFilterComposer(
             $db: $db,
             $table: $db.bankConnections,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CategoriesTableFilterComposer get categoryId {
+    final $$CategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.categories,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2674,6 +3405,29 @@ class $$TransactionsTableOrderingComposer
     );
     return composer;
   }
+
+  $$CategoriesTableOrderingComposer get categoryId {
+    final $$CategoriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$TransactionsTableAnnotationComposer
@@ -2758,6 +3512,29 @@ class $$TransactionsTableAnnotationComposer
     );
     return composer;
   }
+
+  $$CategoriesTableAnnotationComposer get categoryId {
+    final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$TransactionsTableTableManager
@@ -2773,7 +3550,11 @@ class $$TransactionsTableTableManager
           $$TransactionsTableUpdateCompanionBuilder,
           (Transaction, $$TransactionsTableReferences),
           Transaction,
-          PrefetchHooks Function({bool accountId, bool bankConnectionId})
+          PrefetchHooks Function({
+            bool accountId,
+            bool bankConnectionId,
+            bool categoryId,
+          })
         > {
   $$TransactionsTableTableManager(_$AppDatabase db, $TransactionsTable table)
     : super(
@@ -2793,6 +3574,7 @@ class $$TransactionsTableTableManager
                 Value<int?> bankConnectionId = const Value.absent(),
                 Value<int> amount = const Value.absent(),
                 Value<int?> balanceAfter = const Value.absent(),
+                Value<int?> categoryId = const Value.absent(),
                 Value<String> type = const Value.absent(),
                 Value<String?> title = const Value.absent(),
                 Value<String?> description = const Value.absent(),
@@ -2804,6 +3586,7 @@ class $$TransactionsTableTableManager
                 bankConnectionId: bankConnectionId,
                 amount: amount,
                 balanceAfter: balanceAfter,
+                categoryId: categoryId,
                 type: type,
                 title: title,
                 description: description,
@@ -2817,6 +3600,7 @@ class $$TransactionsTableTableManager
                 Value<int?> bankConnectionId = const Value.absent(),
                 required int amount,
                 Value<int?> balanceAfter = const Value.absent(),
+                Value<int?> categoryId = const Value.absent(),
                 required String type,
                 Value<String?> title = const Value.absent(),
                 Value<String?> description = const Value.absent(),
@@ -2828,6 +3612,7 @@ class $$TransactionsTableTableManager
                 bankConnectionId: bankConnectionId,
                 amount: amount,
                 balanceAfter: balanceAfter,
+                categoryId: categoryId,
                 type: type,
                 title: title,
                 description: description,
@@ -2843,7 +3628,11 @@ class $$TransactionsTableTableManager
               )
               .toList(),
           prefetchHooksCallback:
-              ({accountId = false, bankConnectionId = false}) {
+              ({
+                accountId = false,
+                bankConnectionId = false,
+                categoryId = false,
+              }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [],
@@ -2893,6 +3682,21 @@ class $$TransactionsTableTableManager
                                   )
                                   as T;
                         }
+                        if (categoryId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.categoryId,
+                                    referencedTable:
+                                        $$TransactionsTableReferences
+                                            ._categoryIdTable(db),
+                                    referencedColumn:
+                                        $$TransactionsTableReferences
+                                            ._categoryIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
                         return state;
                       },
@@ -2917,7 +3721,11 @@ typedef $$TransactionsTableProcessedTableManager =
       $$TransactionsTableUpdateCompanionBuilder,
       (Transaction, $$TransactionsTableReferences),
       Transaction,
-      PrefetchHooks Function({bool accountId, bool bankConnectionId})
+      PrefetchHooks Function({
+        bool accountId,
+        bool bankConnectionId,
+        bool categoryId,
+      })
     >;
 typedef $$SmsMessagesTableCreateCompanionBuilder =
     SmsMessagesCompanion Function({
@@ -3163,6 +3971,8 @@ class $AppDatabaseManager {
       $$AccountsTableTableManager(_db, _db.accounts);
   $$BankConnectionsTableTableManager get bankConnections =>
       $$BankConnectionsTableTableManager(_db, _db.bankConnections);
+  $$CategoriesTableTableManager get categories =>
+      $$CategoriesTableTableManager(_db, _db.categories);
   $$TransactionsTableTableManager get transactions =>
       $$TransactionsTableTableManager(_db, _db.transactions);
   $$SmsMessagesTableTableManager get smsMessages =>
