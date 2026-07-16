@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import '../app_database.dart';
-import '../../features/home/services/analytics_types.dart';
+import '../../features/analytics/models/category_summary.dart';
+import '../../features/analytics/models/trend_data.dart';
 
 class MonthlySummary {
   final int income;
@@ -81,6 +82,10 @@ class TransactionRepository {
 
   Future<int> insertTransaction(TransactionsCompanion transaction) {
     return _db.into(_db.transactions).insert(transaction);
+  }
+
+  Future<void> updateTransaction(int id, TransactionsCompanion transaction) {
+    return (_db.update(_db.transactions)..where((t) => t.id.equals(id))).write(transaction);
   }
 
   Stream<List<Transaction>> watchAllTransactions() {

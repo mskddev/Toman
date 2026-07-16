@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:intl/intl.dart';
-import '../../../services/analytics_types.dart';
+import '../../../../analytics/models/trend_data.dart';
 
 enum TrendPeriod { week, month, year }
 

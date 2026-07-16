@@ -1145,6 +1145,17 @@ class $TransactionsTable extends Transactions
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _directionMeta = const VerificationMeta(
+    'direction',
+  );
+  @override
+  late final GeneratedColumn<String> direction = GeneratedColumn<String>(
+    'direction',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _titleMeta = const VerificationMeta('title');
   @override
   late final GeneratedColumn<String> title = GeneratedColumn<String>(
@@ -1195,6 +1206,7 @@ class $TransactionsTable extends Transactions
     balanceAfter,
     categoryId,
     type,
+    direction,
     title,
     description,
     smsId,
@@ -1263,6 +1275,12 @@ class $TransactionsTable extends Transactions
     } else if (isInserting) {
       context.missing(_typeMeta);
     }
+    if (data.containsKey('direction')) {
+      context.handle(
+        _directionMeta,
+        direction.isAcceptableOrUnknown(data['direction']!, _directionMeta),
+      );
+    }
     if (data.containsKey('title')) {
       context.handle(
         _titleMeta,
@@ -1327,6 +1345,10 @@ class $TransactionsTable extends Transactions
         DriftSqlType.string,
         data['${effectivePrefix}type'],
       )!,
+      direction: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}direction'],
+      ),
       title: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}title'],
@@ -1360,6 +1382,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   final int? balanceAfter;
   final int? categoryId;
   final String type;
+  final String? direction;
   final String? title;
   final String? description;
   final String? smsId;
@@ -1372,6 +1395,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     this.balanceAfter,
     this.categoryId,
     required this.type,
+    this.direction,
     this.title,
     this.description,
     this.smsId,
@@ -1393,6 +1417,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       map['category_id'] = Variable<int>(categoryId);
     }
     map['type'] = Variable<String>(type);
+    if (!nullToAbsent || direction != null) {
+      map['direction'] = Variable<String>(direction);
+    }
     if (!nullToAbsent || title != null) {
       map['title'] = Variable<String>(title);
     }
@@ -1421,6 +1448,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ? const Value.absent()
           : Value(categoryId),
       type: Value(type),
+      direction: direction == null && nullToAbsent
+          ? const Value.absent()
+          : Value(direction),
       title: title == null && nullToAbsent
           ? const Value.absent()
           : Value(title),
@@ -1447,6 +1477,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       balanceAfter: serializer.fromJson<int?>(json['balanceAfter']),
       categoryId: serializer.fromJson<int?>(json['categoryId']),
       type: serializer.fromJson<String>(json['type']),
+      direction: serializer.fromJson<String?>(json['direction']),
       title: serializer.fromJson<String?>(json['title']),
       description: serializer.fromJson<String?>(json['description']),
       smsId: serializer.fromJson<String?>(json['smsId']),
@@ -1464,6 +1495,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       'balanceAfter': serializer.toJson<int?>(balanceAfter),
       'categoryId': serializer.toJson<int?>(categoryId),
       'type': serializer.toJson<String>(type),
+      'direction': serializer.toJson<String?>(direction),
       'title': serializer.toJson<String?>(title),
       'description': serializer.toJson<String?>(description),
       'smsId': serializer.toJson<String?>(smsId),
@@ -1479,6 +1511,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     Value<int?> balanceAfter = const Value.absent(),
     Value<int?> categoryId = const Value.absent(),
     String? type,
+    Value<String?> direction = const Value.absent(),
     Value<String?> title = const Value.absent(),
     Value<String?> description = const Value.absent(),
     Value<String?> smsId = const Value.absent(),
@@ -1493,6 +1526,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     balanceAfter: balanceAfter.present ? balanceAfter.value : this.balanceAfter,
     categoryId: categoryId.present ? categoryId.value : this.categoryId,
     type: type ?? this.type,
+    direction: direction.present ? direction.value : this.direction,
     title: title.present ? title.value : this.title,
     description: description.present ? description.value : this.description,
     smsId: smsId.present ? smsId.value : this.smsId,
@@ -1513,6 +1547,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ? data.categoryId.value
           : this.categoryId,
       type: data.type.present ? data.type.value : this.type,
+      direction: data.direction.present ? data.direction.value : this.direction,
       title: data.title.present ? data.title.value : this.title,
       description: data.description.present
           ? data.description.value
@@ -1532,6 +1567,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ..write('balanceAfter: $balanceAfter, ')
           ..write('categoryId: $categoryId, ')
           ..write('type: $type, ')
+          ..write('direction: $direction, ')
           ..write('title: $title, ')
           ..write('description: $description, ')
           ..write('smsId: $smsId, ')
@@ -1549,6 +1585,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     balanceAfter,
     categoryId,
     type,
+    direction,
     title,
     description,
     smsId,
@@ -1565,6 +1602,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           other.balanceAfter == this.balanceAfter &&
           other.categoryId == this.categoryId &&
           other.type == this.type &&
+          other.direction == this.direction &&
           other.title == this.title &&
           other.description == this.description &&
           other.smsId == this.smsId &&
@@ -1579,6 +1617,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<int?> balanceAfter;
   final Value<int?> categoryId;
   final Value<String> type;
+  final Value<String?> direction;
   final Value<String?> title;
   final Value<String?> description;
   final Value<String?> smsId;
@@ -1591,6 +1630,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.balanceAfter = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.type = const Value.absent(),
+    this.direction = const Value.absent(),
     this.title = const Value.absent(),
     this.description = const Value.absent(),
     this.smsId = const Value.absent(),
@@ -1604,6 +1644,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.balanceAfter = const Value.absent(),
     this.categoryId = const Value.absent(),
     required String type,
+    this.direction = const Value.absent(),
     this.title = const Value.absent(),
     this.description = const Value.absent(),
     this.smsId = const Value.absent(),
@@ -1619,6 +1660,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Expression<int>? balanceAfter,
     Expression<int>? categoryId,
     Expression<String>? type,
+    Expression<String>? direction,
     Expression<String>? title,
     Expression<String>? description,
     Expression<String>? smsId,
@@ -1632,6 +1674,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       if (balanceAfter != null) 'balance_after': balanceAfter,
       if (categoryId != null) 'category_id': categoryId,
       if (type != null) 'type': type,
+      if (direction != null) 'direction': direction,
       if (title != null) 'title': title,
       if (description != null) 'description': description,
       if (smsId != null) 'sms_id': smsId,
@@ -1647,6 +1690,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Value<int?>? balanceAfter,
     Value<int?>? categoryId,
     Value<String>? type,
+    Value<String?>? direction,
     Value<String?>? title,
     Value<String?>? description,
     Value<String?>? smsId,
@@ -1660,6 +1704,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       balanceAfter: balanceAfter ?? this.balanceAfter,
       categoryId: categoryId ?? this.categoryId,
       type: type ?? this.type,
+      direction: direction ?? this.direction,
       title: title ?? this.title,
       description: description ?? this.description,
       smsId: smsId ?? this.smsId,
@@ -1691,6 +1736,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     if (type.present) {
       map['type'] = Variable<String>(type.value);
     }
+    if (direction.present) {
+      map['direction'] = Variable<String>(direction.value);
+    }
     if (title.present) {
       map['title'] = Variable<String>(title.value);
     }
@@ -1716,6 +1764,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
           ..write('balanceAfter: $balanceAfter, ')
           ..write('categoryId: $categoryId, ')
           ..write('type: $type, ')
+          ..write('direction: $direction, ')
           ..write('title: $title, ')
           ..write('description: $description, ')
           ..write('smsId: $smsId, ')
@@ -3115,6 +3164,7 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       Value<int?> balanceAfter,
       Value<int?> categoryId,
       required String type,
+      Value<String?> direction,
       Value<String?> title,
       Value<String?> description,
       Value<String?> smsId,
@@ -3129,6 +3179,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<int?> balanceAfter,
       Value<int?> categoryId,
       Value<String> type,
+      Value<String?> direction,
       Value<String?> title,
       Value<String?> description,
       Value<String?> smsId,
@@ -3218,6 +3269,11 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<String> get type => $composableBuilder(
     column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get direction => $composableBuilder(
+    column: $table.direction,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3340,6 +3396,11 @@ class $$TransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get direction => $composableBuilder(
+    column: $table.direction,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get title => $composableBuilder(
     column: $table.title,
     builder: (column) => ColumnOrderings(column),
@@ -3452,6 +3513,9 @@ class $$TransactionsTableAnnotationComposer
 
   GeneratedColumn<String> get type =>
       $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get direction =>
+      $composableBuilder(column: $table.direction, builder: (column) => column);
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
@@ -3576,6 +3640,7 @@ class $$TransactionsTableTableManager
                 Value<int?> balanceAfter = const Value.absent(),
                 Value<int?> categoryId = const Value.absent(),
                 Value<String> type = const Value.absent(),
+                Value<String?> direction = const Value.absent(),
                 Value<String?> title = const Value.absent(),
                 Value<String?> description = const Value.absent(),
                 Value<String?> smsId = const Value.absent(),
@@ -3588,6 +3653,7 @@ class $$TransactionsTableTableManager
                 balanceAfter: balanceAfter,
                 categoryId: categoryId,
                 type: type,
+                direction: direction,
                 title: title,
                 description: description,
                 smsId: smsId,
@@ -3602,6 +3668,7 @@ class $$TransactionsTableTableManager
                 Value<int?> balanceAfter = const Value.absent(),
                 Value<int?> categoryId = const Value.absent(),
                 required String type,
+                Value<String?> direction = const Value.absent(),
                 Value<String?> title = const Value.absent(),
                 Value<String?> description = const Value.absent(),
                 Value<String?> smsId = const Value.absent(),
@@ -3614,6 +3681,7 @@ class $$TransactionsTableTableManager
                 balanceAfter: balanceAfter,
                 categoryId: categoryId,
                 type: type,
+                direction: direction,
                 title: title,
                 description: description,
                 smsId: smsId,

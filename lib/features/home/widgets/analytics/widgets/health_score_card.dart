@@ -5,38 +5,23 @@ class HealthScoreCard extends StatelessWidget {
   final int savingRate;
   final double expenseConsistency;
   final double incomeStability;
-  final bool hasEmergencyFund;
+  final int score;
+  final String status;
 
   const HealthScoreCard({
     super.key,
     required this.savingRate,
     required this.expenseConsistency,
     required this.incomeStability,
-    required this.hasEmergencyFund,
+    required this.score,
+    required this.status,
   });
-
-  int get _score {
-    int score = 0;
-    if (savingRate >= 20) { score += 30; }
-    else if (savingRate >= 10) { score += 20; }
-    else if (savingRate >= 5) { score += 10; }
-    if (expenseConsistency < 0.2) { score += 25; }
-    else if (expenseConsistency < 0.4) { score += 15; }
-    else { score += 5; }
-    if (incomeStability < 0.2) { score += 20; }
-    else if (incomeStability < 0.4) { score += 10; }
-    else { score += 5; }
-    if (hasEmergencyFund) { score += 25; }
-    return score;
-  }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = colorScheme.brightness == Brightness.dark;
     final formatter = NumberFormat.decimalPattern('fa');
-    final score = _score;
-    final status = score >= 70 ? 'خوب' : score >= 40 ? 'نیاز به بهبود' : 'ضعیف';
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -94,11 +79,6 @@ class HealthScoreCard extends StatelessWidget {
             _buildIndicator('✓', 'کاهش هزینه‌ها', const Color(0xFF4CAF50))
           else
             _buildIndicator('⚠', 'نوسان هزینه‌ها', const Color(0xFFFF9800)),
-          const SizedBox(height: 6),
-          if (!hasEmergencyFund)
-            _buildIndicator('⚠', 'صندوق اضطراری ندارید', const Color(0xFFFF9800))
-          else
-            _buildIndicator('✓', 'صندوق اضطراری دارید', const Color(0xFF4CAF50)),
         ],
       ),
     );

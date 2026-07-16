@@ -1,0 +1,398 @@
+import 'dart:ui' as ui;
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:drift/drift.dart' hide Column;
+import '../../../database/app_database.dart';
+import '../../../database/repositories/transaction_repository.dart';
+import '../../../database/repositories/category_repository.dart';
+
+class TransactionDirection {
+  final String value;
+  final String label;
+
+  const TransactionDirection({required this.value, required this.label});
+
+  static const income = TransactionDirection(value: 'income', label: 'درآمد');
+  static const expense = TransactionDirection(value: 'expense', label: 'هزینه');
+
+  static List<TransactionDirection> get all => [income, expense];
+
+  static TransactionDirection fromString(String? value) {
+    if (value == 'income') return income;
+    return expense;
+  }
+}
+
+class TransactionDetailDialog extends StatefulWidget {
+  final Transaction transaction;
+  final TransactionRepository transactionRepository;
+  final CategoryRepository categoryRepository;
+
+  const TransactionDetailDialog({
+    super.key,
+    required this.transaction,
+    required this.transactionRepository,
+    required this.categoryRepository,
+  });
+
+  @override
+  State<TransactionDetailDialog> createState() => _TransactionDetailDialogState();
+}
+
+class _TransactionDetailDialogState extends State<TransactionDetailDialog> {
+  late String _selectedDirection;
+  late int? _selectedCategoryId;
+  List<Category> _categories = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    final t = widget.transaction;
+    _selectedDirection = t.direction ?? (t.amount > 0 ? 'income' : 'expense');
+    _selectedCategoryId = t.categoryId;
+    _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    final all = await widget.categoryRepository.getAll();
+    setState(() {
+      _categories = all;
+      _isLoading = false;
+    });
+  }
+
+  List<Category> _filteredCategories() {
+    return _categories.where((c) {
+      if (c.type == 'both') return true;
+      return c.type == _selectedDirection;
+    }).toList();
+  }
+
+  Future<void> _save() async {
+    final t = widget.transaction;
+    await widget.transactionRepository.updateTransaction(
+      t.id,
+      TransactionsCompanion(
+        direction: Value(_selectedDirection),
+        categoryId: Value(_selectedCategoryId),
+      ),
+    );
+    if (mounted) Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final isDark = colorScheme.brightness == Brightness.dark;
+    final formatter = NumberFormat.decimalPattern('fa');
+    final t = widget.transaction;
+
+    final isExpense = _selectedDirection == 'expense';
+
+    return Directionality(
+      textDirection: ui.TextDirection.rtl,
+      child: AlertDialog(
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+        ),
+        backgroundColor: isDark
+            ? const Color(0xFF1E1E1E)
+            : Colors.white,
+        surfaceTintColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+        contentPadding: const EdgeInsets.all(24),
+        content: _isLoading
+            ? const SizedBox(
+                height: 100,
+                child: Center(child: CircularProgressIndicator()),
+              )
+            : SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: isExpense
+                              ? Colors.red.withValues(alpha: 0.1)
+                              : Colors.green.withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: Icon(
+                          isExpense ? Icons.arrow_upward : Icons.arrow_downward,
+                          color: isExpense ? Colors.red : Colors.green,
+                          size: 24,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Center(
+                      child: Text(
+                        '${isExpense ? '' : '+'}${formatter.format(t.amount)}',
+                        style: TextStyle(
+                          fontFamily: 'PeydaFaNum',
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
+                          color: isExpense ? Colors.red : Colors.green,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Center(
+                      child: Text(
+                        'تومان',
+                        style: TextStyle(
+                          fontFamily: 'PeydaFaNum',
+                          fontSize: 13,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    _buildInfoRow(colorScheme, 'تاریخ', DateFormat('yyyy/MM/dd HH:mm', 'fa').format(t.createdAt)),
+                    if (t.bankConnectionId != null) ...[
+                      const SizedBox(height: 10),
+                      _buildInfoRow(colorScheme, 'بانک', _bankLabel(t)),
+                    ],
+                    if (t.description != null) ...[
+                      const SizedBox(height: 10),
+                      _buildInfoRow(colorScheme, 'متن پیامک', t.description!),
+                    ],
+                    const SizedBox(height: 24),
+                    Divider(color: colorScheme.outlineVariant.withValues(alpha: 0.3), height: 1),
+                    const SizedBox(height: 24),
+                    _buildDirectionDropdown(colorScheme, isDark),
+                    const SizedBox(height: 20),
+                    _buildCategoryDropdown(colorScheme, isDark),
+                    const SizedBox(height: 28),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: _save,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF51A2FF),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text(
+                          'ذخیره',
+                          style: TextStyle(
+                            fontFamily: 'PeydaFaNum',
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
+
+  String _bankLabel(Transaction t) {
+    if (t.bankConnectionId != null) {
+      if (t.type.contains('blu') || t.title?.contains('بلو') == true) {
+        return 'بلوبانک';
+      }
+      return 'بانک صادرات';
+    }
+    return 'حساب پیش‌فرض';
+  }
+
+  Widget _buildInfoRow(ColorScheme colorScheme, String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 64,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontFamily: 'PeydaFaNum',
+              fontSize: 12,
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            value,
+            style: TextStyle(
+              fontFamily: 'PeydaFaNum',
+              fontSize: 13,
+              color: colorScheme.onSurface,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildDirectionDropdown(ColorScheme colorScheme, bool isDark) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'نوع تراکنش',
+          style: TextStyle(
+            fontFamily: 'PeydaFaNum',
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurface,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.05)
+                : Colors.black.withValues(alpha: 0.03),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+              width: 1.5,
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: _selectedDirection,
+              isExpanded: true,
+              icon: Icon(
+                Icons.keyboard_arrow_down,
+                color: colorScheme.onSurfaceVariant,
+                size: 20,
+              ),
+              style: TextStyle(
+                fontFamily: 'PeydaFaNum',
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+              dropdownColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+              items: TransactionDirection.all.map((d) {
+                return DropdownMenuItem<String>(
+                  value: d.value,
+                  child: Row(
+                    children: [
+                      Icon(
+                        d.value == 'income'
+                            ? Icons.arrow_downward
+                            : Icons.arrow_upward,
+                        size: 16,
+                        color: d.value == 'income'
+                            ? Colors.green
+                            : Colors.red,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(d.label),
+                    ],
+                  ),
+                );
+              }).toList(),
+              onChanged: (value) {
+                if (value != null) {
+                  setState(() {
+                    _selectedDirection = value;
+                    if (_selectedCategoryId != null) {
+                      final cat = _categories.where((c) => c.id == _selectedCategoryId).firstOrNull;
+                      if (cat != null && cat.type != 'both' && cat.type != value) {
+                        _selectedCategoryId = null;
+                      }
+                    }
+                  });
+                }
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildCategoryDropdown(ColorScheme colorScheme, bool isDark) {
+    final filtered = _filteredCategories();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'دسته‌بندی',
+          style: TextStyle(
+            fontFamily: 'PeydaFaNum',
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurface,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            color: isDark
+                ? Colors.white.withValues(alpha: 0.05)
+                : Colors.black.withValues(alpha: 0.03),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+              width: 1.5,
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<int?>(
+              value: filtered.any((c) => c.id == _selectedCategoryId)
+                  ? _selectedCategoryId
+                  : null,
+              isExpanded: true,
+              hint: Text(
+                'انتخاب دسته‌بندی',
+                style: TextStyle(
+                  fontFamily: 'PeydaFaNum',
+                  fontSize: 14,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              icon: Icon(
+                Icons.keyboard_arrow_down,
+                color: colorScheme.onSurfaceVariant,
+                size: 20,
+              ),
+              style: TextStyle(
+                fontFamily: 'PeydaFaNum',
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: colorScheme.onSurface,
+              ),
+              dropdownColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
+              items: filtered.map((c) {
+                return DropdownMenuItem<int?>(
+                  value: c.id,
+                  child: Row(
+                    children: [
+                      Text(c.icon, style: const TextStyle(fontSize: 18)),
+                      const SizedBox(width: 10),
+                      Text(c.name),
+                    ],
+                  ),
+                );
+              }).toList(),
+              onChanged: (value) {
+                setState(() => _selectedCategoryId = value);
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

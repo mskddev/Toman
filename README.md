@@ -1,14 +1,17 @@
-# Flow 🌊
+# Flow (working title: Toman) 🌊
 
-Flow is a premium, offline-first personal finance intelligence application. It runs entirely on-device, automatically importing and parsing bank transactions from incoming SMS alerts without any third-party APIs or cloud databases.
+Flow is an offline-first personal finance application designed for people living in financially unstable environments. It gathers income, expenses, and banking activity from multiple sources into a single place so users can understand where their money goes, track their financial behavior, and make better decisions over time.
+
+The app runs entirely on-device. Bank transactions are imported and parsed locally from incoming SMS alerts without any third-party APIs or cloud databases, and raw messages are never uploaded to any server. This keeps the user's financial data private and makes the app usable without a reliable internet connection — a realistic constraint in the markets it targets.
 
 ---
 
 ## Key Features
 
-* 📱 **Offline-First Storage**: Powered by a reactive SQLite database using **Drift**. No internet connection required.
+* 📱 **Offline-First Storage**: Powered by a reactive SQLite database using **Drift**. No internet connection required for core functionality.
 * 📨 **Automatic Bank Import**: Parses transaction details (amounts, types, balances) locally using customizable regex parsers.
-* 🎨 **Premium Glassmorphic Design**: Clean UI with bouncy animations, dynamic toast stacking, and Persian font support (`Peyda`).
+* 📊 **Local Analytics**: Computes health score, spending trends, category breakdowns, and a cash-flow calendar entirely on-device.
+* 🎨 **Calm, Readable Design**: Material 3 UI with Persian font support (`Peyda`) and light/dark themes.
 * 🔒 **Privacy First**: Raw messages are processed and stored locally on the device; they are never uploaded to any servers.
 
 ---
@@ -18,9 +21,9 @@ Flow is a premium, offline-first personal finance intelligence application. It r
 * [lib/](file:///Users/masoud/IdeaProjects/Flow/lib) - Core application codebase.
   * [core/](file:///Users/masoud/IdeaProjects/Flow/lib/core) - Styling, animations, and shared utilities.
   * [database/](file:///Users/masoud/IdeaProjects/Flow/lib/database) - Drift SQLite database schema and repositories.
-  * [features/](file:///Users/masoud/IdeaProjects/Flow/lib/features) - App feature modules (Home dashboard, Bank integrations).
+  * [features/](file:///Users/masoud/IdeaProjects/Flow/lib/features) - App feature modules, including [analytics/](file:///Users/masoud/IdeaProjects/Flow/lib/features/analytics) (calculators and models) and [home/](file:///Users/masoud/IdeaProjects/Flow/lib/features/home) (dashboard).
 * [test/](file:///Users/masoud/IdeaProjects/Flow/test) - Unit, UI, and dynamic integration test suites.
-* [docs/](file:///Users/masoud/IdeaProjects/Flow/docs) - Technical, Database, and Design system documentation.
+* [docs/](file:///Users/masoud/IdeaProjects/Flow/docs) - Technical, Database, Design system, and roadmap documentation.
 
 ---
 

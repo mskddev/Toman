@@ -14,7 +14,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(QueryExecutor executor) : super(executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -43,6 +43,14 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(transactions, transactions.categoryId);
             await _seedCategories();
           }
+          if (from < 7) {
+            await m.addColumn(transactions, transactions.direction);
+            // Backfill direction from amount sign for existing rows
+            await m.database.customStatement(
+              'UPDATE transactions SET direction = CASE WHEN amount > 0 THEN \'income\' WHEN amount < 0 THEN \'expense\' END WHERE direction IS NULL',
+            );
+            await _migrateCategoriesV7();
+          }
         },
       );
 
@@ -56,9 +64,48 @@ class AppDatabase extends _$AppDatabase {
       b.insert(categories, CategoriesCompanion.insert(name: 'آموزش', icon: '📚', color: 0xFF00BCD4, type: 'expense'));
       b.insert(categories, CategoriesCompanion.insert(name: 'قبض', icon: '📄', color: 0xFF795548, type: 'expense'));
       b.insert(categories, CategoriesCompanion.insert(name: 'خرید', icon: '🛍️', color: 0xFF607D8B, type: 'expense'));
+      b.insert(categories, CategoriesCompanion.insert(name: 'اینترنت', icon: '🌐', color: 0xFF03A9F4, type: 'expense'));
       b.insert(categories, CategoriesCompanion.insert(name: 'حقوق', icon: '💼', color: 0xFF4CAF50, type: 'income'));
+      b.insert(categories, CategoriesCompanion.insert(name: 'فریلنسری', icon: '💻', color: 0xFF673AB7, type: 'income'));
+      b.insert(categories, CategoriesCompanion.insert(name: 'هدیه', icon: '🎁', color: 0xFFE91E63, type: 'income'));
+      b.insert(categories, CategoriesCompanion.insert(name: 'سرمایه‌گذاری', icon: '📈', color: 0xFF009688, type: 'income'));
+      b.insert(categories, CategoriesCompanion.insert(name: 'بازگشت وجه', icon: '↩️', color: 0xFF8BC34A, type: 'income'));
       b.insert(categories, CategoriesCompanion.insert(name: 'سایر', icon: '📌', color: 0xFF9E9E9E, type: 'both'));
     });
+  }
+
+  Future<void> _migrateCategoriesV7() async {
+    final required = <String, Map<String, dynamic>>{
+      'خوراکی': {'icon': '🍔', 'color': 0xFF4CAF50, 'type': 'expense'},
+      'حمل و نقل': {'icon': '🚕', 'color': 0xFF2196F3, 'type': 'expense'},
+      'خرید': {'icon': '🛍️', 'color': 0xFF607D8B, 'type': 'expense'},
+      'اینترنت': {'icon': '🌐', 'color': 0xFF03A9F4, 'type': 'expense'},
+      'قبض': {'icon': '📄', 'color': 0xFF795548, 'type': 'expense'},
+      'بهداشت': {'icon': '💊', 'color': 0xFFE91E63, 'type': 'expense'},
+      'سرگرمی': {'icon': '🎮', 'color': 0xFF9C27B0, 'type': 'expense'},
+      'آموزش': {'icon': '📚', 'color': 0xFF00BCD4, 'type': 'expense'},
+      'مسکن': {'icon': '🏠', 'color': 0xFFFF9800, 'type': 'expense'},
+      'حقوق': {'icon': '💼', 'color': 0xFF4CAF50, 'type': 'income'},
+      'فریلنسری': {'icon': '💻', 'color': 0xFF673AB7, 'type': 'income'},
+      'هدیه': {'icon': '🎁', 'color': 0xFFE91E63, 'type': 'income'},
+      'سرمایه‌گذاری': {'icon': '📈', 'color': 0xFF009688, 'type': 'income'},
+      'بازگشت وجه': {'icon': '↩️', 'color': 0xFF8BC34A, 'type': 'income'},
+      'سایر': {'icon': '📌', 'color': 0xFF9E9E9E, 'type': 'both'},
+    };
+
+    final existing = await (select(categories)..where((c) => c.name.isIn(required.keys))).get();
+    final existingNames = existing.map((c) => c.name).toSet();
+
+    for (final entry in required.entries) {
+      if (!existingNames.contains(entry.key)) {
+        await into(categories).insert(CategoriesCompanion.insert(
+          name: entry.key,
+          icon: entry.value['icon'] as String,
+          color: entry.value['color'] as int,
+          type: entry.value['type'] as String,
+        ));
+      }
+    }
   }
 
   static QueryExecutor connect() {

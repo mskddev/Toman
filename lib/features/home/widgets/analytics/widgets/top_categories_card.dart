@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../services/analytics_types.dart';
+import '../../../../analytics/models/category_summary.dart';
 
 class TopCategoriesCard extends StatelessWidget {
   final List<CategorySummary> currentMonthCategories;

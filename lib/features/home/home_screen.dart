@@ -14,6 +14,8 @@ import 'package:flow/features/banks/services/bank_connection_repository.dart';
 import 'package:flow/features/banks/services/sms_sync_service.dart';
 import 'package:flow/features/home/widgets/bank_card.dart';
 import 'package:flow/core/utils/snackbar_utils.dart';
+import 'package:flow/features/home/widgets/transaction_detail_dialog.dart';
+import 'package:flow/database/repositories/category_repository.dart';
 import 'package:flow/main.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flow/features/home/providers/home_provider.dart';
@@ -31,6 +33,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool _isRefreshing = false;
   TransactionRepository? _transactionRepository;
   BankConnectionRepository? _bankConnectionRepository;
+  CategoryRepository? _categoryRepository;
   late SmsSyncService _smsSyncService;
   Stream<List<BankConnection>>? _connectionsStream;
   late final String _avatarSvg;
@@ -44,6 +47,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final db = ref.read(databaseProvider);
     _transactionRepository = TransactionRepository(db);
     _bankConnectionRepository = BankConnectionRepository(db);
+    _categoryRepository = CategoryRepository(db);
     _smsSyncService = SmsSyncService(db);
     _connectionsStream = _bankConnectionRepository!.watchConnections();
   }
@@ -527,6 +531,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       Text(
+                                        'تومان',
+                                        style: TextStyle(
+                                          fontFamily: 'PeydaFaNum',
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w500,
+                                          color: colorScheme.onSurfaceVariant,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                      Text(
                                         ref.watch(homeProvider).isBalanceVisible
                                             ? formatter.format(balance)
                                             : '*****',
@@ -535,16 +549,6 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                           fontSize: 34,
                                           fontWeight: FontWeight.bold,
                                           color: colorScheme.onSurface,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        'تومان',
-                                        style: TextStyle(
-                                          fontFamily: 'PeydaFaNum',
-                                          fontSize: 18,
-                                          fontWeight: FontWeight.w500,
-                                          color: colorScheme.onSurfaceVariant,
                                         ),
                                       ),
                                     ],
@@ -1104,7 +1108,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     final titleText = t.title ?? bankLabel;
                     final dateFormatted = DateFormat('yyyy/MM/dd HH:mm').format(t.createdAt);
 
-                    return Container(
+                    return InkWell(
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (ctx) => TransactionDetailDialog(
+                            transaction: t,
+                            transactionRepository: _transactionRepository!,
+                            categoryRepository: _categoryRepository!,
+                          ),
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
                       margin: const EdgeInsets.only(bottom: 12),
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                       decoration: BoxDecoration(
@@ -1185,6 +1201,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             ],
                           ),
                         ],
+                      ),
                       ),
                     );
                   },

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import '../../../services/analytics_types.dart';
+import '../../../../analytics/models/trend_data.dart';
 
 class MoneyCalendar extends StatelessWidget {
   final List<DailyTotal> dailyTotals;

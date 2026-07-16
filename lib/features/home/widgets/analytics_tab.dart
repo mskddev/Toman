@@ -5,8 +5,8 @@ import 'package:intl/intl.dart';
 import '../../../database/app_database.dart';
 import '../../../database/repositories/transaction_repository.dart';
 import '../../banks/services/bank_connection_repository.dart';
-import '../services/analytics_service.dart';
-import '../services/analytics_result.dart';
+import '../../analytics/analytics_service.dart';
+import '../../analytics/models/analytics_result.dart';
 import 'analytics/widgets/health_score_card.dart';
 import 'analytics/widgets/income_expense_card.dart';
 import 'analytics/widgets/spending_trend_chart.dart';
@@ -110,7 +110,8 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
           savingRate: computations.savingRate,
           expenseConsistency: computations.expenseConsistency,
           incomeStability: computations.incomeStability,
-          hasEmergencyFund: computations.hasEmergencyFund,
+          score: computations.healthScore.score,
+          status: computations.healthScore.status,
         ),
         const SizedBox(height: 16),
         IncomeExpenseCard(

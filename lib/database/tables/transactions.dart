@@ -11,6 +11,7 @@ class Transactions extends Table {
   IntColumn get balanceAfter => integer().nullable()();
   IntColumn get categoryId => integer().nullable().references(Categories, #id)();
   TextColumn get type => text()();
+  TextColumn get direction => text().nullable()();
   TextColumn get title => text().nullable()();
   TextColumn get description => text().nullable()();
   TextColumn get smsId => text().nullable()();
