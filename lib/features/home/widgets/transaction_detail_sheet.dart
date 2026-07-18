@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:drift/drift.dart' hide Column;
+import '../../../core/utils/jalali_utils.dart';
 import '../../../database/app_database.dart';
 import '../../../database/repositories/transaction_repository.dart';
 import '../../../database/repositories/category_repository.dart';
@@ -167,7 +168,7 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                       ),
                     ),
                     const SizedBox(height: 24),
-                    _buildInfoRow(colorScheme, 'تاریخ', DateFormat('yyyy/MM/dd HH:mm', 'fa').format(t.createdAt)),
+                    _buildInfoRow(colorScheme, 'تاریخ', formatJalaliDateTime(t.createdAt)),
                     if (t.bankConnectionId != null) ...[
                       const SizedBox(height: 10),
                       _buildInfoRow(colorScheme, 'بانک', _bankLabel(t)),

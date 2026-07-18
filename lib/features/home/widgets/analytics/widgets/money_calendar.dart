@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:shamsi_date/shamsi_date.dart';
+import 'package:flow/core/utils/jalali_utils.dart';
 import '../../../../analytics/models/trend_data.dart';
 
-class MoneyCalendar extends StatelessWidget {
+class MoneyCalendar extends StatefulWidget {
   final List<DailyTotal> dailyTotals;
-  final int year;
-  final int month;
+  final int year; // Jalali year
+  final int month; // Jalali month
 
   const MoneyCalendar({
     super.key,
@@ -15,69 +16,139 @@ class MoneyCalendar extends StatelessWidget {
   });
 
   @override
+  State<MoneyCalendar> createState() => _MoneyCalendarState();
+}
+
+class _MoneyCalendarState extends State<MoneyCalendar> {
+  OverlayEntry? _tooltipEntry;
+
+  @override
+  void dispose() {
+    _removeTooltip();
+    super.dispose();
+  }
+
+  void _removeTooltip() {
+    _tooltipEntry?.remove();
+    _tooltipEntry = null;
+  }
+
+  void _showTooltip(BuildContext context, TapUpDetails details, DailyTotal? dt, int day) {
+    _removeTooltip();
+
+    final position = details.globalPosition;
+
+    _tooltipEntry = OverlayEntry(
+      builder: (context) => Positioned(
+        left: position.dx - 50, // Center it roughly
+        top: position.dy - 80, // Above the tap, adjust if needed
+        child: Material(
+          color: Colors.transparent,
+          child: Column(
+            children: [
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.8),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      'روز $day',
+                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
+                    ),
+                    Text(
+                      dt == null
+                          ? 'بدون تراکنش'
+                          : 'درآمد: ${dt.income}\nهزینه: ${dt.expense}',
+                      style: const TextStyle(color: Colors.white, fontSize: 10),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.arrow_drop_down, color: Colors.black, size: 24),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    Overlay.of(context).insert(_tooltipEntry!);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final isDark = colorScheme.brightness == Brightness.dark;
-    final now = DateTime.now();
-    final daysInMonth = DateTime(year, month + 1, 0).day;
-    final firstDayOfWeek = DateTime(year, month, 1).weekday; // 1=Mon ... 7=Sun
-    final monthName = DateFormat('MMMM', 'fa').format(DateTime(year, month));
+    
+    // Jalali-based calendar logic
+    final daysInMonth = jalaliMonthDays(widget.year, widget.month);
+    final firstDayOfWeek = Jalali(widget.year, widget.month, 1).toDateTime().weekday; // 1=Mon ... 7=Sun
+    final monthName = formatJalaliMonthName(Jalali(widget.year, widget.month, 1).toDateTime());
+    
+    final jNow = Jalali.now();
+    final isCurrentMonth = jNow.year == widget.year && jNow.month == widget.month;
 
     final dayTotals = <int, DailyTotal>{};
-    for (final dt in dailyTotals) {
-      if (dt.date.year == year && dt.date.month == month) {
-        dayTotals[dt.date.day] = dt;
+    for (final dt in widget.dailyTotals) {
+      final jDate = dt.jalaliDate;
+      if (jDate.year == widget.year && jDate.month == widget.month) {
+        dayTotals[jDate.day] = dt;
       }
     }
 
     final weekDayHeaders = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(
-          color: colorScheme.outlineVariant.withValues(alpha: 0.3),
-          width: 1.5,
+    return GestureDetector(
+      onTap: _removeTooltip,
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+            width: 1.5,
+          ),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Text('تقویم جریان نقدی', style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 16, fontWeight: FontWeight.bold, color: colorScheme.onSurface)),
-              const Spacer(),
-              Text(monthName, style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 13, color: colorScheme.onSurfaceVariant)),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Row(
-            children: [
-              _buildLegendDot(context, const Color(0xFF4CAF50), 'درآمد'),
-              const SizedBox(width: 12),
-              _buildLegendDot(context, const Color(0xFFEF5350), 'هزینه'),
-              const SizedBox(width: 12),
-              _buildLegendDot(context, colorScheme.outlineVariant.withValues(alpha: 0.4), 'بدون تراکنش'),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: weekDayHeaders.map((d) => SizedBox(
-              width: 28,
-              child: Text(d, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 11, fontWeight: FontWeight.w600, color: colorScheme.onSurfaceVariant)),
-            )).toList(),
-          ),
-          const SizedBox(height: 6),
-          ..._buildWeeks(context, daysInMonth, firstDayOfWeek, dayTotals, now, colorScheme),
-        ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text('تقویم جریان نقدی', style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 16, fontWeight: FontWeight.bold, color: colorScheme.onSurface)),
+                const Spacer(),
+                Text(monthName, style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 13, color: colorScheme.onSurfaceVariant)),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                _buildLegendDot(context, const Color(0xFF4CAF50), 'درآمد'),
+                const SizedBox(width: 12),
+                _buildLegendDot(context, const Color(0xFFEF5350), 'هزینه'),
+                const SizedBox(width: 12),
+                _buildLegendDot(context, colorScheme.outlineVariant.withValues(alpha: 0.4), 'بدون تراکنش'),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: weekDayHeaders.map((d) => SizedBox(
+                width: 28,
+                child: Text(d, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 11, fontWeight: FontWeight.w600, color: colorScheme.onSurfaceVariant)),
+              )).toList(),
+            ),
+            const SizedBox(height: 6),
+            ..._buildWeeks(context, daysInMonth, firstDayOfWeek, dayTotals, isCurrentMonth, jNow.day, colorScheme),
+          ],
+        ),
       ),
     );
   }
 
-  List<Widget> _buildWeeks(BuildContext context, int daysInMonth, int firstDayOfWeek, Map<int, DailyTotal> dayTotals, DateTime now, ColorScheme colorScheme) {
+  List<Widget> _buildWeeks(BuildContext context, int daysInMonth, int firstDayOfWeek, Map<int, DailyTotal> dayTotals, bool isCurrentMonth, int today, ColorScheme colorScheme) {
     final weeks = <Widget>[];
     int day = 1;
     int weekday = firstDayOfWeek;
@@ -89,7 +160,7 @@ class MoneyCalendar extends StatelessWidget {
           cells.add(const SizedBox(width: 28, height: 28));
         } else if (day <= daysInMonth) {
           final dt = dayTotals[day];
-          final isFuture = DateTime(year, month, day).isAfter(now);
+          final isFuture = isCurrentMonth && day > today;
           Color cellColor;
           if (isFuture) {
             cellColor = Colors.transparent;
@@ -105,22 +176,26 @@ class MoneyCalendar extends StatelessWidget {
             cellColor = colorScheme.outlineVariant.withValues(alpha: 0.15);
           }
 
+          final int currentDay = day; // Capture for closure
           cells.add(
-            Container(
-              width: 28, height: 28,
-              decoration: BoxDecoration(
-                color: cellColor.withValues(alpha: isFuture ? 0.1 : 0.85),
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Center(
-                child: Text(
-                  '$day',
-                  style: TextStyle(
-                    fontFamily: 'PeydaFaNum',
-                    fontSize: 10,
-                    fontWeight: FontWeight.w600,
-                    color: isFuture ? colorScheme.onSurfaceVariant.withValues(alpha: 0.3) :
-                           dt != null ? Colors.white : colorScheme.onSurfaceVariant,
+            GestureDetector(
+              onTapUp: (details) => _showTooltip(context, details, dt, currentDay),
+              child: Container(
+                width: 28, height: 28,
+                decoration: BoxDecoration(
+                  color: cellColor.withValues(alpha: isFuture ? 0.1 : 0.85),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Center(
+                  child: Text(
+                    '$day',
+                    style: TextStyle(
+                      fontFamily: 'PeydaFaNum',
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: isFuture ? colorScheme.onSurfaceVariant.withValues(alpha: 0.3) :
+                             dt != null ? Colors.white : colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ),

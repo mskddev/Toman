@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:shamsi_date/shamsi_date.dart';
 import '../../../database/app_database.dart';
 import '../../../database/repositories/transaction_repository.dart';
 import '../../banks/services/bank_connection_repository.dart';
@@ -39,8 +40,9 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
       if (!mounted) return;
       final now = DateTime.now();
       _cachedResult = _analyticsService.computeAnalytics(transactions, now);
-      _cachedYear = now.year;
-      _cachedMonth = now.month;
+      final jNow = Jalali.fromDateTime(now);
+      _cachedYear = jNow.year;
+      _cachedMonth = jNow.month;
       setState(() {});
     });
   }
@@ -54,11 +56,11 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final now = DateTime.now();
+    final jNow = Jalali.now();
 
-    if (_cachedResult != null && (_cachedYear != now.year || _cachedMonth != now.month)) {
-      _cachedYear = now.year;
-      _cachedMonth = now.month;
+    if (_cachedResult != null && (_cachedYear != jNow.year || _cachedMonth != jNow.month)) {
+      _cachedYear = jNow.year;
+      _cachedMonth = jNow.month;
     }
 
     return SafeArea(
@@ -90,8 +92,8 @@ class _AnalyticsTabState extends State<AnalyticsTab> {
         const SizedBox(height: 24),
         MoneyCalendar(
           dailyTotals: computations.dailyTotals,
-          year: DateTime.now().year,
-          month: DateTime.now().month,
+          year: _cachedYear,
+          month: _cachedMonth,
         ),
         const SizedBox(height: 120),
       ],

@@ -1,3 +1,5 @@
+import 'package:shamsi_date/shamsi_date.dart';
+
 class DailyTotal {
   final DateTime date;
   final int income;
@@ -8,4 +10,6 @@ class DailyTotal {
     required this.income,
     required this.expense,
   });
+
+  Jalali get jalaliDate => Jalali.fromDateTime(date);
 }

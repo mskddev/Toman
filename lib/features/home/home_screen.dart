@@ -14,6 +14,7 @@ import 'package:flow/features/banks/services/bank_connection_repository.dart';
 import 'package:flow/features/banks/services/sms_sync_service.dart';
 import 'package:flow/features/home/widgets/bank_card.dart';
 import 'package:flow/core/utils/snackbar_utils.dart';
+import 'package:flow/core/utils/jalali_utils.dart';
 import 'package:flow/features/home/widgets/transaction_detail_sheet.dart';
 import 'package:flow/database/repositories/category_repository.dart';
 import 'package:flow/main.dart';
@@ -1106,7 +1107,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     }
                     
                     final titleText = t.title ?? bankLabel;
-                    final dateFormatted = DateFormat('yyyy/MM/dd HH:mm').format(t.createdAt);
+                    final dateFormatted = formatJalaliDateTime(t.createdAt);
 
                     return InkWell(
                       onTap: () {

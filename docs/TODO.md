@@ -4,6 +4,11 @@ This file tracks planned work for the analytics system and related areas. Items 
 not implemented yet. Each section describes the motivation and a rough approach so the work can be
 picked up later without re-deriving context.
 
+## General UX
+
+- **Add date format toggle**
+  Allow users to toggle between Jalali and Gregorian date formats throughout the app, including the calendar on the analytics page.
+
 ## Analytics Improvements
 
 - **Reintroduce emergency fund analysis**
