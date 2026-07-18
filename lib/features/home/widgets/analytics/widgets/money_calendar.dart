@@ -65,28 +65,35 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
         : '۰';
 
     _tooltipEntry = OverlayEntry(
-      builder: (context) => Positioned(
-        left: position.dx - 60, // Try to center based on width of 120
-        top: position.dy - 90, // Positioned above the day
-        child: Material(
-          color: Colors.transparent,
-          child: Container(
-            width: 120,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.9),
-              borderRadius: BorderRadius.circular(8),
+      builder: (context) => TapRegion(
+        onTapOutside: (_) => _removeTooltip(),
+        child: Stack(
+          children: [
+            Positioned(
+              left: position.dx - 60, // Try to center based on width of 120
+              top: position.dy - 90, // Positioned above the day
+              child: Material(
+                color: Colors.transparent,
+                child: Container(
+                  width: 120,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.9),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title, style: const TextStyle(fontFamily: 'PeydaFaNum', color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 4),
+                      Text('درآمد: $incomeStr', style: const TextStyle(fontFamily: 'PeydaFaNum', color: Colors.greenAccent, fontSize: 10)),
+                      Text('هزینه: $expenseStr', style: const TextStyle(fontFamily: 'PeydaFaNum', color: Colors.redAccent, fontSize: 10)),
+                    ],
+                  ),
+                ),
+              ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(title, style: const TextStyle(fontFamily: 'PeydaFaNum', color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                Text('درآمد: $incomeStr', style: const TextStyle(fontFamily: 'PeydaFaNum', color: Colors.greenAccent, fontSize: 10)),
-                Text('هزینه: $expenseStr', style: const TextStyle(fontFamily: 'PeydaFaNum', color: Colors.redAccent, fontSize: 10)),
-              ],
-            ),
-          ),
+          ],
         ),
       ),
     );
@@ -117,50 +124,47 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
 
     final weekDayHeaders = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
 
-    return GestureDetector(
-      onTap: _removeTooltip,
-      child: Container(
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: colorScheme.outlineVariant.withValues(alpha: 0.3),
-            width: 1.5,
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: isDark ? Colors.white.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.02),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+          width: 1.5,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Text('تقویم جریان نقدی', style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 16, fontWeight: FontWeight.bold, color: colorScheme.onSurface)),
+              const Spacer(),
+              Text(monthName, style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 13, color: colorScheme.onSurfaceVariant)),
+            ],
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text('تقویم جریان نقدی', style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 16, fontWeight: FontWeight.bold, color: colorScheme.onSurface)),
-                const Spacer(),
-                Text(monthName, style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 13, color: colorScheme.onSurfaceVariant)),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                _buildLegendDot(context, const Color(0xFF4CAF50), 'درآمد'),
-                const SizedBox(width: 12),
-                _buildLegendDot(context, const Color(0xFFEF5350), 'هزینه'),
-                const SizedBox(width: 12),
-                _buildLegendDot(context, colorScheme.outlineVariant.withValues(alpha: 0.4), 'بدون تراکنش'),
-              ],
-            ),
-            const SizedBox(height: 16),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: weekDayHeaders.map((d) => SizedBox(
-                width: 28,
-                child: Text(d, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 11, fontWeight: FontWeight.w600, color: colorScheme.onSurfaceVariant)),
-              )).toList(),
-            ),
-            const SizedBox(height: 6),
-            ..._buildWeeks(context, daysInMonth, firstDayOfWeek, dayTotals, isCurrentMonth, jNow.day, colorScheme),
-          ],
-        ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              _buildLegendDot(context, const Color(0xFF4CAF50), 'درآمد'),
+              const SizedBox(width: 12),
+              _buildLegendDot(context, const Color(0xFFEF5350), 'هزینه'),
+              const SizedBox(width: 12),
+              _buildLegendDot(context, colorScheme.outlineVariant.withValues(alpha: 0.4), 'بدون تراکنش'),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: weekDayHeaders.map((d) => SizedBox(
+              width: 28,
+              child: Text(d, textAlign: TextAlign.center, style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 11, fontWeight: FontWeight.w600, color: colorScheme.onSurfaceVariant)),
+            )).toList(),
+          ),
+          const SizedBox(height: 6),
+          ..._buildWeeks(context, daysInMonth, firstDayOfWeek, dayTotals, isCurrentMonth, jNow.day, colorScheme),
+        ],
       ),
     );
   }
