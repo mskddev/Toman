@@ -33,42 +33,53 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
     _tooltipEntry = null;
   }
 
+  String _toPersianDigits(String input) {
+    const en = '0123456789';
+    const fa = '۰۱۲۳۴۵۶۷۸۹';
+    return input.replaceAllMapped(
+      RegExp(r'[0-9]'),
+      (m) => fa[en.indexOf(m.group(0)!)],
+    );
+  }
+
   void _showTooltip(BuildContext context, TapUpDetails details, DailyTotal? dt, int day) {
     _removeTooltip();
 
     final position = details.globalPosition;
+    
+    final jDate = Jalali(widget.year, widget.month, day);
+    final String dayFormatted = _toPersianDigits(day.toString());
+    final String title = '$dayFormatted ${jDate.formatter.mN}';
+    
+    final String incomeStr = dt != null 
+        ? _toPersianDigits(dt.income.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')) 
+        : '۰';
+    final String expenseStr = dt != null 
+        ? _toPersianDigits(dt.expense.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')) 
+        : '۰';
 
     _tooltipEntry = OverlayEntry(
       builder: (context) => Positioned(
-        left: position.dx - 50, // Center it roughly
-        top: position.dy - 80, // Above the tap, adjust if needed
+        left: position.dx - 60, // Try to center based on width of 120
+        top: position.dy - 90, // Positioned above the day
         child: Material(
           color: Colors.transparent,
-          child: Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.8),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      'روز $day',
-                      style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold),
-                    ),
-                    Text(
-                      dt == null
-                          ? 'بدون تراکنش'
-                          : 'درآمد: ${dt.income}\nهزینه: ${dt.expense}',
-                      style: const TextStyle(color: Colors.white, fontSize: 10),
-                    ),
-                  ],
-                ),
-              ),
-              const Icon(Icons.arrow_drop_down, color: Colors.black, size: 24),
-            ],
+          child: Container(
+            width: 120,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.9),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(title, style: const TextStyle(fontFamily: 'PeydaFaNum', color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text('درآمد: $incomeStr', style: const TextStyle(fontFamily: 'PeydaFaNum', color: Colors.greenAccent, fontSize: 10)),
+                Text('هزینه: $expenseStr', style: const TextStyle(fontFamily: 'PeydaFaNum', color: Colors.redAccent, fontSize: 10)),
+              ],
+            ),
           ),
         ),
       ),
@@ -177,29 +188,33 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
           }
 
           final int currentDay = day; // Capture for closure
-          cells.add(
-            GestureDetector(
-              onTapUp: (details) => _showTooltip(context, details, dt, currentDay),
-              child: Container(
-                width: 28, height: 28,
-                decoration: BoxDecoration(
-                  color: cellColor.withValues(alpha: isFuture ? 0.1 : 0.85),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Center(
-                  child: Text(
-                    '$day',
-                    style: TextStyle(
-                      fontFamily: 'PeydaFaNum',
-                      fontSize: 10,
-                      fontWeight: FontWeight.w600,
-                      color: isFuture ? colorScheme.onSurfaceVariant.withValues(alpha: 0.3) :
-                             dt != null ? Colors.white : colorScheme.onSurfaceVariant,
-                    ),
-                  ),
+          final Widget child = Container(
+            width: 28, height: 28,
+            decoration: BoxDecoration(
+              color: cellColor.withValues(alpha: isFuture ? 0.1 : 0.85),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Center(
+              child: Text(
+                '$day',
+                style: TextStyle(
+                  fontFamily: 'PeydaFaNum',
+                  fontSize: 10,
+                  fontWeight: FontWeight.w600,
+                  color: isFuture ? colorScheme.onSurfaceVariant.withValues(alpha: 0.3) :
+                         dt != null ? Colors.white : colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
+          );
+
+          cells.add(
+            isFuture
+                ? child
+                : GestureDetector(
+                    onTapUp: (details) => _showTooltip(context, details, dt, currentDay),
+                    child: child,
+                  ),
           );
           day++;
         } else {
