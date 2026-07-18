@@ -42,6 +42,8 @@ class TransactionDetailDialog extends StatefulWidget {
 class _TransactionDetailDialogState extends State<TransactionDetailDialog> {
   late String _selectedDirection;
   late int? _selectedCategoryId;
+  late TextEditingController _directionController;
+  late TextEditingController _categoryController;
   List<Category> _categories = [];
   bool _isLoading = true;
 
@@ -51,7 +53,22 @@ class _TransactionDetailDialogState extends State<TransactionDetailDialog> {
     final t = widget.transaction;
     _selectedDirection = t.direction ?? (t.amount > 0 ? 'income' : 'expense');
     _selectedCategoryId = t.categoryId;
+    _directionController = TextEditingController(text: TransactionDirection.fromString(_selectedDirection).label);
+    _categoryController = TextEditingController(text: _categoryNameForId(_selectedCategoryId));
     _loadCategories();
+  }
+
+  @override
+  void dispose() {
+    _directionController.dispose();
+    _categoryController.dispose();
+    super.dispose();
+  }
+
+  String _categoryNameForId(int? id) {
+    if (id == null) return '';
+    final cat = _categories.where((c) => c.id == id).firstOrNull;
+    return cat?.name ?? '';
   }
 
   Future<void> _loadCategories() async {
@@ -253,69 +270,65 @@ class _TransactionDetailDialogState extends State<TransactionDetailDialog> {
           ),
         ),
         const SizedBox(height: 8),
-        Container(
-          decoration: BoxDecoration(
-            color: isDark
+        DropdownMenu<String>(
+          controller: _directionController,
+          initialSelection: _selectedDirection,
+          expandedInsets: EdgeInsets.zero,
+          textStyle: TextStyle(
+            fontFamily: 'PeydaFaNum',
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurface,
+          ),
+          inputDecorationTheme: InputDecorationTheme(
+            filled: true,
+            fillColor: isDark
                 ? Colors.white.withValues(alpha: 0.05)
                 : Colors.black.withValues(alpha: 0.03),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.3),
-              width: 1.5,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.3), width: 1.5),
             ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.3), width: 1.5),
+            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            isDense: true,
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<String>(
-              value: _selectedDirection,
-              isExpanded: true,
-              icon: Icon(
-                Icons.keyboard_arrow_down,
-                color: colorScheme.onSurfaceVariant,
-                size: 20,
+          menuStyle: MenuStyle(
+            backgroundColor: WidgetStatePropertyAll(isDark ? const Color(0xFF1E1E1E) : Colors.white),
+          ),
+          dropdownMenuEntries: TransactionDirection.all.map((d) {
+            return DropdownMenuEntry<String>(
+              value: d.value,
+              label: d.label,
+              leadingIcon: Icon(
+                d.value == 'income'
+                    ? Icons.arrow_downward
+                    : Icons.arrow_upward,
+                size: 16,
+                color: d.value == 'income'
+                    ? Colors.green
+                    : Colors.red,
               ),
-              style: TextStyle(
-                fontFamily: 'PeydaFaNum',
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: colorScheme.onSurface,
-              ),
-              dropdownColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-              items: TransactionDirection.all.map((d) {
-                return DropdownMenuItem<String>(
-                  value: d.value,
-                  child: Row(
-                    children: [
-                      Icon(
-                        d.value == 'income'
-                            ? Icons.arrow_downward
-                            : Icons.arrow_upward,
-                        size: 16,
-                        color: d.value == 'income'
-                            ? Colors.green
-                            : Colors.red,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(d.label),
-                    ],
-                  ),
-                );
-              }).toList(),
-              onChanged: (value) {
-                if (value != null) {
-                  setState(() {
-                    _selectedDirection = value;
-                    if (_selectedCategoryId != null) {
-                      final cat = _categories.where((c) => c.id == _selectedCategoryId).firstOrNull;
-                      if (cat != null && cat.type != 'both' && cat.type != value) {
-                        _selectedCategoryId = null;
-                      }
-                    }
-                  });
+            );
+          }).toList(),
+          onSelected: (value) {
+            if (value != null) {
+              setState(() {
+                _selectedDirection = value;
+                _directionController.text = TransactionDirection.fromString(value).label;
+                if (_selectedCategoryId != null) {
+                  final cat = _categories.where((c) => c.id == _selectedCategoryId).firstOrNull;
+                  if (cat != null && cat.type != 'both' && cat.type != value) {
+                    _selectedCategoryId = null;
+                    _categoryController.text = '';
+                  }
                 }
-              },
-            ),
-          ),
+              });
+            }
+          },
         ),
       ],
     );
@@ -336,61 +349,53 @@ class _TransactionDetailDialogState extends State<TransactionDetailDialog> {
           ),
         ),
         const SizedBox(height: 8),
-        Container(
-          decoration: BoxDecoration(
-            color: isDark
+        DropdownMenu<int?>(
+          controller: _categoryController,
+          initialSelection: filtered.any((c) => c.id == _selectedCategoryId)
+              ? _selectedCategoryId
+              : null,
+          expandedInsets: EdgeInsets.zero,
+          hintText: 'انتخاب دسته‌بندی',
+          textStyle: TextStyle(
+            fontFamily: 'PeydaFaNum',
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurface,
+          ),
+          inputDecorationTheme: InputDecorationTheme(
+            filled: true,
+            fillColor: isDark
                 ? Colors.white.withValues(alpha: 0.05)
                 : Colors.black.withValues(alpha: 0.03),
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.3),
-              width: 1.5,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.3), width: 1.5),
             ),
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<int?>(
-              value: filtered.any((c) => c.id == _selectedCategoryId)
-                  ? _selectedCategoryId
-                  : null,
-              isExpanded: true,
-              hint: Text(
-                'انتخاب دسته‌بندی',
-                style: TextStyle(
-                  fontFamily: 'PeydaFaNum',
-                  fontSize: 14,
-                  color: colorScheme.onSurfaceVariant,
-                ),
-              ),
-              icon: Icon(
-                Icons.keyboard_arrow_down,
-                color: colorScheme.onSurfaceVariant,
-                size: 20,
-              ),
-              style: TextStyle(
-                fontFamily: 'PeydaFaNum',
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-                color: colorScheme.onSurface,
-              ),
-              dropdownColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
-              items: filtered.map((c) {
-                return DropdownMenuItem<int?>(
-                  value: c.id,
-                  child: Row(
-                    children: [
-                      Text(c.icon, style: const TextStyle(fontSize: 18)),
-                      const SizedBox(width: 10),
-                      Text(c.name),
-                    ],
-                  ),
-                );
-              }).toList(),
-              onChanged: (value) {
-                setState(() => _selectedCategoryId = value);
-              },
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.3), width: 1.5),
             ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            isDense: true,
           ),
+          menuStyle: MenuStyle(
+            backgroundColor: WidgetStatePropertyAll(isDark ? const Color(0xFF1E1E1E) : Colors.white),
+          ),
+          dropdownMenuEntries: filtered.map((c) {
+            return DropdownMenuEntry<int?>(
+              value: c.id,
+              label: c.name,
+              leadingIcon: Text(c.icon, style: const TextStyle(fontSize: 18)),
+            );
+          }).toList(),
+          onSelected: (value) {
+            setState(() {
+              _selectedCategoryId = value;
+              _categoryController.text = value != null
+                  ? filtered.where((c) => c.id == value).firstOrNull?.name ?? ''
+                  : '';
+            });
+          },
         ),
       ],
     );
