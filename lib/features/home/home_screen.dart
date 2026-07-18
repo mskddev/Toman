@@ -14,7 +14,7 @@ import 'package:flow/features/banks/services/bank_connection_repository.dart';
 import 'package:flow/features/banks/services/sms_sync_service.dart';
 import 'package:flow/features/home/widgets/bank_card.dart';
 import 'package:flow/core/utils/snackbar_utils.dart';
-import 'package:flow/features/home/widgets/transaction_detail_dialog.dart';
+import 'package:flow/features/home/widgets/transaction_detail_sheet.dart';
 import 'package:flow/database/repositories/category_repository.dart';
 import 'package:flow/main.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -1110,9 +1110,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
                     return InkWell(
                       onTap: () {
-                        showDialog(
+                        showModalBottomSheet(
                           context: context,
-                          builder: (ctx) => TransactionDetailDialog(
+                          isScrollControlled: true,
+                          shape: const RoundedRectangleBorder(
+                            borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                          ),
+                          backgroundColor: isDark
+                              ? const Color(0xFF1E1E1E)
+                              : Colors.white,
+                          builder: (ctx) => TransactionDetailSheet(
                             transaction: t,
                             transactionRepository: _transactionRepository!,
                             categoryRepository: _categoryRepository!,

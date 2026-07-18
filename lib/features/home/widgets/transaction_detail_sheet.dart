@@ -23,12 +23,12 @@ class TransactionDirection {
   }
 }
 
-class TransactionDetailDialog extends StatefulWidget {
+class TransactionDetailSheet extends StatefulWidget {
   final Transaction transaction;
   final TransactionRepository transactionRepository;
   final CategoryRepository categoryRepository;
 
-  const TransactionDetailDialog({
+  const TransactionDetailSheet({
     super.key,
     required this.transaction,
     required this.transactionRepository,
@@ -36,10 +36,10 @@ class TransactionDetailDialog extends StatefulWidget {
   });
 
   @override
-  State<TransactionDetailDialog> createState() => _TransactionDetailDialogState();
+  State<TransactionDetailSheet> createState() => _TransactionDetailSheetState();
 }
 
-class _TransactionDetailDialogState extends State<TransactionDetailDialog> {
+class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
   late String _selectedDirection;
   late int? _selectedCategoryId;
   late TextEditingController _directionController;
@@ -95,7 +95,7 @@ class _TransactionDetailDialogState extends State<TransactionDetailDialog> {
         categoryId: Value(_selectedCategoryId),
       ),
     );
-    if (mounted) Navigator.of(context).pop(true);
+    if (mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -109,17 +109,14 @@ class _TransactionDetailDialogState extends State<TransactionDetailDialog> {
 
     return Directionality(
       textDirection: ui.TextDirection.rtl,
-      child: AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+          left: 24,
+          right: 24,
+          top: 12,
         ),
-        backgroundColor: isDark
-            ? const Color(0xFF1E1E1E)
-            : Colors.white,
-        surfaceTintColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-        contentPadding: const EdgeInsets.all(24),
-        content: _isLoading
+        child: _isLoading
             ? const SizedBox(
                 height: 100,
                 child: Center(child: CircularProgressIndicator()),
