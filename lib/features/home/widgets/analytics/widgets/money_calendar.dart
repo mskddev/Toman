@@ -23,6 +23,12 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
   OverlayEntry? _tooltipEntry;
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _removeTooltip();
+  }
+
+  @override
   void dispose() {
     _removeTooltip();
     super.dispose();
