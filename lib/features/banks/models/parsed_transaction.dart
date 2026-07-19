@@ -1,4 +1,4 @@
-enum TransactionType { income, expense, transferIn, transferOut }
+enum TransactionType { income, expense, transfer, transferIn, transferOut }
 
 class ParsedTransaction {
   final int amount;

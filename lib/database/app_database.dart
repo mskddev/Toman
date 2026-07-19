@@ -14,7 +14,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(QueryExecutor executor) : super(executor);
 
   @override
-  int get schemaVersion => 7;
+  int get schemaVersion => 8;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -50,6 +50,10 @@ class AppDatabase extends _$AppDatabase {
               'UPDATE transactions SET direction = CASE WHEN amount > 0 THEN \'income\' WHEN amount < 0 THEN \'expense\' END WHERE direction IS NULL',
             );
             await _migrateCategoriesV7();
+          }
+          if (from < 8) {
+            // Remove mistaken "انتقال" category — transfer is a transaction type, not a category
+            await (delete(categories)..where((c) => c.name.equals('انتقال'))).go();
           }
         },
       );

@@ -1081,7 +1081,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     }
                     
                     final t = transactions[index];
+                    final isTransfer = t.direction == 'transfer';
                     final isExpense = t.amount < 0;
+                    final amountColor = isTransfer
+                        ? const Color(0xFF2196F3)
+                        : (isExpense ? Colors.red : Colors.green);
                     
                     String bankLabel = '';
                     IconData bankIcon = Icons.account_balance;
@@ -1100,7 +1104,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     }
                     
                     String categoryLabel = 'بدون دسته‌بندی';
-                    if (t.type == 'income' || t.type == 'transferIn') {
+                    if (isTransfer) {
+                      categoryLabel = 'انتقال';
+                    } else if (t.type == 'income' || t.type == 'transferIn') {
                       categoryLabel = 'واریز / دریافت';
                     } else if (t.type == 'expense' || t.type == 'transferOut') {
                       categoryLabel = 'خرید / پرداخت';
@@ -1181,7 +1187,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                   fontFamily: 'PeydaFaNum',
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
-                                  color: isExpense ? Colors.red : Colors.green,
+                                  color: amountColor,
                                 ),
                               ),
                               if (t.balanceAfter != null) ...[

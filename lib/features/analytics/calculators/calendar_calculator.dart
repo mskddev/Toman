@@ -16,6 +16,8 @@ class CalendarCalculator {
     final Map<String, DailyTotal> dailyTotals = {};
 
     for (final t in transactions) {
+      if (t.direction == 'transfer') continue;
+
       final jT = Jalali.fromDateTime(t.createdAt);
       if (jT.year == jNow.year && jT.month == jNow.month) {
         final dayKey = Jalali(jT.year, jT.month, jT.day).toDateTime();

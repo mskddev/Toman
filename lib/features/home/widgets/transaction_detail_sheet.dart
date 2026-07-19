@@ -15,12 +15,32 @@ class TransactionDirection {
 
   static const income = TransactionDirection(value: 'income', label: 'درآمد');
   static const expense = TransactionDirection(value: 'expense', label: 'هزینه');
+  static const transfer = TransactionDirection(value: 'transfer', label: 'انتقال');
 
-  static List<TransactionDirection> get all => [income, expense];
+  static List<TransactionDirection> get all => [income, expense, transfer];
 
   static TransactionDirection fromString(String? value) {
-    if (value == 'income') return income;
-    return expense;
+    return switch (value) {
+      'income' => income,
+      'transfer' => transfer,
+      _ => expense,
+    };
+  }
+
+  static IconData iconFor(String value) {
+    return switch (value) {
+      'income' => Icons.arrow_downward,
+      'transfer' => Icons.swap_horiz,
+      _ => Icons.arrow_upward,
+    };
+  }
+
+  static Color colorFor(String value) {
+    return switch (value) {
+      'income' => Colors.green,
+      'transfer' => const Color(0xFF2196F3),
+      _ => Colors.red,
+    };
   }
 }
 
@@ -106,7 +126,12 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
     final formatter = NumberFormat.decimalPattern('fa');
     final t = widget.transaction;
 
-    final isExpense = _selectedDirection == 'expense';
+    final directionColor = TransactionDirection.colorFor(_selectedDirection);
+    final showPlus = switch (_selectedDirection) {
+      'expense' => false,
+      'income' => true,
+      _ => t.amount >= 0,
+    };
 
     return Directionality(
       textDirection: ui.TextDirection.rtl,
@@ -132,14 +157,12 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                         width: 48,
                         height: 48,
                         decoration: BoxDecoration(
-                          color: isExpense
-                              ? Colors.red.withValues(alpha: 0.1)
-                              : Colors.green.withValues(alpha: 0.1),
+                          color: directionColor.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Icon(
-                          isExpense ? Icons.arrow_upward : Icons.arrow_downward,
-                          color: isExpense ? Colors.red : Colors.green,
+                          TransactionDirection.iconFor(_selectedDirection),
+                          color: directionColor,
                           size: 24,
                         ),
                       ),
@@ -147,12 +170,12 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                     const SizedBox(height: 16),
                     Center(
                       child: Text(
-                        '${isExpense ? '' : '+'}${formatter.format(t.amount)}',
+                        '${showPlus ? '+' : ''}${formatter.format(t.amount)}',
                         style: TextStyle(
                           fontFamily: 'PeydaFaNum',
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
-                          color: isExpense ? Colors.red : Colors.green,
+                          color: directionColor,
                         ),
                       ),
                     ),
@@ -302,13 +325,9 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
               value: d.value,
               label: d.label,
               leadingIcon: Icon(
-                d.value == 'income'
-                    ? Icons.arrow_downward
-                    : Icons.arrow_upward,
+                TransactionDirection.iconFor(d.value),
                 size: 16,
-                color: d.value == 'income'
-                    ? Colors.green
-                    : Colors.red,
+                color: TransactionDirection.colorFor(d.value),
               ),
             );
           }).toList(),
