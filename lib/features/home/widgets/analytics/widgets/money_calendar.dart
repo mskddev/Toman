@@ -123,6 +123,7 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
 
           // Weekday Headers
           Row(
+            textDirection: TextDirection.rtl,
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: weekDayHeaders.map((d) => SizedBox(
               width: 28,
@@ -329,6 +330,7 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
       weeks.add(Padding(
         padding: const EdgeInsets.only(bottom: 4),
         child: Row(
+          textDirection: TextDirection.rtl,
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: cells,
         ),
