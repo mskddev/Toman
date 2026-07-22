@@ -118,7 +118,6 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
         categoryId: Value(_selectedCategoryId),
       ),
     );
-    if (mounted) Navigator.of(context).pop();
   }
 
   @override
@@ -208,29 +207,7 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                     _buildDirectionDropdown(colorScheme, isDark),
                     const SizedBox(height: 20),
                     _buildCategoryDropdown(colorScheme, isDark),
-                    const SizedBox(height: 28),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton(
-                        onPressed: _save,
-                        style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF51A2FF),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text(
-                          'ذخیره',
-                          style: TextStyle(
-                            fontFamily: 'PeydaFaNum',
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
+                    const SizedBox(height: 24),
                   ],
                 ),
               ),
@@ -339,7 +316,7 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
               ),
             );
           }).toList(),
-          onSelected: (value) {
+          onSelected: (value) async {
             if (value != null) {
               setState(() {
                 _selectedDirection = value;
@@ -352,6 +329,7 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                   }
                 }
               });
+              await _save();
             }
           },
         ),
@@ -424,13 +402,14 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
               ),
             );
           }).toList(),
-          onSelected: (value) {
+          onSelected: (value) async {
             setState(() {
               _selectedCategoryId = value;
               _categoryController.text = value != null
                   ? filtered.where((c) => c.id == value).firstOrNull?.name ?? ''
                   : '';
             });
+            await _save();
           },
         ),
       ],

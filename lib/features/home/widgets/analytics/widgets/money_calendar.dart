@@ -47,7 +47,8 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
     
     // Jalali-based calendar logic
     final daysInMonth = jalaliMonthDays(widget.year, widget.month);
-    final firstDayOfWeek = Jalali(widget.year, widget.month, 1).toDateTime().weekday; // 1=Mon ... 7=Sun
+    // Convert DateTime.weekday (Mon=1...Sun=7) to Jalali week offset (Sat=0...Fri=6)
+    final firstDayOffset = (Jalali(widget.year, widget.month, 1).toDateTime().weekday + 1) % 7;
     final monthName = formatJalaliMonthName(Jalali(widget.year, widget.month, 1).toDateTime());
     
     final jNow = Jalali.now();
@@ -131,7 +132,7 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
           const SizedBox(height: 6),
 
           // Calendar Grid Weeks
-          ..._buildWeeks(context, daysInMonth, firstDayOfWeek, dayTotals, isCurrentMonth, jNow.day, colorScheme),
+          ..._buildWeeks(context, daysInMonth, firstDayOffset, dayTotals, isCurrentMonth, jNow.day, colorScheme),
 
           // Selected Day Inspector Panel
           if (_selectedDay != null) ...[
@@ -166,21 +167,37 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
                     children: [
                       Expanded(
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                           decoration: BoxDecoration(
                             color: const Color(0xFF4CAF50).withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(Icons.arrow_downward, size: 14, color: Color(0xFF4CAF50)),
-                              const SizedBox(width: 4),
-                              Text('واریز: ', style: const TextStyle(fontFamily: 'PeydaFaNum', fontSize: 11, color: Color(0xFF2E7D32))),
-                              Expanded(
-                                child: Text(
-                                  _formatAmount(selectedDt?.income ?? 0),
-                                  textAlign: TextAlign.end,
-                                  style: const TextStyle(fontFamily: 'PeydaFaNum', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF2E7D32)),
+                              Row(
+                                children: [
+                                  const Icon(Icons.arrow_downward_rounded, size: 14, color: Color(0xFF4CAF50)),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'واریز',
+                                    style: const TextStyle(
+                                      fontFamily: 'PeydaFaNum',
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFF2E7D32),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                _formatAmount(selectedDt?.income ?? 0),
+                                style: const TextStyle(
+                                  fontFamily: 'PeydaFaNum',
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF2E7D32),
                                 ),
                               ),
                             ],
@@ -190,21 +207,37 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                           decoration: BoxDecoration(
                             color: const Color(0xFFEF5350).withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(10),
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Icon(Icons.arrow_upward, size: 14, color: Color(0xFFEF5350)),
-                              const SizedBox(width: 4),
-                              Text('برداشت: ', style: const TextStyle(fontFamily: 'PeydaFaNum', fontSize: 11, color: Color(0xFFC62828))),
-                              Expanded(
-                                child: Text(
-                                  _formatAmount(selectedDt?.expense ?? 0),
-                                  textAlign: TextAlign.end,
-                                  style: const TextStyle(fontFamily: 'PeydaFaNum', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFC62828)),
+                              Row(
+                                children: [
+                                  const Icon(Icons.arrow_upward_rounded, size: 14, color: Color(0xFFEF5350)),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    'برداشت',
+                                    style: const TextStyle(
+                                      fontFamily: 'PeydaFaNum',
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: Color(0xFFC62828),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                _formatAmount(selectedDt?.expense ?? 0),
+                                style: const TextStyle(
+                                  fontFamily: 'PeydaFaNum',
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFFC62828),
                                 ),
                               ),
                             ],
@@ -222,15 +255,14 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
     );
   }
 
-  List<Widget> _buildWeeks(BuildContext context, int daysInMonth, int firstDayOfWeek, Map<int, DailyTotal> dayTotals, bool isCurrentMonth, int today, ColorScheme colorScheme) {
+  List<Widget> _buildWeeks(BuildContext context, int daysInMonth, int firstDayOffset, Map<int, DailyTotal> dayTotals, bool isCurrentMonth, int today, ColorScheme colorScheme) {
     final weeks = <Widget>[];
     int day = 1;
-    int weekday = firstDayOfWeek;
 
     while (day <= daysInMonth) {
       final cells = <Widget>[];
-      for (int i = 1; i <= 7; i++) {
-        if ((i < weekday || day > daysInMonth) && weeks.isNotEmpty) {
+      for (int i = 0; i < 7; i++) {
+        if (day == 1 && i < firstDayOffset) {
           cells.add(const SizedBox(width: 28, height: 28));
         } else if (day <= daysInMonth) {
           final dt = dayTotals[day];
@@ -301,7 +333,6 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
           children: cells,
         ),
       ));
-      weekday = 1;
     }
     return weeks;
   }
