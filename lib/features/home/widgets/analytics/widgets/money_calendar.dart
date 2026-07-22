@@ -20,24 +20,7 @@ class MoneyCalendar extends StatefulWidget {
 }
 
 class _MoneyCalendarState extends State<MoneyCalendar> {
-  OverlayEntry? _tooltipEntry;
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _removeTooltip();
-  }
-
-  @override
-  void dispose() {
-    _removeTooltip();
-    super.dispose();
-  }
-
-  void _removeTooltip() {
-    _tooltipEntry?.remove();
-    _tooltipEntry = null;
-  }
+  int? _selectedDay;
 
   String _toPersianDigits(String input) {
     const en = '0123456789';
@@ -48,57 +31,13 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
     );
   }
 
-  void _showTooltip(BuildContext context, TapUpDetails details, DailyTotal? dt, int day) {
-    _removeTooltip();
-
-    final position = details.globalPosition;
-    
-    final jDate = Jalali(widget.year, widget.month, day);
-    final String dayFormatted = _toPersianDigits(day.toString());
-    final String title = '$dayFormatted ${jDate.formatter.mN}';
-    
-    final String incomeStr = dt != null 
-        ? _toPersianDigits(dt.income.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')) 
-        : '۰';
-    final String expenseStr = dt != null 
-        ? _toPersianDigits(dt.expense.toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (m) => '${m[1]},')) 
-        : '۰';
-
-    _tooltipEntry = OverlayEntry(
-      builder: (context) => TapRegion(
-        onTapOutside: (_) => _removeTooltip(),
-        child: Stack(
-          children: [
-            Positioned(
-              left: position.dx - 60, // Try to center based on width of 120
-              top: position.dy - 90, // Positioned above the day
-              child: Material(
-                color: Colors.transparent,
-                child: Container(
-                  width: 120,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(title, style: const TextStyle(fontFamily: 'PeydaFaNum', color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 4),
-                      Text('درآمد: $incomeStr', style: const TextStyle(fontFamily: 'PeydaFaNum', color: Colors.greenAccent, fontSize: 10)),
-                      Text('هزینه: $expenseStr', style: const TextStyle(fontFamily: 'PeydaFaNum', color: Colors.redAccent, fontSize: 10)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+  String _formatAmount(int amount) {
+    if (amount == 0) return '۰ تومان';
+    final formatted = amount.abs().toString().replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (m) => '${m[1]},',
     );
-
-    Overlay.of(context).insert(_tooltipEntry!);
+    return '${_toPersianDigits(formatted)} تومان';
   }
 
   @override
@@ -115,14 +54,20 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
     final isCurrentMonth = jNow.year == widget.year && jNow.month == widget.month;
 
     final dayTotals = <int, DailyTotal>{};
+    int totalExpenseInMonth = 0;
     for (final dt in widget.dailyTotals) {
       final jDate = dt.jalaliDate;
       if (jDate.year == widget.year && jDate.month == widget.month) {
         dayTotals[jDate.day] = dt;
+        totalExpenseInMonth += dt.expense;
       }
     }
 
+    final elapsedDays = isCurrentMonth ? jNow.day.clamp(1, daysInMonth) : daysInMonth;
+    final averageDailySpend = elapsedDays > 0 ? (totalExpenseInMonth ~/ elapsedDays) : 0;
+
     final weekDayHeaders = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'];
+    final selectedDt = _selectedDay != null ? dayTotals[_selectedDay] : null;
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -138,23 +83,44 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('تقویم جریان نقدی', style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 16, fontWeight: FontWeight.bold, color: colorScheme.onSurface)),
+              Text(
+                'تقویم جریان نقدی',
+                style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 16, fontWeight: FontWeight.bold, color: colorScheme.onSurface),
+              ),
               const Spacer(),
-              Text(monthName, style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 13, color: colorScheme.onSurfaceVariant)),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    '$monthName ${_toPersianDigits(widget.year.toString())}',
+                    style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 13, color: colorScheme.onSurfaceVariant),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    'میانگین خرج روزانه: ${_formatAmount(averageDailySpend)}',
+                    style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 11, color: colorScheme.onSurfaceVariant.withValues(alpha: 0.8)),
+                  ),
+                ],
+              ),
             ],
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 14),
+
+          // Legend Row
           Row(
             children: [
-              _buildLegendDot(context, const Color(0xFF4CAF50), 'درآمد'),
+              _buildLegendDot(context, const Color(0xFF4CAF50), 'واریز'),
               const SizedBox(width: 12),
-              _buildLegendDot(context, const Color(0xFFEF5350), 'هزینه'),
+              _buildLegendDot(context, const Color(0xFFEF5350), 'برداشت'),
               const SizedBox(width: 12),
               _buildLegendDot(context, colorScheme.outlineVariant.withValues(alpha: 0.4), 'بدون تراکنش'),
             ],
           ),
           const SizedBox(height: 16),
+
+          // Weekday Headers
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: weekDayHeaders.map((d) => SizedBox(
@@ -163,7 +129,94 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
             )).toList(),
           ),
           const SizedBox(height: 6),
+
+          // Calendar Grid Weeks
           ..._buildWeeks(context, daysInMonth, firstDayOfWeek, dayTotals, isCurrentMonth, jNow.day, colorScheme),
+
+          // Selected Day Inspector Panel
+          if (_selectedDay != null) ...[
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: isDark ? Colors.white.withValues(alpha: 0.06) : Colors.black.withValues(alpha: 0.04),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: colorScheme.outlineVariant.withValues(alpha: 0.4)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(Icons.calendar_today, size: 14, color: colorScheme.primary),
+                      const SizedBox(width: 6),
+                      Text(
+                        '${_toPersianDigits(_selectedDay.toString())} $monthName',
+                        style: TextStyle(fontFamily: 'PeydaFaNum', fontSize: 13, fontWeight: FontWeight.bold, color: colorScheme.onSurface),
+                      ),
+                      const Spacer(),
+                      InkWell(
+                        onTap: () => setState(() => _selectedDay = null),
+                        child: Icon(Icons.close, size: 16, color: colorScheme.onSurfaceVariant),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF4CAF50).withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.arrow_downward, size: 14, color: Color(0xFF4CAF50)),
+                              const SizedBox(width: 4),
+                              Text('واریز: ', style: const TextStyle(fontFamily: 'PeydaFaNum', fontSize: 11, color: Color(0xFF2E7D32))),
+                              Expanded(
+                                child: Text(
+                                  _formatAmount(selectedDt?.income ?? 0),
+                                  textAlign: TextAlign.end,
+                                  style: const TextStyle(fontFamily: 'PeydaFaNum', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF2E7D32)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFEF5350).withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.arrow_upward, size: 14, color: Color(0xFFEF5350)),
+                              const SizedBox(width: 4),
+                              Text('برداشت: ', style: const TextStyle(fontFamily: 'PeydaFaNum', fontSize: 11, color: Color(0xFFC62828))),
+                              Expanded(
+                                child: Text(
+                                  _formatAmount(selectedDt?.expense ?? 0),
+                                  textAlign: TextAlign.end,
+                                  style: const TextStyle(fontFamily: 'PeydaFaNum', fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFC62828)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -182,6 +235,8 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
         } else if (day <= daysInMonth) {
           final dt = dayTotals[day];
           final isFuture = isCurrentMonth && day > today;
+          final isSelected = _selectedDay == day;
+
           Color cellColor;
           if (isFuture) {
             cellColor = Colors.transparent;
@@ -198,11 +253,15 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
           }
 
           final int currentDay = day; // Capture for closure
-          final Widget child = Container(
+          final Widget child = AnimatedContainer(
+            duration: const Duration(milliseconds: 150),
             width: 28, height: 28,
             decoration: BoxDecoration(
               color: cellColor.withValues(alpha: isFuture ? 0.1 : 0.85),
               borderRadius: BorderRadius.circular(6),
+              border: isSelected
+                  ? Border.all(color: colorScheme.primary, width: 2)
+                  : null,
             ),
             child: Center(
               child: Text(
@@ -210,7 +269,7 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
                 style: TextStyle(
                   fontFamily: 'PeydaFaNum',
                   fontSize: 10,
-                  fontWeight: FontWeight.w600,
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                   color: isFuture ? colorScheme.onSurfaceVariant.withValues(alpha: 0.3) :
                          dt != null ? Colors.white : colorScheme.onSurfaceVariant,
                 ),
@@ -222,7 +281,11 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
             isFuture
                 ? child
                 : GestureDetector(
-                    onTapUp: (details) => _showTooltip(context, details, dt, currentDay),
+                    onTap: () {
+                      setState(() {
+                        _selectedDay = (_selectedDay == currentDay) ? null : currentDay;
+                      });
+                    },
                     child: child,
                   ),
           );
