@@ -148,7 +148,7 @@ class _MoneyCalendarState extends State<MoneyCalendar> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.calendar_today, size: 14, color: colorScheme.primary),
+                      Icon(Icons.calendar_today, size: 14, color: colorScheme.onSurface),
                       const SizedBox(width: 6),
                       Text(
                         '${_toPersianDigits(_selectedDay.toString())} $monthName',

@@ -786,9 +786,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: DropdownButton<int>(
                           value: ref.read(homeProvider).smsLimit,
                           isDense: true,
-                          icon: FaIcon(
-                            FontAwesomeIcons.chevronDown,
-                            size: 12,
+                          borderRadius: BorderRadius.circular(16),
+                          icon: Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 18,
                             color: colorScheme.onSurfaceVariant,
                           ),
                           style: TextStyle(
@@ -797,7 +798,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             fontWeight: FontWeight.bold,
                             color: colorScheme.onSurface,
                           ),
-                          dropdownColor: colorScheme.surface,
+                          dropdownColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
                           items: [100, 250, 500, 1000, 2000].map((value) {
                             return DropdownMenuItem<int>(
                               value: value,

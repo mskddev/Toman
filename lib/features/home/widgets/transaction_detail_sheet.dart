@@ -7,6 +7,8 @@ import '../../../database/app_database.dart';
 import '../../../database/repositories/transaction_repository.dart';
 import '../../../database/repositories/category_repository.dart';
 
+import '../../../core/utils/category_utils.dart';
+
 class TransactionDirection {
   final String value;
   final String label;
@@ -29,17 +31,17 @@ class TransactionDirection {
 
   static IconData iconFor(String value) {
     return switch (value) {
-      'income' => Icons.arrow_downward,
-      'transfer' => Icons.swap_horiz,
-      _ => Icons.arrow_upward,
+      'income' => Icons.arrow_downward_rounded,
+      'transfer' => Icons.swap_horiz_rounded,
+      _ => Icons.arrow_upward_rounded,
     };
   }
 
   static Color colorFor(String value) {
     return switch (value) {
-      'income' => Colors.green,
+      'income' => const Color(0xFF4CAF50),
       'transfer' => const Color(0xFF2196F3),
-      _ => Colors.red,
+      _ => const Color(0xFFEF5350),
     };
   }
 }
@@ -250,26 +252,25 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(
-          width: 64,
-          child: Text(
-            label,
-            style: TextStyle(
-              fontFamily: 'PeydaFaNum',
-              fontSize: 12,
-              color: colorScheme.onSurfaceVariant,
-            ),
+        Text(
+          label,
+          style: TextStyle(
+            fontFamily: 'PeydaFaNum',
+            fontSize: 13,
+            color: colorScheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(width: 8),
+        const Spacer(),
         Expanded(
+          flex: 2,
           child: Text(
             value,
+            textAlign: TextAlign.end,
             style: TextStyle(
               fontFamily: 'PeydaFaNum',
               fontSize: 13,
+              fontWeight: FontWeight.w600,
               color: colorScheme.onSurface,
-              fontWeight: FontWeight.w500,
             ),
           ),
         ),
@@ -295,6 +296,8 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
           controller: _directionController,
           initialSelection: _selectedDirection,
           expandedInsets: EdgeInsets.zero,
+          trailingIcon: Icon(Icons.keyboard_arrow_down_rounded, color: colorScheme.onSurfaceVariant),
+          selectedTrailingIcon: Icon(Icons.keyboard_arrow_up_rounded, color: colorScheme.primary),
           textStyle: TextStyle(
             fontFamily: 'PeydaFaNum',
             fontSize: 14,
@@ -307,18 +310,23 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                 ? Colors.white.withValues(alpha: 0.05)
                 : Colors.black.withValues(alpha: 0.03),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.3), width: 1.5),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.3), width: 1.5),
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            isDense: true,
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           ),
           menuStyle: MenuStyle(
             backgroundColor: WidgetStatePropertyAll(isDark ? const Color(0xFF1E1E1E) : Colors.white),
+            elevation: const WidgetStatePropertyAll(8),
+            shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
           ),
           dropdownMenuEntries: TransactionDirection.all.map((d) {
             return DropdownMenuEntry<String>(
@@ -326,7 +334,7 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
               label: d.label,
               leadingIcon: Icon(
                 TransactionDirection.iconFor(d.value),
-                size: 16,
+                size: 18,
                 color: TransactionDirection.colorFor(d.value),
               ),
             );
@@ -373,6 +381,8 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
               : null,
           expandedInsets: EdgeInsets.zero,
           hintText: 'انتخاب دسته‌بندی',
+          trailingIcon: Icon(Icons.keyboard_arrow_down_rounded, color: colorScheme.onSurfaceVariant),
+          selectedTrailingIcon: Icon(Icons.keyboard_arrow_up_rounded, color: colorScheme.primary),
           textStyle: TextStyle(
             fontFamily: 'PeydaFaNum',
             fontSize: 14,
@@ -385,24 +395,33 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                 ? Colors.white.withValues(alpha: 0.05)
                 : Colors.black.withValues(alpha: 0.03),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.3), width: 1.5),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
               borderSide: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.3), width: 1.5),
             ),
-            contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            isDense: true,
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           ),
           menuStyle: MenuStyle(
             backgroundColor: WidgetStatePropertyAll(isDark ? const Color(0xFF1E1E1E) : Colors.white),
+            elevation: const WidgetStatePropertyAll(8),
+            shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))),
           ),
           dropdownMenuEntries: filtered.map((c) {
             return DropdownMenuEntry<int?>(
               value: c.id,
               label: c.name,
-              leadingIcon: Text(c.icon, style: const TextStyle(fontSize: 18)),
+              leadingIcon: Icon(
+                getCategoryIconData(c.name),
+                size: 18,
+                color: Color(c.color),
+              ),
             );
           }).toList(),
           onSelected: (value) {
