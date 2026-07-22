@@ -14,6 +14,8 @@ class Transactions extends Table {
   TextColumn get direction => text().nullable()();
   TextColumn get title => text().nullable()();
   TextColumn get description => text().nullable()();
+  TextColumn get note => text().nullable()();
   TextColumn get smsId => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
+

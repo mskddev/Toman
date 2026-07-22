@@ -67,6 +67,7 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
   late int? _selectedCategoryId;
   late TextEditingController _directionController;
   late TextEditingController _categoryController;
+  late TextEditingController _noteController;
   List<Category> _categories = [];
   bool _isLoading = true;
 
@@ -78,6 +79,7 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
     _selectedCategoryId = t.categoryId;
     _directionController = TextEditingController(text: TransactionDirection.fromString(_selectedDirection).label);
     _categoryController = TextEditingController(text: _categoryNameForId(_selectedCategoryId));
+    _noteController = TextEditingController(text: t.note ?? '');
     _loadCategories();
   }
 
@@ -85,6 +87,7 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
   void dispose() {
     _directionController.dispose();
     _categoryController.dispose();
+    _noteController.dispose();
     super.dispose();
   }
 
@@ -111,11 +114,13 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
 
   Future<void> _save() async {
     final t = widget.transaction;
+    final noteText = _noteController.text.trim();
     await widget.transactionRepository.updateTransaction(
       t.id,
       TransactionsCompanion(
         direction: Value(_selectedDirection),
         categoryId: Value(_selectedCategoryId),
+        note: Value(noteText.isEmpty ? null : noteText),
       ),
     );
   }
@@ -207,6 +212,8 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                     _buildDirectionDropdown(colorScheme, isDark),
                     const SizedBox(height: 20),
                     _buildCategoryDropdown(colorScheme, isDark),
+                    const SizedBox(height: 20),
+                    _buildNoteInputField(colorScheme, isDark),
                     const SizedBox(height: 24),
                   ],
                 ),
@@ -415,4 +422,62 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
       ],
     );
   }
+
+  Widget _buildNoteInputField(ColorScheme colorScheme, bool isDark) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'توضیحات / یادداشت',
+          style: TextStyle(
+            fontFamily: 'PeydaFaNum',
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: colorScheme.onSurface,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: _noteController,
+          maxLines: 2,
+          minLines: 1,
+          style: TextStyle(
+            fontFamily: 'PeydaFaNum',
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+            color: colorScheme.onSurface,
+          ),
+          decoration: InputDecoration(
+            hintText: 'مثلاً: ناهار کاری، تعمیر خودرو...',
+            hintStyle: TextStyle(
+              fontFamily: 'PeydaFaNum',
+              fontSize: 13,
+              color: colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+            ),
+            filled: true,
+            fillColor: isDark
+                ? Colors.white.withValues(alpha: 0.05)
+                : Colors.black.withValues(alpha: 0.03),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.3), width: 1.5),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(color: colorScheme.outlineVariant.withValues(alpha: 0.3), width: 1.5),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(16),
+              borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+            ),
+            contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          ),
+          onChanged: (_) async {
+            await _save();
+          },
+        ),
+      ],
+    );
+  }
 }
+

@@ -14,7 +14,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(QueryExecutor executor) : super(executor);
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -54,6 +54,21 @@ class AppDatabase extends _$AppDatabase {
           if (from < 8) {
             // Remove mistaken "انتقال" category — transfer is a transaction type, not a category
             await (delete(categories)..where((c) => c.name.equals('انتقال'))).go();
+          }
+          if (from < 9) {
+            try {
+              await m.addColumn(transactions, transactions.note);
+            } catch (_) {
+              // Column may already exist
+            }
+          }
+        },
+        beforeOpen: (details) async {
+          // Ensure note column exists on transactions table even if schema version migration was skipped
+          try {
+            await customStatement('ALTER TABLE transactions ADD COLUMN note TEXT;');
+          } catch (_) {
+            // Column already exists
           }
         },
       );

@@ -1176,6 +1176,15 @@ class $TransactionsTable extends Transactions
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _smsIdMeta = const VerificationMeta('smsId');
   @override
   late final GeneratedColumn<String> smsId = GeneratedColumn<String>(
@@ -1209,6 +1218,7 @@ class $TransactionsTable extends Transactions
     direction,
     title,
     description,
+    note,
     smsId,
     createdAt,
   ];
@@ -1296,6 +1306,12 @@ class $TransactionsTable extends Transactions
         ),
       );
     }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
     if (data.containsKey('sms_id')) {
       context.handle(
         _smsIdMeta,
@@ -1357,6 +1373,10 @@ class $TransactionsTable extends Transactions
         DriftSqlType.string,
         data['${effectivePrefix}description'],
       ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
       smsId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}sms_id'],
@@ -1385,6 +1405,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   final String? direction;
   final String? title;
   final String? description;
+  final String? note;
   final String? smsId;
   final DateTime createdAt;
   const Transaction({
@@ -1398,6 +1419,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     this.direction,
     this.title,
     this.description,
+    this.note,
     this.smsId,
     required this.createdAt,
   });
@@ -1425,6 +1447,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     }
     if (!nullToAbsent || description != null) {
       map['description'] = Variable<String>(description);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
     }
     if (!nullToAbsent || smsId != null) {
       map['sms_id'] = Variable<String>(smsId);
@@ -1457,6 +1482,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       description: description == null && nullToAbsent
           ? const Value.absent()
           : Value(description),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
       smsId: smsId == null && nullToAbsent
           ? const Value.absent()
           : Value(smsId),
@@ -1480,6 +1506,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       direction: serializer.fromJson<String?>(json['direction']),
       title: serializer.fromJson<String?>(json['title']),
       description: serializer.fromJson<String?>(json['description']),
+      note: serializer.fromJson<String?>(json['note']),
       smsId: serializer.fromJson<String?>(json['smsId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
@@ -1498,6 +1525,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       'direction': serializer.toJson<String?>(direction),
       'title': serializer.toJson<String?>(title),
       'description': serializer.toJson<String?>(description),
+      'note': serializer.toJson<String?>(note),
       'smsId': serializer.toJson<String?>(smsId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
@@ -1514,6 +1542,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     Value<String?> direction = const Value.absent(),
     Value<String?> title = const Value.absent(),
     Value<String?> description = const Value.absent(),
+    Value<String?> note = const Value.absent(),
     Value<String?> smsId = const Value.absent(),
     DateTime? createdAt,
   }) => Transaction(
@@ -1529,6 +1558,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     direction: direction.present ? direction.value : this.direction,
     title: title.present ? title.value : this.title,
     description: description.present ? description.value : this.description,
+    note: note.present ? note.value : this.note,
     smsId: smsId.present ? smsId.value : this.smsId,
     createdAt: createdAt ?? this.createdAt,
   );
@@ -1552,6 +1582,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       description: data.description.present
           ? data.description.value
           : this.description,
+      note: data.note.present ? data.note.value : this.note,
       smsId: data.smsId.present ? data.smsId.value : this.smsId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
@@ -1570,6 +1601,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ..write('direction: $direction, ')
           ..write('title: $title, ')
           ..write('description: $description, ')
+          ..write('note: $note, ')
           ..write('smsId: $smsId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -1588,6 +1620,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     direction,
     title,
     description,
+    note,
     smsId,
     createdAt,
   );
@@ -1605,6 +1638,7 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           other.direction == this.direction &&
           other.title == this.title &&
           other.description == this.description &&
+          other.note == this.note &&
           other.smsId == this.smsId &&
           other.createdAt == this.createdAt);
 }
@@ -1620,6 +1654,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<String?> direction;
   final Value<String?> title;
   final Value<String?> description;
+  final Value<String?> note;
   final Value<String?> smsId;
   final Value<DateTime> createdAt;
   const TransactionsCompanion({
@@ -1633,6 +1668,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.direction = const Value.absent(),
     this.title = const Value.absent(),
     this.description = const Value.absent(),
+    this.note = const Value.absent(),
     this.smsId = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
@@ -1647,6 +1683,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.direction = const Value.absent(),
     this.title = const Value.absent(),
     this.description = const Value.absent(),
+    this.note = const Value.absent(),
     this.smsId = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : accountId = Value(accountId),
@@ -1663,6 +1700,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Expression<String>? direction,
     Expression<String>? title,
     Expression<String>? description,
+    Expression<String>? note,
     Expression<String>? smsId,
     Expression<DateTime>? createdAt,
   }) {
@@ -1677,6 +1715,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       if (direction != null) 'direction': direction,
       if (title != null) 'title': title,
       if (description != null) 'description': description,
+      if (note != null) 'note': note,
       if (smsId != null) 'sms_id': smsId,
       if (createdAt != null) 'created_at': createdAt,
     });
@@ -1693,6 +1732,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Value<String?>? direction,
     Value<String?>? title,
     Value<String?>? description,
+    Value<String?>? note,
     Value<String?>? smsId,
     Value<DateTime>? createdAt,
   }) {
@@ -1707,6 +1747,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       direction: direction ?? this.direction,
       title: title ?? this.title,
       description: description ?? this.description,
+      note: note ?? this.note,
       smsId: smsId ?? this.smsId,
       createdAt: createdAt ?? this.createdAt,
     );
@@ -1745,6 +1786,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     if (description.present) {
       map['description'] = Variable<String>(description.value);
     }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
     if (smsId.present) {
       map['sms_id'] = Variable<String>(smsId.value);
     }
@@ -1767,6 +1811,7 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
           ..write('direction: $direction, ')
           ..write('title: $title, ')
           ..write('description: $description, ')
+          ..write('note: $note, ')
           ..write('smsId: $smsId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
@@ -3167,6 +3212,7 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       Value<String?> direction,
       Value<String?> title,
       Value<String?> description,
+      Value<String?> note,
       Value<String?> smsId,
       Value<DateTime> createdAt,
     });
@@ -3182,6 +3228,7 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<String?> direction,
       Value<String?> title,
       Value<String?> description,
+      Value<String?> note,
       Value<String?> smsId,
       Value<DateTime> createdAt,
     });
@@ -3284,6 +3331,11 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<String> get description => $composableBuilder(
     column: $table.description,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3411,6 +3463,11 @@ class $$TransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get smsId => $composableBuilder(
     column: $table.smsId,
     builder: (column) => ColumnOrderings(column),
@@ -3524,6 +3581,9 @@ class $$TransactionsTableAnnotationComposer
     column: $table.description,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
 
   GeneratedColumn<String> get smsId =>
       $composableBuilder(column: $table.smsId, builder: (column) => column);
@@ -3643,6 +3703,7 @@ class $$TransactionsTableTableManager
                 Value<String?> direction = const Value.absent(),
                 Value<String?> title = const Value.absent(),
                 Value<String?> description = const Value.absent(),
+                Value<String?> note = const Value.absent(),
                 Value<String?> smsId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => TransactionsCompanion(
@@ -3656,6 +3717,7 @@ class $$TransactionsTableTableManager
                 direction: direction,
                 title: title,
                 description: description,
+                note: note,
                 smsId: smsId,
                 createdAt: createdAt,
               ),
@@ -3671,6 +3733,7 @@ class $$TransactionsTableTableManager
                 Value<String?> direction = const Value.absent(),
                 Value<String?> title = const Value.absent(),
                 Value<String?> description = const Value.absent(),
+                Value<String?> note = const Value.absent(),
                 Value<String?> smsId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => TransactionsCompanion.insert(
@@ -3684,6 +3747,7 @@ class $$TransactionsTableTableManager
                 direction: direction,
                 title: title,
                 description: description,
+                note: note,
                 smsId: smsId,
                 createdAt: createdAt,
               ),
