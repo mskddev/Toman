@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' hide Column;
 import '../../../database/app_database.dart';
 import '../../../database/repositories/transaction_repository.dart';
-import '../../banks/services/sms_sync_service.dart';
 import '../../../core/utils/snackbar_utils.dart';
 import '../../../main.dart';
 
