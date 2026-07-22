@@ -14,10 +14,6 @@ class BluParser implements BankParser {
     // Blu SMS usually sent from 'BLU' or 'بلو'
     final isBlu = lowerSender.contains('blu') || lowerSender.contains('بلو') || lowerBody.contains('بلو');
     final isFinancial = lowerBody.contains('واریز') || lowerBody.contains('برداشت');
-    
-    if (!isBlu || !isFinancial) {
-      debugPrint('BluParser: canParse failed. Sender: $sender, Body: $body');
-    }
     return isBlu && isFinancial;
   }
 

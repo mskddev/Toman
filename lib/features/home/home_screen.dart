@@ -126,7 +126,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           showGlassyToast(
                             homeContext,
                             syncResult.message,
-                            type: syncResult.type == SyncResultType.success ? NotificationType.success : NotificationType.warning,
+                            type: syncResult.isSuccess ? NotificationType.success : NotificationType.warning,
                           );
                         }
                       } catch (e) {
@@ -225,7 +225,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           showGlassyToast(
                             homeContext,
                             syncResult.message,
-                            type: syncResult.type == SyncResultType.success ? NotificationType.success : NotificationType.warning,
+                            type: syncResult.isSuccess ? NotificationType.success : NotificationType.warning,
                           );
                         }
                       } catch (e) {
@@ -429,7 +429,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         showGlassyToast(
           context,
           syncResult.message,
-          type: syncResult.type == SyncResultType.success ? NotificationType.success : NotificationType.warning,
+          type: syncResult.isSuccess ? NotificationType.success : NotificationType.warning,
         );
       }
     } catch (e) {

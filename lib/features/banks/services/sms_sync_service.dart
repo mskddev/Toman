@@ -1,9 +1,7 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:drift/drift.dart';
 import '../../../database/app_database.dart';
-import '../../../database/repositories/transaction_repository.dart';
 import '../parsers/bank_parser.dart';
 import '../parsers/blu_parser.dart';
 import '../parsers/saderat_parser.dart';
@@ -16,14 +14,15 @@ class SyncResult {
   final int newTransactionsCount;
 
   SyncResult(this.type, this.message, {this.newTransactionsCount = 0});
+
+  bool get isSuccess => type == SyncResultType.success || type == SyncResultType.noNewTransactions;
 }
 
 class SmsSyncService {
   final AppDatabase _db;
-  final TransactionRepository _transactionRepository;
   final List<BankParser> _parsers = [BluParser(), SaderatParser()];
 
-  SmsSyncService(this._db) : _transactionRepository = TransactionRepository(_db);
+  SmsSyncService(this._db);
 
   Future<SyncResult> syncMessages({int limit = 500}) async {
     final permission = await Permission.sms.request();
@@ -33,9 +32,13 @@ class SmsSyncService {
     final connections = await _db.select(_db.bankConnections).get();
     if (connections.isEmpty) return SyncResult(SyncResultType.noConnections, 'هیچ حساب بانکی متصلی یافت نشد');
 
-    // Pre-fetch all processed SMS IDs from the database once to avoid N queries inside the loop
-    final processedMsgs = await _db.select(_db.smsMessages).get();
-    final processedSmsIds = processedMsgs.map((e) => e.smsId).toSet();
+    // Pre-fetch only processed SMS IDs from the database to avoid memory overhead of full entity rows
+    final processedQuery = _db.selectOnly(_db.smsMessages)..addColumns([_db.smsMessages.smsId]);
+    final processedRows = await processedQuery.get();
+    final processedSmsIds = processedRows
+        .map((row) => row.read(_db.smsMessages.smsId))
+        .whereType<String>()
+        .toSet();
 
     final query = SmsQuery();
     final messages = await query.querySms(
@@ -77,10 +80,10 @@ class SmsSyncService {
       }
 
       final parsed = matchingParser.parse(message.body ?? '');
-      if (parsed != null) {
+      if (parsed != null && matchingConnection != null) {
         newTransactionsList.add(TransactionsCompanion.insert(
           accountId: 1, // Default account for now
-          bankConnectionId: Value(matchingConnection!.id),
+          bankConnectionId: Value(matchingConnection.id),
           amount: parsed.amount,
           balanceAfter: Value(parsed.balanceAfter),
           type: parsed.type.name,
@@ -96,7 +99,7 @@ class SmsSyncService {
           body: message.body ?? '',
           receivedAt: message.date ?? DateTime.now(),
           processed: const Value(true),
-          bankConnectionId: Value(matchingConnection!.id),
+          bankConnectionId: Value(matchingConnection.id),
         ));
         
         if (msgIdStr != null) {
@@ -106,14 +109,14 @@ class SmsSyncService {
       }
     }
     
-    // Batch insert everything outside the loop to prevent dropping frames
+    // Batch insert everything outside the loop in a single DB batch to prevent UI stutter
     if (newTransactionsList.isNotEmpty || newSmsList.isNotEmpty) {
-      await _db.transaction(() async {
-        for (var t in newTransactionsList) {
-          await _transactionRepository.insertTransaction(t);
+      await _db.batch((batch) {
+        if (newTransactionsList.isNotEmpty) {
+          batch.insertAll(_db.transactions, newTransactionsList);
         }
-        for (var s in newSmsList) {
-          await _db.into(_db.smsMessages).insert(s);
+        if (newSmsList.isNotEmpty) {
+          batch.insertAll(_db.smsMessages, newSmsList);
         }
       });
     }

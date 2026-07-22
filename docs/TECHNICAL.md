@@ -16,7 +16,7 @@ All user data is stored locally on the device in a relational SQLite database. N
 |---|---|
 | **Framework** | Flutter |
 | **Language** | Dart |
-| **State Management** | Provider |
+| **State Management** | Riverpod (`flutter_riverpod`) |
 | **Local Database** | Drift (SQLite) |
 | **Key-Value Storage** | shared_preferences |
 
@@ -35,12 +35,13 @@ Flutter is responsible for:
 
 ## State Management (Riverpod)
 
-Flow uses `package:flutter_riverpod` as its dependency injection and reactive state notification framework:
+Flow uses `package:flutter_riverpod` as its dependency injection and reactive state notification framework. The app root is wrapped in a `ProviderScope`. Screens that need providers extend `ConsumerWidget` / `ConsumerStatefulWidget` and use `ref.watch` / `ref.read`.
 
-- **databaseProvider**: Exposes the local Drift database instance (`AppDatabase`) at the root of the widget tree, automatically closing it (`ref.onDispose`) when the provider scope is destroyed. UI components consume it via `ref.watch(databaseProvider)` or `ref.read(databaseProvider)`.
-- **themeProvider**: A `NotifierProvider` managing a dynamic `ThemeMode` state. Toggling the theme from settings triggers `ref.read(themeProvider.notifier).toggleTheme()`, instantly switching the MaterialApp.
+- **databaseProvider** (`Provider<AppDatabase>`): Exposes the local Drift database instance at the root of the widget tree, automatically closing it (`ref.onDispose`) when the provider scope is destroyed. UI components consume it via `ref.watch(databaseProvider)` or `ref.read(databaseProvider)`.
+- **themeProvider** (`NotifierProvider<ThemeNotifier, ThemeMode>`): Manages dynamic light/dark `ThemeMode`. Toggling from settings calls `ref.read(themeProvider.notifier).toggleTheme()`, which updates `MaterialApp`.
+- **homeProvider** (`NotifierProvider<HomeNotifier, HomeState>`): Owns home-shell UI state — selected tab index, balance visibility, privacy lock, and SMS scan limit (persisted via `shared_preferences`).
 - **Drift Streams**: Stream builders in the UI listen to reactive Drift query streams (e.g. `watchTotalBalance()`), ensuring that database updates immediately redraw dashboard aggregates.
-- **IndexedStack Tab Management**: Replaced the dynamic view switcher with an `IndexedStack`. This keeps all screen tab widget trees alive in memory, preserving their scroll offsets and keeping stream subscriptions active to prevent redundant database recalculations when tabs change.
+- **IndexedStack Tab Management**: The home shell keeps tab trees alive with an `IndexedStack`, preserving scroll offsets and stream subscriptions so tab switches do not force redundant database recalculations.
 
 ---
 
