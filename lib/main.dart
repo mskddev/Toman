@@ -43,7 +43,7 @@ class MyApp extends ConsumerWidget {
     
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Flow',
+      title: 'Toman',
       themeMode: themeMode,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF51A2FF), brightness: Brightness.light),
