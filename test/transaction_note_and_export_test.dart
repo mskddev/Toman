@@ -4,9 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/drift.dart' hide isNull;
 
 import 'package:drift/native.dart';
-import 'package:flow/database/app_database.dart';
-import 'package:flow/database/repositories/transaction_repository.dart';
-import 'package:flow/features/export/services/transaction_export_service.dart';
+import 'package:toman/database/app_database.dart';
+import 'package:toman/database/repositories/transaction_repository.dart';
+import 'package:toman/features/export/services/transaction_export_service.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -100,7 +100,7 @@ void main() {
     );
 
     // Test JSON export
-    final jsonResult = await exportService.exportTransactions(ExportFormat.json, outputDir: tempDir);
+    final jsonResult = await exportService.exportTransactions(ExportFormat.json, outputDir: tempDir, referenceDate: now);
     expect(jsonResult.count, equals(2));
     expect(jsonResult.file.existsSync(), isTrue);
 
@@ -120,7 +120,7 @@ void main() {
     expect(firstItem['account'], equals('حساب پیش‌فرض'));
 
     // Test CSV export
-    final csvResult = await exportService.exportTransactions(ExportFormat.csv, outputDir: tempDir);
+    final csvResult = await exportService.exportTransactions(ExportFormat.csv, outputDir: tempDir, referenceDate: now);
     expect(csvResult.count, equals(2));
     expect(csvResult.file.existsSync(), isTrue);
 
@@ -193,7 +193,7 @@ void main() {
       referenceDate: refDate,
     );
     expect(currentMonthResult.count, equals(1));
-    expect(currentMonthResult.file.path, contains('flow_transactions_2026_07.json'));
+    expect(currentMonthResult.file.path, contains('toman_transactions_2026_07.json'));
 
     // Past 3 months export
     final past3Result = await exportService.exportTransactions(
@@ -221,7 +221,7 @@ void main() {
       referenceDate: refDate,
     );
     expect(past12Result.count, equals(4));
-    expect(past12Result.file.path, contains('flow_transactions_2026_07.csv'));
+    expect(past12Result.file.path, contains('toman_transactions_2026_07.csv'));
   });
 }
 

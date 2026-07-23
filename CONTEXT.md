@@ -1,4 +1,4 @@
-# Flow
+# Toman
 
 A personal finance application featuring offline-first tracking, automatic bank message import, asset monitoring, and financial goal planning.
 

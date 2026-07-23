@@ -1,4 +1,4 @@
-# Flow / Toman — Future TODO
+# Toman — Future TODO
 
 This file tracks planned work for the analytics system and related areas. Items are intentionally
 not implemented yet. Each section describes the motivation and a rough approach so the work can be

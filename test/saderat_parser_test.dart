@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flow/features/banks/models/parsed_transaction.dart';
-import 'package:flow/features/banks/parsers/saderat_parser.dart';
+import 'package:toman/features/banks/models/parsed_transaction.dart';
+import 'package:toman/features/banks/parsers/saderat_parser.dart';
 
 void main() {
   group('SaderatParser Tests', () {

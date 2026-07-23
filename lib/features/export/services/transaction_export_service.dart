@@ -170,7 +170,7 @@ class TransactionExportService {
 
     final data = {
       'metadata': {
-        'app': 'Flow Personal Finance',
+        'app': 'Toman Personal Finance',
         'export_timestamp': refNow.toUtc().toIso8601String(),
         'export_period': period.code,
         'period_start_date': startDate.toUtc().toIso8601String(),
@@ -188,7 +188,7 @@ class TransactionExportService {
     final jsonString = const JsonEncoder.withIndent('  ').convert(data);
 
     final dir = outputDir ?? await getApplicationDocumentsDirectory();
-    final filename = 'flow_transactions_${DateFormat('yyyy_MM').format(refNow)}.json';
+    final filename = 'toman_transactions_${DateFormat('yyyy_MM').format(refNow)}.json';
     final file = File('${dir.path}/$filename');
     await file.writeAsString(jsonString);
 
@@ -254,7 +254,7 @@ class TransactionExportService {
 
     final csvString = buffer.toString();
     final dir = outputDir ?? await getApplicationDocumentsDirectory();
-    final filename = 'flow_transactions_${DateFormat('yyyy_MM').format(refNow)}.csv';
+    final filename = 'toman_transactions_${DateFormat('yyyy_MM').format(refNow)}.csv';
     final file = File('${dir.path}/$filename');
     await file.writeAsString(csvString);
 
@@ -276,7 +276,7 @@ class TransactionExportService {
 
   Future<String?> saveExportFile(ExportResult result) async {
     final bytes = Uint8List.fromList(utf8.encode(result.content));
-    final fileName = 'flow_transactions_${DateFormat('yyyy_MM').format(DateTime.now())}';
+    final fileName = 'toman_transactions_${DateFormat('yyyy_MM').format(DateTime.now())}';
     final ext = result.format == ExportFormat.json ? 'json' : 'csv';
     final mimeType = result.format == ExportFormat.json ? MimeType.json : MimeType.csv;
 
@@ -292,7 +292,7 @@ class TransactionExportService {
     final xFile = XFile(result.file.path);
     await Share.shareXFiles(
       [xFile],
-      text: 'خروجی تراکنش‌های اپلیکیشن Flow',
+      text: 'خروجی تراکنش‌های اپلیکیشن Toman',
     );
   }
 }

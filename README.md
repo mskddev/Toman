@@ -1,6 +1,6 @@
-# Flow (working title: Toman) 🌊
+# Toman
 
-Flow is an offline-first personal finance application designed for people living in financially unstable environments. It gathers income, expenses, and banking activity from multiple sources into a single place so users can understand where their money goes, track their financial behavior, and make better decisions over time.
+Toman is an offline-first personal finance application designed for people living in financially unstable environments. It gathers income, expenses, and banking activity from multiple sources into a single place so users can understand where their money goes, track their financial behavior, and make better decisions over time.
 
 The app runs entirely on-device. Bank transactions are imported and parsed locally from incoming SMS alerts without any third-party APIs or cloud databases, and raw messages are never uploaded to any server. This keeps the user's financial data private and makes the app usable without a reliable internet connection — a realistic constraint in the markets it targets.
 
@@ -42,13 +42,13 @@ flutter run
 ```
 
 ### 3. Running Test Suites
-Flow has a complete test suite verifying parsers, database behavior, and widget trees:
+Toman has a complete test suite verifying parsers, database behavior, and widget trees:
 ```bash
 flutter test
 ```
 
 ### 4. Running Emulator SMS Sync Test
-Flow includes a dynamic integration test that pulls raw SMS alerts from your running Android emulator using `adb` and tests them against the parsers:
+Toman includes a dynamic integration test that pulls raw SMS alerts from your running Android emulator using `adb` and tests them against the parsers:
 ```bash
 # Verify emulator is connected, then run:
 flutter test test/device_sms_test.dart

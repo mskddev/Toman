@@ -3,8 +3,8 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_sms_inbox/flutter_sms_inbox.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:flow/database/app_database.dart' hide SmsMessage;
-import 'package:flow/features/banks/services/sms_sync_service.dart';
+import 'package:toman/database/app_database.dart' hide SmsMessage;
+import 'package:toman/features/banks/services/sms_sync_service.dart';
 
 class FakeSmsQuery extends Fake implements SmsQuery {
   final List<SmsMessage> messages;

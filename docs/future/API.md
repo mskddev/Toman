@@ -1,4 +1,4 @@
-# Flow - API Endpoints Documentation
+# Toman - API Endpoints Documentation
 
 ## General Config
 - **Base URL**: `/api/v1`

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:flow/features/home/home_screen.dart';
-import 'package:flow/database/app_database.dart';
+import 'package:toman/features/home/home_screen.dart';
+import 'package:toman/database/app_database.dart';
 
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();

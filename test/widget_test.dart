@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:flow/database/app_database.dart';
-import 'package:flow/features/home/home_screen.dart';
-import 'package:flow/main.dart';
+import 'package:toman/database/app_database.dart';
+import 'package:toman/features/home/home_screen.dart';
+import 'package:toman/main.dart';
 
 void main() {
   testWidgets('App main screen pumps successfully with in-memory database', (WidgetTester tester) async {

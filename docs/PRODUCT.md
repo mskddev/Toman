@@ -1,8 +1,8 @@
-# Flow - Product Documentation
+# Toman - Product Documentation
 
 ## Overview
 
-Flow is a personal finance application designed for people who want a clear understanding of their financial life.
+Toman is a personal finance application designed for people who want a clear understanding of their financial life.
 
 The app combines:
 
@@ -22,7 +22,7 @@ Most people know how much money they have today, but they don't understand:
 - How their wealth changes over time
 
 
-Flow turns financial data into simple decisions.
+Toman turns financial data into simple decisions.
 
 
 ## Target Audience
@@ -51,7 +51,7 @@ Users can:
 
 ### Automatic Import
 
-Flow reads bank messages and detects:
+Toman reads bank messages and detects:
 
 - Transaction amount
 - Transaction type

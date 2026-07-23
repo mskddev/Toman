@@ -128,6 +128,6 @@ class AppDatabase extends _$AppDatabase {
   }
 
   static QueryExecutor connect() {
-    return driftDatabase(name: 'flow_db');
+    return driftDatabase(name: 'toman_db');
   }
 }

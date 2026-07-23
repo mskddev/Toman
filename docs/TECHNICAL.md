@@ -1,8 +1,8 @@
-# Flow - Technical Architecture Documentation
+# Toman - Technical Architecture Documentation
 
 ## Overview
 
-Flow is a personal finance application built with Flutter using an **offline-first** strategy. The application functions entirely without an internet connection and does not depend on cloud services or paid infrastructure for its core functionality.
+Toman is a personal finance application built with Flutter using an **offline-first** strategy. The application functions entirely without an internet connection and does not depend on cloud services or paid infrastructure for its core functionality.
 
 All user data is stored locally on the device in a relational SQLite database. No backend is required for normal daily usage.
 
@@ -35,7 +35,7 @@ Flutter is responsible for:
 
 ## State Management (Riverpod)
 
-Flow uses `package:flutter_riverpod` as its dependency injection and reactive state notification framework. The app root is wrapped in a `ProviderScope`. Screens that need providers extend `ConsumerWidget` / `ConsumerStatefulWidget` and use `ref.watch` / `ref.read`.
+Toman uses `package:flutter_riverpod` as its dependency injection and reactive state notification framework. The app root is wrapped in a `ProviderScope`. Screens that need providers extend `ConsumerWidget` / `ConsumerStatefulWidget` and use `ref.watch` / `ref.read`.
 
 - **databaseProvider** (`Provider<AppDatabase>`): Exposes the local Drift database instance at the root of the widget tree, automatically closing it (`ref.onDispose`) when the provider scope is destroyed. UI components consume it via `ref.watch(databaseProvider)` or `ref.read(databaseProvider)`.
 - **themeProvider** (`NotifierProvider<ThemeNotifier, ThemeMode>`): Manages dynamic light/dark `ThemeMode`. Toggling from settings calls `ref.read(themeProvider.notifier).toggleTheme()`, which updates `MaterialApp`.
@@ -132,7 +132,7 @@ abstract class BankParser {
 
 ## Dynamic Integration Testing
 
-Flow includes a dynamically connected test suite that runs against actual device data:
+Toman includes a dynamically connected test suite that runs against actual device data:
 * **Dynamic adb Querying**: Running `flutter test test/device_sms_test.dart` executes a process call on the host machine to run `adb shell content query --uri content://sms/inbox`.
 * **Parser Validation**: It dumps your active emulator/device SMS inbox to a local JSON cache (`test/fixtures/device_sms.json`) and runs your active bank parsers against all messages, verifying that no raw device texts throw exceptions or fail rules.
 * **Offline Fallback**: Wrapped in a safety `try-catch` block; if `adb` is missing or no device is connected, the test seamlessly falls back to testing against the last cached inbox snapshot.

@@ -1,8 +1,8 @@
-# Flow - Database Schema Documentation
+# Toman - Database Schema Documentation
 
 ## Overview
 
-Flow uses a local relational database powered by **Drift (SQLite)**. To maintain user privacy and offline-first capabilities, all database storage resides strictly on the client device. 
+Toman uses a local relational database powered by **Drift (SQLite)**. To maintain user privacy and offline-first capabilities, all database storage resides strictly on the client device. 
 
 The schema version is currently **schema version 5**.
 

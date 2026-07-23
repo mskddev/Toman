@@ -1,4 +1,4 @@
-# Flow Design System
+# Toman Design System
 
 ## Design Philosophy
 * **Minimalist**: Focuses on high-contrast typography, large numbers, and clean layout space.
@@ -9,7 +9,7 @@
 
 ## Typography
 
-Flow imports and defaults to the custom **Peyda** (`PeydaFaNum`) font family across all Persian strings to ensure numerals are rendered in clean, proportional Persian glyphs.
+Toman imports and defaults to the custom **Peyda** (`PeydaFaNum`) font family across all Persian strings to ensure numerals are rendered in clean, proportional Persian glyphs.
 
 * **Headline / Large Numbers**: Bold, high-contrast totals (34pt on Net Worth, 22pt on Bank Cards).
 * **Body / Descriptions**: Semibold and Medium weights (14pt to 16pt) with high-contrast neutral colors.
@@ -19,7 +19,7 @@ Flow imports and defaults to the custom **Peyda** (`PeydaFaNum`) font family acr
 ## Layout Grid & Components
 
 ### 1. Multi-Tab Dashboard Container
-Flow displays all key features using a single main screen ([HomeScreen](file:///Users/masoud/IdeaProjects/Flow/lib/features/home/home_screen.dart)) that coordinates three tab views (Profile, Dashboard, and Money) via an Apple-style floating bottom navigation bar.
+Toman displays all key features using a single main screen ([HomeScreen](file:///Users/masoud/IdeaProjects/Flow/lib/features/home/home_screen.dart)) that coordinates three tab views (Profile, Dashboard, and Money) via an Apple-style floating bottom navigation bar.
 
 ### 2. Bank Card Carousel
 Connected cards render in a horizontal list inside the Dashboard view:

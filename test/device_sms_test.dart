@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flow/features/banks/parsers/blu_parser.dart';
-import 'package:flow/features/banks/parsers/saderat_parser.dart';
-import 'package:flow/features/banks/models/parsed_transaction.dart';
+import 'package:toman/features/banks/parsers/blu_parser.dart';
+import 'package:toman/features/banks/parsers/saderat_parser.dart';
+import 'package:toman/features/banks/models/parsed_transaction.dart';
 
 void main() {
   test('Run parsers against dynamic device SMS database', () async {

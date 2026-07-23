@@ -2,7 +2,7 @@
 
 ## Overview
 
-Flow should eventually expand beyond simple transaction tracking and evolve into a tool that helps users understand money, financial obligations, and the value of their resources.
+Toman should eventually expand beyond simple transaction tracking and evolve into a tool that helps users understand money, financial obligations, and the value of their resources.
 
 One proposed feature is the introduction of Liabilities, representing money owed between users and other people.
 
@@ -40,7 +40,7 @@ Possible states:
 
 ## Future Social Features
 
-In future versions of Flow, users may optionally create connections with other users.
+In future versions of Toman, users may optionally create connections with other users.
 
 Potential features:
 
@@ -63,7 +63,7 @@ Example flow:
 
 ## Educational Philosophy
 
-Flow should aim to teach users that money is more than a balance or a list of transactions.
+Toman should aim to teach users that money is more than a balance or a list of transactions.
 
 Core concepts include:
 
@@ -79,7 +79,7 @@ The application's long-term goal is not only to record transactions but also to 
 
 ## Design Goal
 
-Flow should evolve from a budgeting application into a financial companion that helps users:
+Toman should evolve from a budgeting application into a financial companion that helps users:
 
 - Understand where their money goes.
 - Track obligations to other people.

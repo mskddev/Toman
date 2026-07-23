@@ -8,21 +8,21 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:dicebear_core/dicebear_core.dart' as dicebear;
 import 'package:dicebear_styles/dicebear_styles.dart' as dicebear_styles;
 import 'package:drift/drift.dart' hide Column;
-import 'package:flow/database/app_database.dart';
-import 'package:flow/database/repositories/transaction_repository.dart';
-import 'package:flow/features/banks/services/bank_connection_repository.dart';
-import 'package:flow/features/banks/services/sms_sync_service.dart';
-import 'package:flow/features/home/widgets/bank_card.dart';
-import 'package:flow/core/utils/snackbar_utils.dart';
-import 'package:flow/core/utils/jalali_utils.dart';
-import 'package:flow/features/home/widgets/transaction_detail_sheet.dart';
-import 'package:flow/database/repositories/category_repository.dart';
-import 'package:flow/main.dart';
+import 'package:toman/database/app_database.dart';
+import 'package:toman/database/repositories/transaction_repository.dart';
+import 'package:toman/features/banks/services/bank_connection_repository.dart';
+import 'package:toman/features/banks/services/sms_sync_service.dart';
+import 'package:toman/features/home/widgets/bank_card.dart';
+import 'package:toman/core/utils/snackbar_utils.dart';
+import 'package:toman/core/utils/jalali_utils.dart';
+import 'package:toman/features/home/widgets/transaction_detail_sheet.dart';
+import 'package:toman/database/repositories/category_repository.dart';
+import 'package:toman/main.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:flow/features/home/providers/home_provider.dart';
-import 'package:flow/features/home/widgets/analytics_tab.dart';
-import 'package:flow/features/home/widgets/ui/setting_card.dart';
-import 'package:flow/features/export/services/transaction_export_service.dart';
+import 'package:toman/features/home/providers/home_provider.dart';
+import 'package:toman/features/home/widgets/analytics_tab.dart';
+import 'package:toman/features/home/widgets/ui/setting_card.dart';
+import 'package:toman/features/export/services/transaction_export_service.dart';
 
 
 class HomeScreen extends ConsumerStatefulWidget {

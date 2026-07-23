@@ -1,12 +1,12 @@
-# Flow - Application Status & Roadmap
+# Toman - Application Status & Roadmap
 
-This document outlines the current state of the **Flow** application, detailing what has been implemented so far, the design system, the architecture, and the features that remain outstanding.
+This document outlines the current state of the **Toman** application, detailing what has been implemented so far, the design system, the architecture, and the features that remain outstanding.
 
 ---
 
 ## 1. Current State of the App
 
-Flow is built as a premium, offline-first personal finance manager utilizing a modular design system, a reactive local database, and clean Iranian bank message parsing.
+Toman is built as a premium, offline-first personal finance manager utilizing a modular design system, a reactive local database, and clean Iranian bank message parsing.
 
 ### 🏛️ Architecture & Database
 * **Offline-First Local Storage**: Powered by **Drift (SQLite)** for type-safe, reactive local storage. No external cloud sync or internet connection is required for core functionality.

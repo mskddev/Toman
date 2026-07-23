@@ -2,7 +2,7 @@
 
 ## Overview
 
-Flow v1 operates entirely offline with no user authentication. The Users table and auth system are reserved for a future backend that enables multi-device sync and cloud backup.
+Toman v1 operates entirely offline with no user authentication. The Users table and auth system are reserved for a future backend that enables multi-device sync and cloud backup.
 
 ---
 
