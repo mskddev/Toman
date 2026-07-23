@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
-import 'package:file_saver/file_saver.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -278,13 +278,11 @@ class TransactionExportService {
     final bytes = Uint8List.fromList(utf8.encode(result.content));
     final fileName = 'toman_transactions_${DateFormat('yyyy_MM').format(DateTime.now())}';
     final ext = result.format == ExportFormat.json ? 'json' : 'csv';
-    final mimeType = result.format == ExportFormat.json ? MimeType.json : MimeType.csv;
 
-    return await FileSaver.instance.saveAs(
-      name: fileName,
+    return await FilePicker.saveFile(
+      fileName: fileName,
       bytes: bytes,
-      fileExtension: ext,
-      mimeType: mimeType,
+      allowedExtensions: [ext],
     );
   }
 

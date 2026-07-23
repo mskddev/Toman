@@ -1436,7 +1436,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         try {
           savedPath = await exportService.saveExportFile(result);
         } catch (e) {
-          print('FileSaver notice (full app restart required for native plugin): $e');
+          print('File save failed: $e');
         }
       } else {
         try {
