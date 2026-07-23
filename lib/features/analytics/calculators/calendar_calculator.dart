@@ -19,25 +19,26 @@ class CalendarCalculator {
       if (t.direction == 'transfer') continue;
 
       final jT = Jalali.fromDateTime(t.createdAt);
-      if (jT.year == jNow.year && jT.month == jNow.month) {
-        final dayKey = Jalali(jT.year, jT.month, jT.day).toDateTime();
-        final key = dayKey.toIso8601String();
-        final absAmount = t.amount.abs();
-        final existing = dailyTotals[key];
+      final dayKey = Jalali(jT.year, jT.month, jT.day).toDateTime();
+      final key = dayKey.toIso8601String();
+      final absAmount = t.amount.abs();
+      final existing = dailyTotals[key];
 
-        if (existing != null) {
-          dailyTotals[key] = DailyTotal(
-            date: dayKey,
-            income: t.amount > 0 ? existing.income + t.amount : existing.income,
-            expense: t.amount < 0 ? existing.expense + absAmount : existing.expense,
-          );
-        } else {
-          dailyTotals[key] = DailyTotal(
-            date: dayKey,
-            income: t.amount > 0 ? t.amount : 0,
-            expense: t.amount < 0 ? absAmount : 0,
-          );
-        }
+      final bool isIncome = t.direction == 'income' || (t.direction == null && t.amount > 0);
+      final bool isExpense = t.direction == 'expense' || (t.direction == null && t.amount < 0);
+
+      if (existing != null) {
+        dailyTotals[key] = DailyTotal(
+          date: dayKey,
+          income: isIncome ? existing.income + absAmount : existing.income,
+          expense: isExpense ? existing.expense + absAmount : existing.expense,
+        );
+      } else {
+        dailyTotals[key] = DailyTotal(
+          date: dayKey,
+          income: isIncome ? absAmount : 0,
+          expense: isExpense ? absAmount : 0,
+        );
       }
     }
 
