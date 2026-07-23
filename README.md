@@ -18,12 +18,12 @@ The app runs entirely on-device. Bank transactions are imported and parsed local
 
 ## Directory Structure
 
-* [lib/](file:///Users/masoud/IdeaProjects/Flow/lib) - Core application codebase.
-  * [core/](file:///Users/masoud/IdeaProjects/Flow/lib/core) - Styling, animations, and shared utilities.
-  * [database/](file:///Users/masoud/IdeaProjects/Flow/lib/database) - Drift SQLite database schema and repositories.
-  * [features/](file:///Users/masoud/IdeaProjects/Flow/lib/features) - App feature modules, including [analytics/](file:///Users/masoud/IdeaProjects/Flow/lib/features/analytics) (calculators and models) and [home/](file:///Users/masoud/IdeaProjects/Flow/lib/features/home) (dashboard).
-* [test/](file:///Users/masoud/IdeaProjects/Flow/test) - Unit, UI, and dynamic integration test suites.
-* [docs/](file:///Users/masoud/IdeaProjects/Flow/docs) - Technical, Database, Design system, and roadmap documentation.
+* [lib/](file:///Users/masoud/IdeaProjects/Toman/lib) - Core application codebase.
+  * [core/](file:///Users/masoud/IdeaProjects/Toman/lib/core) - Styling, animations, and shared utilities.
+  * [database/](file:///Users/masoud/IdeaProjects/Toman/lib/database) - Drift SQLite database schema and repositories.
+  * [features/](file:///Users/masoud/IdeaProjects/Toman/lib/features) - App feature modules, including [analytics/](file:///Users/masoud/IdeaProjects/Toman/lib/features/analytics) (calculators and models) and [home/](file:///Users/masoud/IdeaProjects/Toman/lib/features/home) (dashboard).
+* [test/](file:///Users/masoud/IdeaProjects/Toman/test) - Unit, UI, and dynamic integration test suites.
+* [docs/](file:///Users/masoud/IdeaProjects/Toman/docs) - Technical, Database, Design system, and roadmap documentation.
 
 ---
 
@@ -58,7 +58,7 @@ flutter test test/device_sms_test.dart
 
 ## Documentation
 
-* 🏛️ [Technical Architecture](file:///Users/masoud/IdeaProjects/Flow/docs/TECHNICAL.md) - Deep dive into state management, offline philosophy, and parser contracts.
-* 🗄️ [Database Schema](file:///Users/masoud/IdeaProjects/Flow/docs/DATABASE.md) - Drift SQLite table models and relations.
-* 🎨 [Design System](file:///Users/masoud/IdeaProjects/Flow/docs/DESIGN.md) - Typography, colors, and glassy aesthetics.
-* 🚀 [MVP Status](file:///Users/masoud/IdeaProjects/Flow/docs/STATUS.md) - Active roadmap and outstanding features.
+* 🏛️ [Technical Architecture](file:///Users/masoud/IdeaProjects/Toman/docs/TECHNICAL.md) - Deep dive into state management, offline philosophy, and parser contracts.
+* 🗄️ [Database Schema](file:///Users/masoud/IdeaProjects/Toman/docs/DATABASE.md) - Drift SQLite table models and relations.
+* 🎨 [Design System](file:///Users/masoud/IdeaProjects/Toman/docs/DESIGN.md) - Typography, colors, and glassy aesthetics.
+* 🚀 [MVP Status](file:///Users/masoud/IdeaProjects/Toman/docs/STATUS.md) - Active roadmap and outstanding features.

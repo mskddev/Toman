@@ -19,7 +19,7 @@ Toman imports and defaults to the custom **Peyda** (`PeydaFaNum`) font family ac
 ## Layout Grid & Components
 
 ### 1. Multi-Tab Dashboard Container
-Toman displays all key features using a single main screen ([HomeScreen](file:///Users/masoud/IdeaProjects/Flow/lib/features/home/home_screen.dart)) that coordinates three tab views (Profile, Dashboard, and Money) via an Apple-style floating bottom navigation bar.
+Toman displays all key features using a single main screen ([HomeScreen](file:///Users/masoud/IdeaProjects/Toman/lib/features/home/home_screen.dart)) that coordinates three tab views (Profile, Dashboard, and Money) via an Apple-style floating bottom navigation bar.
 
 ### 2. Bank Card Carousel
 Connected cards render in a horizontal list inside the Dashboard view:
